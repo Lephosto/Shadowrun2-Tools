@@ -1,0 +1,350 @@
+{
+ "ammo:Regular Ammo (10 rounds)": {
+  "w": "Ten standard rounds: the ammunition every gun's listed damage code assumes.",
+  "u": "Guns of the same kind share ammunition, by the kinds on the range table (core p. 88): any light pistol takes any light pistol's rounds, any SMG any SMG's, and so on. All shotguns use the same shells, pistol-style or rifle-style.",
+  "c": "Spare clips are bought on their own (5¥ each, empty) and fit only the gun model they were made for. A burst uses three rounds, so buy plenty.",
+  "pg": "core p. 241"
+ },
+ "ammo:Gel Rounds (10)": {
+  "w": "Non-lethal rounds made of a hard gel, for crowd control.",
+  "u": "Damage becomes Stun, and the Power drops by 2 from the gun's normal round. The target resists with Impact armor instead of Ballistic, and gel rounds knock people down more easily.",
+  "c": "Impact armor works well against them.",
+  "pg": "core p. 95, 241"
+ },
+ "ammo:Explosive Rounds (10)": {
+  "w": "Bullets that blow apart on impact.",
+  "u": "+1 Power on every shot. Against a barrier, the barrier counts double for getting through but takes damage as if it were only half as strong.",
+  "c": "If every die on your attack roll comes up 1, the round misfires: your attack misses and you take a hit from a normal round of that gun, rolled with 1D6 successes, and you can't use Combat Pool to resist. Fire and intense heat can set them off.",
+  "pg": "core p. 93, 241"
+ },
+ "ammo:Flechette Rounds (10)": {
+  "w": "Rounds packed with tiny metal slivers.",
+  "u": "Against someone with no armor, the wound is one level worse (a 9M pistol becomes 9S).",
+  "c": "Against armor they do badly: the target uses double their Impact armor or their Ballistic armor, whichever is higher. Barriers and vehicle armor count double, and dermal armor cancels the extra wound level.",
+  "pg": "core p. 93, 241"
+ },
+ "ammo:Stun Rounds (10)": {
+  "w": "Heavy, slow-moving riot-control rounds.",
+  "u": "Ballistic armor gives no protection against them at all; Impact armor does.",
+  "c": "Only large-bore guns, such as shotguns, can fire them. The gear entry doesn't spell out the damage beyond that; the Gel (Stun) Rounds rules on core p. 95 are the closest guide, so check with your GM.",
+  "pg": "core p. 95, 241"
+ },
+ "ammo:Taser Darts (10)": {
+  "w": "Replacement darts for a taser.",
+  "u": "Reloads for the Defiance Super Shock and other tasers.",
+  "c": "Tasers hold only a few darts.",
+  "pg": "core p. 239"
+ },
+ "ammo:Assault Cannon Rounds (10)": {
+  "w": "Shells for an assault cannon.",
+  "u": "Each one is a single 18D shot.",
+  "c": "Expensive: 45¥ a shot.",
+  "pg": "core p. 241"
+ },
+ "ammo:Bipod": {
+  "w": "A pair of folding legs under the barrel so you can shoot lying down or sitting.",
+  "u": "2 points of recoil compensation while you're braced on it, without changing Concealability.",
+  "c": "It takes the under-barrel mount.",
+  "pg": "core p. 240"
+ },
+ "ammo:Concealable Holster": {
+  "w": "A holster made to measure for you. Choose where it sits: ankle, forearm, shoulder, hip or the small of your back.",
+  "u": "+2 to a pistol's Concealability, making it harder to find in a search.",
+  "c": "Pistols only.",
+  "pg": "core p. 240"
+ },
+ "ammo:Gas Vent II": {
+  "w": "A barrel vent that channels the gun's gases to fight barrel climb.",
+  "u": "2 points of recoil compensation.",
+  "c": "Once fitted it can't come off, and it makes the gun 1 point easier to spot. It uses the barrel mount, so no silencer.",
+  "pg": "core p. 240"
+ },
+ "ammo:Gas Vent III": {
+  "w": "A stronger barrel vent.",
+  "u": "3 points of recoil compensation.",
+  "c": "Permanent once fitted, and the gun becomes 2 points easier to spot. Takes the barrel mount.",
+  "pg": "core p. 240"
+ },
+ "ammo:Gyro Mount, Standard": {
+  "w": "A heavy harness with a stabilized arm that holds a rifle or heavy weapon.",
+  "u": "Cancels recoil and movement penalties up to its rating (5), so you can walk and fire a machine gun. While you wear it, it also adds 1 Ballistic and 1 Impact.",
+  "c": "It can't be hidden. Getting into it takes 5 minutes (quick release: one Complex Action), and fitting or removing the gun takes two Complex Actions.",
+  "pg": "core p. 240"
+ },
+ "ammo:Gyro Mount, Deluxe": {
+  "w": "A better gyro-stabilized weapon harness, rating 6.",
+  "u": "Cancels up to 6 points of recoil and movement penalties, plus +1 Ballistic and +1 Impact while worn.",
+  "c": "Same bulk and setup time as the standard model, for more than twice the price.",
+  "pg": "core p. 240"
+ },
+ "ammo:Low-Light Scope": {
+  "w": "A top-mounted scope that brightens dim scenes.",
+  "u": "Lets you shoot well in near-darkness.",
+  "c": "Top mount only, can't be used with a smartgun link, and the gun becomes 2 points easier to spot. Fitting it takes a Complex Action.",
+  "pg": "core p. 240"
+ },
+ "ammo:Magnification 1 Scope": {
+  "w": "A top-mounted magnifying scope, rating 1.",
+  "u": "Brings distant targets closer, reducing range penalties.",
+  "c": "Can't be used with a smartgun link, and the gun becomes 1 point easier to spot.",
+  "pg": "core p. 240"
+ },
+ "ammo:Magnification 2 Scope": {
+  "w": "A rating 2 magnifying scope.",
+  "u": "More magnification for longer shots.",
+  "c": "Not with a smartgun link; 1 point easier to spot.",
+  "pg": "core p. 240"
+ },
+ "ammo:Magnification 3 Scope": {
+  "w": "A rating 3 magnifying scope, the strongest in the core book.",
+  "u": "For long rifle shots.",
+  "c": "Not with a smartgun link; 1 point easier to spot.",
+  "pg": "core p. 240"
+ },
+ "ammo:Thermographic Scope": {
+  "w": "A top-mounted scope that shows heat.",
+  "u": "Shoot at warm targets in total darkness or through light smoke.",
+  "c": "Not with a smartgun link; 2 points easier to spot.",
+  "pg": "core p. 240"
+ },
+ "ammo:Shock Pads": {
+  "w": "Recoil-absorbing pads that fit a rigid shoulder stock (on rifles, assault rifles and shotguns) or the brace of a heavy automatic weapon.",
+  "u": "1 point of recoil compensation for 200¥.",
+  "c": "Needs a rigid stock, not a folding one.",
+  "pg": "core p. 240"
+ },
+ "ammo:Silencer": {
+  "w": "A barrel attachment that muffles the shot and hides the muzzle flash.",
+  "u": "+4 to the target number of anyone trying to notice the shots or work out where they came from.",
+  "c": "Single-shot and semi-automatic guns only, and never on a revolver. The gun becomes 2 points easier to spot, and fitting it takes a Complex Action.",
+  "pg": "core p. 240"
+ },
+ "ammo:Laser Sight": {
+  "w": "A sight that puts a red dot where the gun is pointing.",
+  "u": "1 off your target number when you can see the dot, out to 50 meters in daylight.",
+  "c": "Never with a smartgun link. Rain, mist, fog and smoke cut its range. The gun becomes 1 point easier to spot.",
+  "pg": "core p. 240, 90; FoF p. 85"
+ },
+ "ammo:Smart Goggles": {
+  "w": "Big goggles wired to a smartgun that show crosshairs and the ammo count in your view.",
+  "u": "The no-surgery way to use a smartgun: 2 off your target number, with no cyberware.",
+  "c": "The gun needs a smartgun system. Low-light or infrared vision in the goggles costs 1,000¥ more (the shop's base price doesn't include it).",
+  "pg": "core p. 241, 90"
+ },
+ "ammo:Smartgun Adapter, external": {
+  "w": "A smartgun system that clips onto the top or under-barrel mount.",
+  "u": "Turns an ordinary gun into a smartgun, and can be moved to another gun with an hour's work.",
+  "c": "Useless without smart goggles or smartlink cyberware. A smartgun system built into the gun after purchase instead doubles the gun's price.",
+  "pg": "core p. 241"
+ },
+ "ammo:Sound Suppressor": {
+  "w": "The silencer for guns that fire bursts or full auto.",
+  "u": "+2 to the target number of anyone trying to notice the shots or locate the shooter.",
+  "c": "It wears out after 300 rounds of burst or auto fire. The gun becomes 2 points easier to spot, and fitting it takes two Complex Actions.",
+  "pg": "core p. 241"
+ },
+ "ammo:Spare Clip": {
+  "w": "An empty spare clip.",
+  "u": "Swapping a full clip in is a Simple Action, far faster than refilling one. Carry a few.",
+  "c": "Each clip only fits the exact model it's made for. Ammo is bought separately.",
+  "pg": "core p. 241"
+ },
+ "ammo:Tripod": {
+  "w": "A heavy stand for machine guns and other heavy weapons.",
+  "u": "6 points of recoil compensation.",
+  "c": "It can't be hidden, and it's for firing from a set position.",
+  "pg": "core p. 241"
+ },
+ "ammo:APDS Ammo (10 rounds)": {
+  "w": "Military armor-piercing rounds.",
+  "u": "The target's Ballistic armor counts at half (rounded down), and so do barriers you fire through.",
+  "c": "Illegal almost everywhere. Against vehicles, the vehicle's armor takes half its rating off the Power and lowers the wound by one level.",
+  "pg": "SSC p. 63"
+ },
+ "ammo:Narcoject Rounds (10)": {
+  "w": "Darts for the Narcoject pistol and rifle, each holding one dose of knock-out drug.",
+  "u": "The target resists the drug with Body alone; armor and Combat Pool don't help against the toxin.",
+  "c": "They only fit Narcoject guns.",
+  "pg": "SSC p. 62; core p. 277"
+ },
+ "ammo:Improved Gas Vent II": {
+  "w": "A newer barrel gas vent from the catalog.",
+  "u": "2 points of recoil compensation.",
+  "c": "It takes the barrel mount, like any gas vent.",
+  "pg": "SSC p. 38"
+ },
+ "ammo:Improved Gas Vent III": {
+  "w": "The catalog's improved gas vent, rating 3.",
+  "u": "3 points of recoil compensation.",
+  "c": "Barrel mount.",
+  "pg": "SSC p. 38"
+ },
+ "ammo:Improved Gas Vent IV": {
+  "w": "The strongest catalog gas vent.",
+  "u": "4 points of recoil compensation, more than any core vent.",
+  "c": "Barrel mount.",
+  "pg": "SSC p. 38"
+ },
+ "ammo:Improved Gyro Mount": {
+  "w": "A catalog gyro harness, rating 5.",
+  "u": "Cancels recoil and movement penalties up to 5.",
+  "c": "Bulky and obvious, like any gyro mount.",
+  "pg": "SSC p. 67"
+ },
+ "ammo:Deluxe Improved Gyro Mount": {
+  "w": "The top catalog gyro harness, rating 7.",
+  "u": "Cancels recoil and movement penalties up to 7.",
+  "c": "7,800¥, bulky and obvious.",
+  "pg": "SSC p. 67"
+ },
+ "ammo:Ultrasound Sight": {
+  "w": "A top-mounted sight that 'sees' by sound.",
+  "u": "Halves the penalties for darkness and for invisible targets.",
+  "c": "Top mount.",
+  "pg": "SSC p. 36"
+ },
+ "ammo:Ultrasound Goggles": {
+  "w": "Goggles that give you ultrasound vision.",
+  "u": "Sense shapes in darkness and find invisible people by sound.",
+  "c": "Worn on the face, so others can see them.",
+  "pg": "SSC p. 36"
+ },
+ "ammo:Rangefinder": {
+  "w": "An under-barrel rangefinder that feeds distance data to a smartlink or smart goggles.",
+  "u": "Needed for the grenade rangefinder link, and for Smartlink Level II's extra −1 at long and −2 at extreme range.",
+  "c": "Takes the under-barrel mount.",
+  "pg": "SSC p. 37; FoF p. 84–85"
+ },
+ "ammo:Ares Light Fire 70 Silencer": {
+  "w": "A silencer made only for the Ares Light Fire 70 pistol.",
+  "u": "Silencer benefits for that one gun.",
+  "c": "Fits nothing else, and makes the pistol 1 point easier to spot.",
+  "pg": "SSC p. 17"
+ },
+ "ammo:Bow Accessory Mount": {
+  "w": "A mount that lets a bow carry gun-style accessories.",
+  "u": "Put a sight or similar on a bow.",
+  "c": "Bows only.",
+  "pg": "SSC p. 13"
+ },
+ "ammo:Rangefinder Grenade Link": {
+  "w": "A link that times each mini-grenade to burst in the air at the distance a rangefinder reads.",
+  "u": "Airbursts over the target with no scatter.",
+  "c": "Needs a rangefinder, a 300¥ modification to the grenade launcher, and Ares air-timed mini-grenades.",
+  "pg": "SSC p. 68"
+ },
+ "ammo:EX Explosive Rounds (10)": {
+  "w": "A stronger version of the explosive round.",
+  "u": "+2 Power instead of an ordinary explosive round's +1.",
+  "c": "In every other way they work like ordinary explosive rounds, misfire included: if every die on the attack comes up 1, the round goes off in the gun (core p. 93).",
+  "pg": "FoF p. 51; core p. 93"
+ },
+ "ammo:Tracer Rounds (10)": {
+  "w": "Glowing rounds that let you see where a stream of full-auto fire is going. Every third round in the clip is a tracer.",
+  "u": "Full-auto weapons only. If you aren't using a smartgun, then at Medium range or farther your target number drops by 1 for every three rounds you've fired: 3 rounds gives −1, 6 rounds −2, 9 rounds −3.",
+  "c": "In a burst, the tracers don't add to the Power, but they do count toward making the wound worse.",
+  "pg": "FoF p. 51"
+ },
+ "ammo:Barret 121 Rounds (10)": {
+  "w": "Ammunition for the Barret Model 121 sniper rifle.",
+  "u": "Treated as APDS: the target's Ballistic armor counts at half.",
+  "c": "20¥ a round, and they only fit the Barret.",
+  "pg": "FoF p. 35"
+ },
+ "ammo:SuperMach 100 60-round clip, empty": {
+  "w": "The SuperMach 100's high-capacity 60-round clip, empty.",
+  "u": "Twenty more rounds before you reload.",
+  "c": "Only fits the SuperMach 100. Ammo extra.",
+  "pg": "FoF p. 31"
+ },
+ "ammo:Ballista Mk I Rocket": {
+  "w": "An unguided rocket for the Ballista launcher.",
+  "u": "14D for the lowest price.",
+  "c": "Intelligence 0: no help aiming.",
+  "pg": "FoF p. 43"
+ },
+ "ammo:Ballista Mk II Missile": {
+  "w": "A guided missile for the Ballista launcher.",
+  "u": "Intelligence 5: 5 extra dice on your Gunnery roll.",
+  "c": "2,000¥ each.",
+  "pg": "FoF p. 43"
+ },
+ "ammo:Ballista Mk III Missile": {
+  "w": "The best guided missile for the Ballista launcher.",
+  "u": "Intelligence 6: 6 extra dice to hit.",
+  "c": "2,500¥ each.",
+  "pg": "FoF p. 43"
+ },
+ "ammo:Mortar Round, High Explosive": {
+  "w": "A high-explosive shell for the M-12 mortar.",
+  "u": "18D at the center; it loses 1 Power every half meter.",
+  "c": "A miss scatters, as with grenades and rockets.",
+  "pg": "FoF p. 45"
+ },
+ "ammo:Mortar Round, Anti-Personnel": {
+  "w": "A mortar shell that scatters fragments.",
+  "u": "18D, losing 1 Power per meter, using the flechette rules (worse against unarmored people).",
+  "c": "Flechette rules make it weak against armor.",
+  "pg": "FoF p. 45"
+ },
+ "ammo:Mortar Round, Smoke": {
+  "w": "A mortar shell that lays a smoke screen.",
+  "u": "Blocks sight at a distance.",
+  "c": "Wind moves smoke; see the smoke rules.",
+  "pg": "FoF p. 45, 85"
+ },
+ "ammo:Mortar Round, White Phosphorus": {
+  "w": "A burning white-phosphorus mortar shell.",
+  "u": "15S, then 12L burning, losing 1 Power per meter.",
+  "c": "Incendiary: expect fires.",
+  "pg": "FoF p. 45"
+ },
+ "ammo:Mortar Round, Anti-Vehicle": {
+  "w": "A mortar shell made to defeat vehicles.",
+  "u": "16D, losing only 1 Power every 4 meters.",
+  "c": "1,200¥ each.",
+  "pg": "FoF p. 45"
+ },
+ "ammo:Smartlink II, external": {
+  "w": "A Smartlink Level II system that mounts on top of or under a gun.",
+  "u": "Smartgun accuracy plus the Level II extras: easier called shots, help with grenade arcs, and longer-range bonuses with a rangefinder.",
+  "c": "The Level II extras need Level II on both the gun and your smartlink or goggles.",
+  "pg": "FoF p. 57, 84–85"
+ },
+ "ammo:Smartlink II, internal (weapon)": {
+  "w": "A Smartlink Level II system built into a gun.",
+  "u": "No mount used up.",
+  "c": "It adds 250% of the gun's price; enter that amount when you add it.",
+  "pg": "FoF p. 57"
+ },
+ "ammo:Smartgoggles (Smartlink II)": {
+  "w": "Smart goggles that support Smartlink Level II.",
+  "u": "The Level II benefits without cyberware.",
+  "c": "The gun must have a Level II system too.",
+  "pg": "FoF p. 57, 84–85"
+ },
+ "ammo:FAB-NG Net, standard": {
+  "w": "A replacement living net for the BacteriTech net gun.",
+  "u": "Reloads the FAB-NG.",
+  "c": "The feeder canister of four nets is the cheaper way to buy them.",
+  "pg": "CSH p. 70"
+ },
+ "ammo:FAB-NG Net, large": {
+  "w": "A large living net for the BacteriTech large net gun.",
+  "u": "For trapping big targets.",
+  "c": "Only the large model fires it.",
+  "pg": "CSH p. 70"
+ },
+ "ammo:Individualized Biometric Safety (IBS)": {
+  "w": "A lock built into a gun so it only fires for its owner.",
+  "u": "A stolen or dropped gun can't be turned on you.",
+  "c": "Only the person it's keyed to can fire it. The IBS cyber modification lets your cyberware do the identifying.",
+  "pg": "CSH p. 71"
+ },
+ "ammo:IBS cyber modification": {
+  "w": "The cyberware side of a biometric gun lock, so your own body identifies you to the gun.",
+  "u": "Lets an IBS-locked gun recognize its owner through their cyberware.",
+  "c": "Needs a gun with IBS.",
+  "pg": "CSH p. 71"
+ }
+}

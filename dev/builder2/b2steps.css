@@ -12,6 +12,8 @@ body.b2bd #jumpLinks{display:none}
 }
 .b2st-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .b2st-head h2{margin:0;font-family:var(--f-body);font-size:var(--t-md)}
+/* walkthrough item 2: the open window folds with a ‹ (the tucked dots open with a ›), the same size as that button */
+.b2st-tuck{width:2.5rem;height:2.5rem;padding:0;font:600 var(--t-lg) var(--f-body);line-height:1}
 .b2st-karma{margin:0;padding:4px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:var(--t-xs);font-weight:600}
 .b2st-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .b2st{display:flex;align-items:center;gap:8px;width:100%;min-height:2.5rem;padding:4px 8px;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--ink);font:500 var(--t-sm) var(--f-body);text-align:left;cursor:pointer}
@@ -62,7 +64,8 @@ body.b2one #b2stepnav{display:flex;gap:8px;position:sticky;bottom:0;z-index:13;p
 .b2brt button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
 #sec-between{display:none}
 body.b2bd #sec-between{display:block}
-body.b2bd #sec-play>h2{display:none}
+/* a runner still being made (item 18): step 10 is Save and finish, with Stash and Save and share only */
+body.b2bd.b2cre #sec-between,body.b2bd.b2cre #sec-play{display:none!important}
 body.b2bd.brt-karma #sec-play .brn,body.b2bd.brt-money #sec-play .brk{display:none!important}
 body.b2bd.brt-karma #sec-stash,body.b2bd.brt-karma #sec-export,
 body.b2bd.brt-money #sec-stash,body.b2bd.brt-money #sec-export,
@@ -80,7 +83,6 @@ body.b2bd.b2dk-shut #deckCard{display:none!important}
 #sec-over,#sec-money,#sec-built{display:none}
 body.b2run #sec-over,body.b2run #sec-money,body.b2run #sec-built{display:block}
 body.b2run #sec-between{display:none!important}
-body.b2bd.b2run #sec-play>h2{display:block}
 body.b2run #resBudget,body.b2run #sec-gear>.stat{display:none}
 body.b2run #sec-gear>.stat#cashStat.unrolled{display:flex}
 .b2ovr{margin-top:12px}
@@ -92,3 +94,94 @@ body.b2run section.card.b2locked>h2::after{content:"Locked";margin-left:8px;padd
 /* fix8 (2026-11-23): How this runner was built folds to one card on the Runner tab; Open the build shows the five locked cards */
 body.b2run.b2bfold #sec-rules,body.b2run.b2bfold #sec-prio,body.b2run.b2bfold #sec-id,body.b2run.b2bfold #sec-attr,body.b2run.b2bfold #sec-skills{display:none!important}
 .b2bsum{margin:0;font:500 var(--t-sm)/1.5 var(--f-body);color:var(--muted)}
+
+/* walkthrough item 12 (layout rule 3): a card's budget line sits under its title and sticks below the pinned strip while you work in
+   that card (sticky stays inside its own card, so it leaves with the card). In the item panel it sticks to the panel's top. */
+.card>.budget,.card>.ipcol-side>.budget,#efBox>.budget{position:sticky;top:calc(var(--jumpH,0px) + var(--stripH,0px));z-index:6;padding-block:8px;background:var(--panel)}
+#b2item .card>.budget,#b2item .card>.ipcol-side>.budget{top:0}
+.budnote{margin:0}
+
+/* walkthrough item 1: Books in play as cards, first in the Rules card */
+.bkgroup{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px}
+.bkc:has(input:checked){border-color:var(--brand)}
+.bkgroup>.note{margin:0}
+.bkc small .pg{margin-left:4px}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:8px}
+.bkc{display:flex;flex-direction:row;align-items:flex-start;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);cursor:pointer;text-transform:none;letter-spacing:0;font-size:var(--t-sm);font-weight:400;color:var(--ink)}
+.bkc.on{border-color:var(--brand)}
+.bkc.core{cursor:default}
+.bkc>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bkc b{font-weight:600}.bkc small{font-size:var(--t-xs);color:var(--muted)}
+.bkc input{margin-top:4px}
+
+/* Finish the build (item 4): only while a runner is being made; the Established box only during a GM correction */
+#sec-finish{display:none}
+body.b2bd.b2cre #sec-finish{display:block}
+#sec-rules label.estab{display:none}
+body.b2fixing #sec-rules label.estab{display:flex}
+.b2finleft{margin:0 0 8px;padding:8px 12px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-soft)}
+#sec-finish label[for=finNote]{margin-top:8px}
+/* New: two ways to start (item 4) */
+.newwrap{position:relative;display:inline-flex}
+.newmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:40;display:flex;flex-direction:column;gap:4px;min-width:17rem;padding:4px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.newmenu[hidden]{display:none}
+.newmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:var(--tap,44px);padding:8px 12px;text-align:left;border:0;background:transparent;color:var(--ink)}
+.newmenu button:hover,.newmenu button:focus-visible{background:var(--panel-2)}
+.newmenu small{font-size:var(--t-xs);color:var(--muted);font-weight:400}
+@media (max-width:56.25em){.newmenu{position:static;box-shadow:none;margin-top:4px}.newwrap{flex-direction:column;align-items:stretch}}
+#sec-finish label.bk{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:var(--t-sm);font-weight:500;color:var(--ink);min-height:var(--tap,44px)}
+/* Contacts (item 19): a second line under each contact for the role, how you know them and what the pick gives */
+#contactBody tr.ctrow td{border-bottom:0;padding-bottom:4px}
+#contactBody tr.ctsub td{padding-top:0}
+.ctsubg,.ctfol{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.ctsubg label{flex:1 1 11rem}.ctsubg label.grow{flex:3 1 16rem}.ctsubg label:has(input[type=number]){flex:0 0 auto}
+.ctfol{margin-top:8px}.ctfol label{flex:1 1 12rem}
+.ctfx{margin:4px 0 0}
+#contactBody select{width:100%;min-width:0}
+/* finished steps fold to one line of their picks (item 3); laptops only, set by b2steps */
+.b2foldbar{display:none}
+body.b2bd .card.b2folded{padding-block:8px}
+body.b2bd .card.b2folded>*:not(.b2foldbar){display:none!important}
+body.b2bd .card.b2folded.b2foldrest{display:none!important}
+body.b2bd .card.b2folded>.b2foldbar:not([hidden]){display:flex;align-items:center;gap:12px;width:100%;min-height:var(--tap,44px);padding:4px 0;border:0;background:transparent;color:var(--ink);text-align:left;font:400 var(--t-sm) var(--f-body);cursor:pointer}
+.b2fold-n{flex:0 0 auto;display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:999px;background:var(--panel-2);font-size:var(--t-xs);color:var(--muted)}
+.b2fold-t{flex:0 0 auto;font-weight:600}
+.b2fold-s{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted)}
+.b2fold-o{flex:0 0 auto;font-size:var(--t-xs);font-weight:600;color:var(--brand)}
+.b2foldbar:hover .b2fold-o,.b2foldbar:focus-visible .b2fold-o{text-decoration:underline}
+/* item 11: what each attribute feeds, and a brief flash on a number that changed */
+.afx{display:block;margin-top:4px;font-size:var(--t-xs);font-weight:400;color:var(--muted);line-height:1.4}
+.afx b{font-weight:600;color:var(--ink)}
+[data-fx]{position:relative;border-radius:4px}
+[data-fx].fxon{animation:fxflash 1.4s ease-out}
+[data-fx].fxon::after{animation-delay:inherit;content:attr(data-d);position:absolute;left:100%;top:-0.6em;margin-left:4px;font:600 var(--t-xs) var(--f-body);color:var(--brand);animation:fxup 1.4s ease-out forwards;pointer-events:none}
+@keyframes fxflash{0%{background:var(--brand-soft)}100%{background:transparent}}
+@keyframes fxup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){[data-fx].fxon{animation:none;background:var(--brand-soft)}[data-fx].fxon::after{animation:none}}
+.afx [data-fx].fxon::after{display:none}
+.stat .v[data-fx].fxon::after{left:auto;right:100%;top:0;margin:0 6px 0 0}
+/* item 14: the route on the Skill Web, a popover by Check a skill (a bottom sheet on phones) */
+.swmapbtn{align-self:flex-end;width:var(--tap,44px);height:var(--tap,44px);padding:0;display:inline-grid;place-items:center}
+#b2swpop{position:fixed;z-index:60;display:flex;flex-direction:column;gap:8px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:0 12px 32px rgba(0,0,0,.4);font-size:var(--t-sm);color:var(--ink)}
+#b2swpop[hidden],#b2swscrim[hidden]{display:none}
+#b2swpop.sheet{left:0;right:0;bottom:0;top:auto;max-height:85vh;overflow:auto;border-radius:var(--radius) var(--radius) 0 0;padding-bottom:24px}
+#b2swscrim{position:fixed;inset:0;z-index:59;background:rgba(0,0,0,.45)}
+#b2swpop p{margin:0}
+.swp-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.swp-h>span{display:flex;flex-direction:column;gap:4px}.swp-h b{font-size:var(--t-md)}
+.swp-x{width:2.5rem;height:2.5rem;padding:0;font-size:var(--t-lg);line-height:1}
+.swp-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;padding:8px 0}
+.swp-n{padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:var(--t-xs);font-weight:600;white-space:nowrap}
+.swp-n.t{border-color:var(--warn);background:var(--warn-soft)}.swp-n.f{border-color:var(--brand);background:var(--brand-soft)}
+.swp-c{display:inline-grid;place-items:center;width:2rem;height:2rem;border:2px solid var(--brand);border-radius:999px;font-size:var(--t-xs);font-weight:700;color:var(--brand)}
+.swp-l{display:inline-block;width:16px;height:2px;background:var(--brand)}
+.swp-opts{display:flex;flex-wrap:wrap;gap:4px}.swp-o{min-height:2.25rem;padding:0 12px;border-radius:999px;font-size:var(--t-xs)}
+.swp-o span{color:var(--muted);margin-left:4px}.swp-o[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+.swp-sec{display:flex;flex-direction:column;gap:4px}.swp-chips{display:flex;flex-wrap:wrap;gap:4px}
+.swp-ch{padding:4px 8px;border-radius:999px;border:1px solid var(--line);font-size:var(--t-xs);color:var(--muted);opacity:.6}
+.swp-ch.on{opacity:1;color:var(--ink);border-color:var(--brand)}
+.swp-f{font-size:var(--t-xs)}
+/* item 17 first cut: Coming along on the Weapons and armor step */
+ul.along{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:4px}
+ul.along li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.linkish{border:0;background:none;padding:0;min-height:24px;display:inline-flex;align-items:center;color:var(--brand);font:600 var(--t-sm) var(--f-body);text-decoration:underline;cursor:pointer}
+@media (max-width:56.25em){.linkish{min-height:var(--tap,44px)}}

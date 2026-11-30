@@ -1,0 +1,62 @@
+{
+ "ranged:Standard Bow": {
+  "w": "A bow, wooden or compound, made for a set Strength.",
+  "u": "Silent ranged attacks. It's bought for a Strength Minimum (price 100¥ × that number), and both its damage and its range come from that number: damage is the Minimum plus 2, Moderate.",
+  "c": "Arrows are bought separately. Uses Projectile Weapons.",
+  "pg": "core p. 238, 88"
+ },
+ "ranged:Arrows (each)": {
+  "w": "One arrow.",
+  "u": "Ammunition for bows.",
+  "c": "Recovering arrows after a fight is up to your GM.",
+  "pg": "core p. 238"
+ },
+ "ranged:Light Crossbow": {
+  "w": "A small crossbow, cocked by hand.",
+  "u": "6L, quiet, with range bands based on your Strength.",
+  "c": "Bolts are bought separately.",
+  "pg": "core p. 238, 88"
+ },
+ "ranged:Medium Crossbow": {
+  "w": "A heavier crossbow with a built-in cocking wheel.",
+  "u": "6M, longer range than the light crossbow.",
+  "c": "Bolts are bought separately.",
+  "pg": "core p. 238, 88"
+ },
+ "ranged:Heavy Crossbow": {
+  "w": "The heaviest crossbow, also cocked with a built-in wheel.",
+  "u": "8S, the hardest-hitting crossbow, with the longest range.",
+  "c": "Bolts are bought separately.",
+  "pg": "core p. 238, 88"
+ },
+ "ranged:Bolts (each)": {
+  "w": "One crossbow bolt.",
+  "u": "Ammunition for crossbows.",
+  "c": "Bought one at a time.",
+  "pg": "core p. 238"
+ },
+ "ranged:Throwing Knife": {
+  "w": "A slim knife or spike balanced for throwing.",
+  "u": "Damage is your Strength, Light, with range bands based on your Strength.",
+  "c": "Short range. Uses Throwing Weapons.",
+  "pg": "core p. 238, 88"
+ },
+ "ranged:Shuriken": {
+  "w": "A bladed throwing star.",
+  "u": "Your Strength, Light, and it flies a little farther than a throwing knife.",
+  "c": "Light damage. Uses Throwing Weapons.",
+  "pg": "core p. 238, 88"
+ },
+ "ranged:Ranger-X Compound Bow": {
+  "w": "A computer-designed compound bow.",
+  "u": "Hits harder than a standard bow: its Strength Minimum plus 4, Moderate.",
+  "c": "Arrows are bought separately.",
+  "pg": "SSC p. 14"
+ },
+ "ranged:Ranger-X Precision Arrows (each)": {
+  "w": "High-quality arrows for the Ranger-X bow.",
+  "u": "Damage as the bow you fire them from.",
+  "c": "18¥ each.",
+  "pg": "SSC p. 15"
+ }
+}

@@ -1,0 +1,272 @@
+{
+ "armor:Armor Clothing": {
+  "w": "Everyday clothes woven from bullet-resistant fiber.",
+  "u": "Protection you can wear anywhere without anyone noticing: 3 against bullets, nothing against blows.",
+  "c": "No Impact armor at all, so fists, blades and blasts hit you as hard as ever.",
+  "pg": "core p. 242"
+ },
+ "armor:Armor Jacket": {
+  "w": "A tailored jacket with armored panels, made in every style from streetwear to military.",
+  "u": "The usual all-round choice: 5 against bullets and 3 against blows and blasts, for under 1,000¥.",
+  "c": "People can tell it's armored if they look closely. You wear one main piece of armor at a time.",
+  "pg": "core p. 242"
+ },
+ "armor:Armor Vest": {
+  "w": "A thin vest worn under normal clothes.",
+  "u": "Hidden protection for a little money: 2 Ballistic, 1 Impact.",
+  "c": "Light protection only. The plated version (below) protects much more.",
+  "pg": "core p. 242"
+ },
+ "armor:Armor Vest with Plates": {
+  "w": "The under-clothes armor vest with rigid plates added.",
+  "u": "Nearly as much protection as an armor jacket (4 Ballistic, 3 Impact) under your normal clothes.",
+  "c": "The plates make it easier to notice than the plain vest.",
+  "pg": "core p. 242"
+ },
+ "armor:Lined Coat": {
+  "w": "A long duster-style coat with armor plates sewn between layers of ballistic cloth.",
+  "u": "4 Ballistic and 2 Impact, and anything you carry under it is easier to hide: the core book says +2 to that weapon's Concealability.",
+  "c": "The books disagree on that bonus: the Street Samurai Catalog says +50% instead, for weapons with Concealability 4 or more. Ask your GM which to use.",
+  "pg": "core p. 242; SSC p. 41"
+ },
+ "armor:Partial Heavy Armor": {
+  "w": "Obvious rigid plates over the chest and head on a padded undersuit; the helmet is built in.",
+  "u": "6 Ballistic, 4 Impact for when you don't care who sees.",
+  "c": "Heavy armor slows you: you lose a Combat Pool die for each point of Ballistic above your Quickness. It can't be hidden.",
+  "pg": "core p. 242, 84"
+ },
+ "armor:Full Heavy Armor": {
+  "w": "A full suit of plates over a heavy undersuit, helmet included, often sealed against the environment.",
+  "u": "8 Ballistic and 6 Impact, the most protection in the core book.",
+  "c": "You lose a Combat Pool die for each point of Ballistic above your Quickness, so it suits strong, quick fighters. Impossible to hide and 20,000¥.",
+  "pg": "core p. 242, 84"
+ },
+ "armor:Helmet": {
+  "w": "A plain protective helmet.",
+  "u": "The one piece of armor that adds to whatever else you wear: +1 Ballistic and +1 Impact on top of your jacket or coat.",
+  "c": "Heavy armor already has its own helmet built in.",
+  "pg": "core p. 242"
+ },
+ "armor:Leather, real": {
+  "w": "Real leather clothing: jackets, trousers, the biker look.",
+  "u": "2 Impact against blows and scrapes, nothing against bullets.",
+  "c": "Expensive for what it does; mostly style.",
+  "pg": "core p. 257"
+ },
+ "armor:Leather, synthetic": {
+  "w": "Fake leather clothing.",
+  "u": "The look of leather for a third of the price, with 1 Impact.",
+  "c": "No protection from bullets.",
+  "pg": "core p. 257"
+ },
+ "armor:Fine Clothing": {
+  "w": "Good-quality formal clothes: a proper suit or evening wear.",
+  "u": "For blending in at upscale meetings, offices and restaurants.",
+  "c": "No armor. The book gives no rule bonus for dressing well; your GM may count it in social scenes.",
+  "pg": "core p. 257"
+ },
+ "armor:Très Chic Clothing": {
+  "w": "Designer high fashion.",
+  "u": "For the face who has to look like they belong at the top.",
+  "c": "No armor, and no rule bonus in the book; it's about how people react to you.",
+  "pg": "core p. 257"
+ },
+ "armor:Secure Clothing": {
+  "w": "The catalog's own line of armored clothing, made to look like ordinary designer wear.",
+  "u": "The same 3 Ballistic as armor clothing, and very hard to recognize as armor (Concealability 12).",
+  "c": "No Impact protection.",
+  "pg": "SSC p. 41"
+ },
+ "armor:Secure Jacket": {
+  "w": "A designer-cut armored jacket.",
+  "u": "Armor-jacket protection (5/3) that passes for fashion better (Concealability 9).",
+  "c": "Still a jacket: you wear one main piece of armor at a time.",
+  "pg": "SSC p. 41"
+ },
+ "armor:Secure Vest": {
+  "w": "A very thin under-clothes vest.",
+  "u": "Almost undetectable (Concealability 15) for 2 Ballistic, 1 Impact.",
+  "c": "Light protection only.",
+  "pg": "SSC p. 41"
+ },
+ "armor:Secure Ultra-Vest": {
+  "w": "A slightly heavier under-clothes vest.",
+  "u": "3 Ballistic and 2 Impact that's still very hard to spot (Concealability 14).",
+  "c": "Less protection than a plated vest.",
+  "pg": "SSC p. 41"
+ },
+ "armor:Secure Long Coat": {
+  "w": "An armored long coat in the catalog's designer line.",
+  "u": "Lined-coat protection (4/2), Concealability 10.",
+  "c": "This line's note says a lined coat adds 50% to the Concealability of weapons rated 4 or more hidden under it, while the core book says +2. Ask your GM.",
+  "pg": "SSC p. 41"
+ },
+ "armor:Form-Fitting Body Armor, Level 1": {
+  "w": "Armor molded to your body and worn as an undergarment; level 1 is the vest only.",
+  "u": "Invisible under clothes, 2 Ballistic.",
+  "c": "It can't be worn with any other body armor.",
+  "pg": "SSC p. 40"
+ },
+ "armor:Form-Fitting Body Armor, Level 2": {
+  "w": "Molded undergarment armor covering about 60% of the body.",
+  "u": "3 Ballistic, 1 Impact, very hard to spot (Concealability 15).",
+  "c": "It can't be worn with any other body armor.",
+  "pg": "SSC p. 40"
+ },
+ "armor:Form-Fitting Body Armor, Level 3": {
+  "w": "Molded undergarment armor covering about 90% of the body.",
+  "u": "4 Ballistic, 1 Impact, still hard to spot (Concealability 12).",
+  "c": "It can't be worn with any other body armor.",
+  "pg": "SSC p. 40"
+ },
+ "armor:Forearm Guards": {
+  "w": "Padded armor plates strapped along the back of each forearm, for blocking and striking.",
+  "u": "+1 Impact on top of your armor, but only in hand-to-hand and melee fights. They also make a weapon: your Strength plus 1, Moderate.",
+  "c": "No help against bullets.",
+  "pg": "SSC p. 39"
+ },
+ "armor:Light Security Armor": {
+  "w": "Full-body professional security armor.",
+  "u": "6 Ballistic and 4 Impact, with a range of helmet options sold separately.",
+  "c": "It can't be hidden, and it's heavy (9.5 kg plus your Body). The catalog gives 15% off two or more options and 30% off four or more; the Builder charges list price, so ask your GM.",
+  "pg": "SSC p. 70"
+ },
+ "armor:Medium Security Armor": {
+  "w": "Security armor with heavier impact padding.",
+  "u": "6 Ballistic, 5 Impact.",
+  "c": "Can't be hidden; 11 kg plus your Body.",
+  "pg": "SSC p. 70"
+ },
+ "armor:Heavy Security Armor": {
+  "w": "The heaviest security armor in the catalog.",
+  "u": "7 Ballistic, 5 Impact.",
+  "c": "Can't be hidden; 13 kg plus your Body.",
+  "pg": "SSC p. 70"
+ },
+ "armor:Security Helmet": {
+  "w": "The helmet made for security armor, and the base for its helmet options.",
+  "u": "Adds +1 Ballistic and +2 Impact on top of your other armor.",
+  "c": "The vision, communication and environment options are bought separately.",
+  "pg": "SSC p. 70"
+ },
+ "armor:Small Riot Shield": {
+  "w": "A half-body shield made for police and security.",
+  "u": "+1 Ballistic on top of whatever armor you wear. You can bash with it: your Strength minus 2, Light Stun.",
+  "c": "The book also gives a +2 modifier in melee to whoever carries one, without saying whose rolls it changes. Ask your GM.",
+  "pg": "SSC p. 69"
+ },
+ "armor:Large Riot Shield": {
+  "w": "A full riot-control shield.",
+  "u": "+2 Ballistic on top of your armor.",
+  "c": "Heavy (3 kg) and obvious, with the same unclear +2 melee modifier as the small shield.",
+  "pg": "SSC p. 69"
+ },
+ "armor:Helmet option: Magnification ×10": {
+  "w": "A security-helmet visor that magnifies up to ten times.",
+  "u": "Spot things at a distance without holding binoculars.",
+  "c": "Fits the security helmet.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Helmet option: Low-Light": {
+  "w": "A security-helmet visor that amplifies dim light.",
+  "u": "See in near-darkness, such as streets at night.",
+  "c": "Needs some light to work; it isn't thermographic.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Helmet option: Thermographic": {
+  "w": "A security-helmet visor that shows heat.",
+  "u": "See people and warm machines in total darkness and through light smoke.",
+  "c": "Fits the security helmet.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Helmet option: Ultrasound": {
+  "w": "A security-helmet ultrasound display.",
+  "u": "Lets you 'see' shapes by sound, like sonar.",
+  "c": "The catalog says it needs an ultrasound sight to work with.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Helmet option: Smartgun Display": {
+  "w": "A smartgun targeting display built into the security helmet.",
+  "u": "Works like smart goggles: your smartgun's aiming data appears in the visor.",
+  "c": "Needs a smartgun connection.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Helmet option: Transceiver": {
+  "w": "A radio built into the security helmet.",
+  "u": "Hands-free talk with your team.",
+  "c": "A wrist version is also sold.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Helmet option: Heads-Up Data Display (100 Mp)": {
+  "w": "A display inside the visor with 100 Mp of memory.",
+  "u": "Keep maps, plans and notes in front of your eyes.",
+  "c": "Fits the security helmet.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Helmet option: Respirator": {
+  "w": "A breathing filter for the security helmet.",
+  "u": "Protection from smoke and airborne gas.",
+  "c": "Needs the helmet.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Helmet option: Chemical Seal": {
+  "w": "A full seal for the security armor against liquid chemicals.",
+  "u": "Protects you from contact with liquid toxic waste.",
+  "c": "Expensive (12,000¥) and needs the helmet.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Wrist Transceiver": {
+  "w": "The security line's radio, worn on the wrist.",
+  "u": "Stay in touch with the team without a helmet.",
+  "c": "Costs the same as the helmet version.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Security Tracking Signal": {
+  "w": "A tracking transmitter for a security suit, sold at ratings 2, 4 and 5.",
+  "u": "At rating 4 or 5 it lets the team identify and locate every suit at once.",
+  "c": "Anyone with the right receiver may also find you.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Security Signal Locator": {
+  "w": "The receiver that picks up security tracking signals.",
+  "u": "Find your teammates' suits.",
+  "c": "Needs tracking signals on the other suits.",
+  "pg": "SSC p. 71"
+ },
+ "armor:Camouflage Full Suit": {
+  "w": "A camouflage outfit with a reversible day and night pattern. Pick its pattern: Desert, Snow, Woodland, Urban or Winter Woodland.",
+  "u": "In terrain that matches its pattern, anyone trying to spot you adds 4 to their target number. It also gives 3 Ballistic, 1 Impact.",
+  "c": "In the wrong terrain it works against you: 2 less on their target number.",
+  "pg": "FoF p. 52, 77"
+ },
+ "armor:Camouflage Jacket": {
+  "w": "An armored jacket in camouflage, with a reversible day and night pattern.",
+  "u": "Armor-jacket protection (5/3) plus the camouflage effect: +4 to the target number of anyone trying to spot you in matching terrain.",
+  "c": "In the wrong terrain, −2 instead. Pick the pattern that fits where you'll be.",
+  "pg": "FoF p. 52, 77"
+ },
+ "armor:Light Military Armor": {
+  "w": "Battlefield armor designed to carry combat electronics such as BattleTac.",
+  "u": "10 Ballistic and 7 Impact, and it's Hardened: attacks whose Power isn't higher than its rating don't get through at all.",
+  "c": "Each 2 points of its Ballistic rating beyond your Quickness cost you one Combat Pool die. Obvious, expensive, and illegal for most people.",
+  "pg": "FoF p. 54; core p. 108"
+ },
+ "armor:Medium Military Armor": {
+  "w": "Heavier Hardened military armor.",
+  "u": "12 Ballistic, 8 Impact; most ordinary weapons can't get through at all.",
+  "c": "Each 2 points of its Ballistic rating beyond your Quickness cost you one Combat Pool die. Obvious and very expensive.",
+  "pg": "FoF p. 54; core p. 108"
+ },
+ "armor:Heavy Military Armor": {
+  "w": "The heaviest Hardened military armor in the books.",
+  "u": "14 Ballistic, 9 Impact.",
+  "c": "Each 2 points of its Ballistic rating beyond your Quickness cost you one Combat Pool die. 70,000¥ and impossible to hide.",
+  "pg": "FoF p. 54; core p. 108"
+ },
+ "armor:Heavy Military Helmet": {
+  "w": "The helmet for military armor.",
+  "u": "+2 Ballistic, +3 Impact on top of your armor.",
+  "c": "Made to go with military armor.",
+  "pg": "FoF p. 54"
+ }
+}

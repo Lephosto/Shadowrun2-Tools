@@ -54,3 +54,12 @@ div:has(>.track){container-type:inline-size}
 #ipFoot{padding-top:12px;border-top:1px solid var(--line)}
 .iplock{margin:0}
 @media (max-width:40em){.ipvs{grid-template-columns:repeat(2,minmax(0,1fr))}.ipvs input,.ipkept select,.ipnote input{min-height:44px}}
+/* phones (the 20-builder run, 2026-11-26): the vehicle's capacity bars stay in view while you tick, as the deck's memory line does,
+   and the fold lines are 44px to tap */
+@media (max-width:40em){
+  #b2item .vbars{display:block;position:sticky;top:0;z-index:5;padding-block:4px;background:var(--panel)}
+  #b2item details>summary{min-height:44px;box-sizing:border-box}
+  #b2item .iphow>summary,#b2item .vck details>summary{padding-block:12px;line-height:20px}
+  /* tick labels in the build-out checklists (programs, persona chips, mods, the deck's vidscreen) are 44px too (2026-11-29) */
+  #b2item .vck-h label,#b2item .vck-t{min-height:44px;align-items:center}
+}

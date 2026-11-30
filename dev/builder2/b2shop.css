@@ -1,0 +1,147 @@
+/* Gear shop prototype (walkthrough item 17): A docks on the right, B opens wide over the page */
+.shop-hide{display:none!important}
+.shopnote{margin:0 0 12px;padding:8px 12px;border-radius:var(--radius);background:var(--brand-soft);color:var(--ink)}
+.shoph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.shoph h3{margin:0}.shoph .note{margin:0;flex:1 1 12rem}
+.shoproles{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0}
+.shoproles label.bk{flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-sm);font-weight:400;color:var(--ink);min-height:24px}
+.shopsugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:8px;margin-bottom:12px}
+.sgc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.sgc.ok{border-color:var(--ok);background:var(--ok-soft)}.sgc.warn{border-color:var(--warn);background:var(--warn-soft)}
+.sgc b{font-weight:600}.sgok{font-size:var(--t-xs);color:var(--ok)}.sgwarn{font-size:var(--t-xs);color:var(--warn)}
+.sgt{padding:0 8px;border-radius:999px;font-size:var(--t-xs);background:var(--panel-2);color:var(--muted)}
+.sgt-decker{background:var(--brand-soft);color:var(--brand)}.sgt-rigger{background:var(--ok-soft);color:var(--ok)}
+.sgt-magician,.sgt-adept{background:var(--warn-soft);color:var(--warn)}
+#b2shop{position:fixed;z-index:58;display:flex;flex-direction:column;gap:8px;padding:12px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:var(--t-sm);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#b2shop[hidden]{display:none}
+#b2shop .note{margin:0}
+.shp-h{display:flex;align-items:center;gap:8px}.shp-h h2{margin:0}.shp-h input{flex:1;min-width:0}
+.shp-x{width:2.5rem;height:2.5rem;padding:0;font-size:var(--t-lg);line-height:1}
+.shp-b{flex:1;min-height:0;display:flex;gap:12px}
+.shp-nav{display:flex;flex-wrap:wrap;gap:4px}
+.shp-c{min-height:2rem;padding:0 12px;border-radius:999px;font-size:var(--t-xs)}
+.shp-c.on{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+.shp-l{flex:1;min-height:0;overflow:auto;display:block}
+.shp-i{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;min-height:var(--tap,44px);padding:4px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);text-align:left;font:400 var(--t-sm) var(--f-body)}
+.shp-i{height:auto;max-height:none;flex:0 0 auto;white-space:normal;align-items:start;line-height:1.4}
+.shp-i:hover,.shp-i.on{background:var(--brand-soft)}.shp-i.dim{opacity:.6}
+.shp-n{font-weight:600}.shp-s{grid-column:1;font-size:var(--t-xs);color:var(--muted)}.shp-p{grid-row:1 / span 2;grid-column:2;align-self:center}
+.own{padding:0 8px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-size:var(--t-xs);font-weight:400}
+.shp-d{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border:1px solid var(--brand);border-radius:var(--radius);background:var(--panel-2)}
+.shp-dh{display:flex;align-items:baseline;gap:8px}.shp-dh b{font-size:var(--t-md)}
+.shp-st{font-family:var(--f-mono,monospace);font-size:var(--t-xs);color:var(--muted)}
+/* A: docked on the right, the page narrows beside it */
+#b2shop.shop-A{top:0;right:0;bottom:0;width:min(30rem,40vw);border-width:0 0 0 1px}
+#b2shop.shop-A .shp-b{flex-direction:column}
+body.b2shopon.b2shop-A{padding-right:min(30rem,40vw)}
+/* B: wide over the page, sections on the left, the list in the middle, the item on the right */
+#b2shop.shop-B{top:32px;left:32px;right:32px;bottom:32px;border-radius:var(--radius)}
+#b2shop.shop-B .shp-nav{flex-direction:column;flex-wrap:nowrap;width:13rem;flex:0 0 auto}
+#b2shop.shop-B .shp-c{border-radius:var(--radius);text-align:left;min-height:var(--tap,44px)}
+#b2shop.shop-B .shp-d{width:26rem;flex:0 0 auto;align-self:flex-start}
+body.b2shopon.b2shop-B::after{content:"";position:fixed;inset:0;z-index:57;background:rgba(0,0,0,.45)}
+@media (max-width:56.25em){
+  #b2shop.shop-A,#b2shop.shop-B{top:auto;left:0;right:0;bottom:0;width:auto;height:88vh;border-radius:var(--radius) var(--radius) 0 0;border-width:1px 0 0}
+  body.b2shopon.b2shop-A{padding-right:0}
+  #b2shop .shp-b{flex-direction:column}#b2shop.shop-B .shp-nav{flex-direction:row;flex-wrap:wrap;width:auto}#b2shop.shop-B .shp-d{width:auto}
+}
+.gmchk{padding:0 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:var(--t-xs);font-weight:400}
+/* B builds out on the same page: the item panel sits inside the shop */
+body.b2shopwork #b2ipscrim{display:none!important}
+body.b2shopon.b2shop-B.b2ip{padding-right:0}
+.shp-wh{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.shp-wh span{flex:1}
+#shopWork{flex:1;min-height:0;overflow:auto;padding-top:8px}
+#b2shop #b2item.ip-inline{position:static!important;inset:auto!important;width:auto!important;max-width:44rem;height:auto!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;z-index:auto!important;overflow:visible!important;transform:none!important}
+/* inside the shop, Back to the list and Done cover the panel's own Close */
+#b2shop #b2item.ip-inline .ipx{display:none}
+/* B's build-out uses the shop's width (the player, 2026-11-26): the bars and stats stay in view on the left while the
+   modifications or programs fill the rest, several to a row. Tabs and the In play and As built lists keep a reading width. */
+#b2shop #b2item.ip-inline{max-width:none}
+#b2shop #b2item.ip-inline #ipHead>*,#b2shop #b2item.ip-inline #ipBody>:not(:is(.ipvb,.ipgb,.iphb,.iparm,.ipcb)),#b2shop #b2item.ip-inline #ipFoot>*,#b2shop #b2item.ip-inline .ipnote{max-width:44rem}
+@media (min-width:60em){
+  #b2shop .ip-inline :is(#deckCard,.ipvb,.ipgb,.iphb,.iparm,.ipcb){display:grid!important;grid-template-columns:minmax(18rem,24rem) minmax(0,1fr);gap:0 24px;align-items:start}
+  #b2shop .ip-inline :is(#deckCard,.ipvb,.ipgb,.iphb,.iparm,.ipcb)>:not(.ipcol-side):not(.ipcol-main){grid-column:1/-1}
+  #b2shop .ip-inline .ipcol-side{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;max-height:calc(100vh - 15rem);overflow:auto}
+  #b2shop .ip-inline .ipcol-side>*{margin-block:0}
+  #b2shop .ip-inline .ipcol-main{display:block;min-width:0}
+  #b2shop .ip-inline .ipcol-main>h4:first-child,#b2shop .ip-inline .ipcol-main>h3:first-child{margin-top:0!important}
+  #b2shop .ip-inline .vcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(18rem,1fr));gap:0 16px}
+}
+/* the 20-builder run (2026-11-26): money over is red; on phones the build-out gets more of the screen, its bars stay in view
+   and its fold lines are 44px (the item panel does the same in its own sheet) */
+#b2shop .pill.bad{background:var(--bad-soft);color:var(--bad)}
+@media (max-width:56.25em){
+  body.b2shopwork #b2shop .shp-f,body.b2shopwork #b2shop .shp-whm{display:none}
+  #b2shop #b2item.ip-inline .vbars{display:block;position:sticky;top:0;z-index:5;padding-block:4px;background:var(--panel)}
+  #b2shop #b2item.ip-inline details>summary{min-height:44px;box-sizing:border-box}
+  #b2shop #b2item.ip-inline .iphow>summary,#b2shop #b2item.ip-inline .vck details>summary{padding-block:12px;line-height:20px}
+  #b2shop #b2item.ip-inline .vck-h label,#b2shop #b2item.ip-inline .vck-t{min-height:44px;align-items:center}
+}
+/* plain-words descriptions in the item box (2026-11-28) */
+#b2shop.shop-B .shp-d{width:32rem;max-height:100%;overflow:auto}
+.dsc{display:flex;flex-direction:column;gap:8px;max-width:44rem}
+.dsc p{margin:0;line-height:1.5}.dsc-w{font-weight:600}
+.dsc-c{padding:8px 12px;border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:4px}
+.dsc-h{margin:4px 0 0;font-size:var(--t-sm);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.dsc-n{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px;line-height:1.5}
+.dkq{min-width:24px;min-height:24px;padding:0 4px;border-radius:999px;font-size:var(--t-xs);line-height:1;vertical-align:baseline}
+.dkq[aria-expanded="true"]{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+.dkb{margin:4px 0 4px;padding:8px 12px;border-radius:4px;background:var(--brand-soft);color:var(--ink);font-size:var(--t-sm);line-height:1.5}
+@media (max-width:56.25em){.dkq{min-width:44px;min-height:44px}}
+/* gun workshop (2026-11-28): the mounts read like the vehicle's capacity bars */
+.gmounts{display:flex;flex-direction:column;gap:4px}
+.gmount{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel-2)}
+.gmount span{color:var(--muted);font-size:var(--t-sm)}.gmount b{font-weight:600;text-align:right}
+.gmount.on{border-color:var(--ok);background:var(--ok-soft)}.gmount.int{opacity:.8}
+.iptiles .chg b{color:var(--action)}
+.vtool{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+/* the buy controls sit together under the stat line; on phones the shop body scrolls as one, the list keeps a usable height
+   and the item box grows with its write-up (the long descriptions pushed Add below the sheet, 2026-11-28) */
+.shp-buy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+@media (max-width:56.25em){
+  #b2shop .shp-b{overflow:auto}
+  #b2shop .shp-l{flex:0 0 auto;max-height:40vh}
+  #b2shop.shop-B .shp-d,#b2shop .shp-d{flex:0 0 auto;max-height:none;overflow:visible}
+}
+
+/* cyber body workshop: the summary tiles sit two across in the side column */
+#b2item .ipcb .ipcol-side .cb-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+#b2item .ipcb .ipcol-side #cbClear{margin-top:8px}
+#b2shop .shp-cbn{margin:0;max-width:44rem}
+#b2shop .shp-ck{display:flex;flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;min-height:24px}
+/* game terms in the build-outs: a dotted underline that opens the rules key's entry under the paragraph */
+#b2item .gl,#b2shop .gl{all:unset;cursor:pointer;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;border-radius:4px;display:inline-block;min-height:24px;min-width:24px;text-align:center;line-height:24px}
+/* a term inside a sentence keeps 24px; the 44px phone size is for buttons standing on their own (layout rule 6, inline-text exception) */
+#b2item .gl:focus-visible,#b2shop .gl:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+#b2item .gl[aria-expanded="true"],#b2shop .gl[aria-expanded="true"]{color:var(--action)}
+#b2item .gl.glq,#b2shop .gl.glq{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;margin-left:4px;text-decoration:none;border:1px solid var(--line);border-radius:999px;font-size:var(--t-xs);line-height:1;vertical-align:middle}
+#b2item .gl.glq[aria-expanded="true"],#b2shop .gl.glq[aria-expanded="true"]{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+#b2item .glb,#b2shop .glb{margin:4px 0 8px;padding:8px 12px;border-radius:4px;background:var(--brand-soft);color:var(--ink);font-size:var(--t-sm);line-height:1.5}
+#b2item .iptiles+.glb,#b2item .iptiles~.glb{grid-column:1/-1}
+@media (max-width:56.25em){#b2item .gl.glq,#b2shop .gl.glq{min-width:44px;min-height:44px}}
+/* drones and vehicles: kind filter and a tag on each row (the player, 2026-11-28) */
+#b2shop .shp-vf{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;gap:4px;padding:8px 0;background:var(--panel);border-bottom:1px solid var(--line)}
+#b2shop .shp-vf>div{display:flex;flex-wrap:wrap;gap:4px}
+/* spell filters: every group on one wrapping line, a thin rule between groups so Area / Range / Damage / Hits read as sets */
+#b2shop .shp-vf>.shp-ff{gap:4px 12px;align-items:center}
+#b2shop .shp-ff>div{display:flex;flex-wrap:wrap;gap:4px;padding-left:12px;border-left:1px solid var(--line)}
+#b2shop .shp-ff>div:first-child{padding-left:0;border-left:0}
+#b2shop .shp-ffx{border-style:dashed}
+/* More filters / Fewer filters: the shared price, money and book filters (2026-11-29) */
+#b2shop .shp-ffm{font-weight:600}
+/* legality tag on a row (Permit, Restricted, Illegal; the Gear Locker's rules, Shadowtech p. 103–104) */
+#b2shop .lgtag{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;font-size:var(--t-xs);font-weight:400;vertical-align:baseline;border:1px solid var(--line);color:var(--muted)}
+#b2shop .lgtag.lg2{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+#b2shop .lgtag.lg3{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+#b2shop .shp-vc{min-height:24px;padding:4px 12px;border-radius:999px;font-size:var(--t-xs);line-height:1.2}
+#b2shop .shp-vc span{color:var(--muted)}
+#b2shop .shp-vc[aria-pressed="true"]{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+#b2shop .shp-vc[aria-pressed="true"] span{color:inherit}
+#b2shop .vtag{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;border:1px solid var(--line);font-size:var(--t-xs);font-weight:400;color:var(--muted);vertical-align:baseline}
+#b2shop .vtag.dr{border-color:var(--action);color:var(--action)}
+@media (max-width:56.25em){#b2shop .shp-vc{min-height:44px}
+  /* narrow screens: each chip row is one line that scrolls sideways (thin scrollbar kept for mouse users), so the
+     filter box stays two or three chip-rows tall instead of growing to five and pushing the list off the screen */
+  #b2shop .shp-vf>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+  #b2shop .shp-vf .shp-vc,#b2shop .shp-ff>div{flex:none;white-space:nowrap}
+  #b2shop .shp-ff>div{flex-wrap:nowrap}}
+

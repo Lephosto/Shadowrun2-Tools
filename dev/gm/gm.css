@@ -182,3 +182,7 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
 @media (max-width:40em){.chip,button.sm{min-height:44px} button.xs{min-height:44px;min-width:44px}
  #tabs{flex-wrap:nowrap;overflow-x:auto} #tabs button{flex:1 1 auto;padding:0 12px;white-space:nowrap} /* the three tabs stay on one row at 16px */}
 
+
+/* layout guide (2026-11-25): every card has a title, including the baddies list */
+.list>.lth{padding:12px 12px 0}
+.list>.lth h2{margin:0}

@@ -51,23 +51,33 @@ const PROGUI=(()=>{
 const X=s=>String(s??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 const OPEN={};
 // rows: [{id,n,pg,desc,tag,on,r,ropts:[[r,label]],loaded,canLoad,loadTxt,price,from,why,more}], groups: [[title,[names]]], extra rows group first
+// One control line for a program on the deck. A program can be owned more than once at different ratings (a player's request, 2026-11-29:
+// a big Analyze for slow runs and a small one that loads fast); r.copies holds copies 2 and on, each with its own id `${key}#n`. Only one
+// copy may sit in active memory at a time (core p. 174), so a copy shows "Load this one instead" while another is loaded.
+// With no copies the line is exactly what it was before (the Gear Locker passes none).
+function line(r,o,id,K,nCopies,nth){let c=''; const many=nCopies>1, can=o.canLoad||o.loaded;
+  if(o.ropts&&o.ropts.length) c+=`<label class="vck-s">${many?`Copy ${nth}: `:''}${X(r.rlab||'Rating')} <select data-pgr="${K}" data-pgid="${X(id)}" aria-label="${X(r.n)}${many?` copy ${nth}`:''} ${X(r.rlab||'rating')}">${o.ropts.map(([v,l])=>`<option value="${v}"${v===o.r?' selected':''}>${X(l)}</option>`).join('')}</select></label>`;
+  c+=`<span class="vck-n">${X(o.price)}</span>`;
+  if(o.canLoad!=null) c+=`<label class="vck-t"><input type="checkbox" data-pgld="${K}" data-pgid="${X(id)}"${o.loaded?' checked':''}${can?'':' disabled'}> ${X(o.loaded?'Loaded':can?(o.loadLab||'Loaded'):'Won’t fit in active memory')}</label>${(o.loaded||many)&&o.loadTxt?`<span class="vck-w">loads: ${X(o.loadTxt)}</span>`:''}`;
+  if(nth>1) c+=`<button type="button" class="vck-b" data-pgrm="${K}" data-pgid="${X(id)}" aria-label="Remove copy ${nth} of ${X(r.n)}">Remove</button>`;
+  return c;}
 function group(title,rows,K,intro,first,plain){const nOn=rows.filter(r=>r.on).length, nYes=rows.filter(r=>!r.on&&!r.why).length;
   const open=title in OPEN?OPEN[title]:(nOn>0||!!first);
-  const items=rows.map(r=>{let c='';
-    if(r.on){ if(r.ropts&&r.ropts.length) c+=`<label class="vck-s">${X(r.rlab||'Rating')} <select data-pgr="${K}" data-pgid="${X(r.id)}" aria-label="${X(r.n)} ${X(r.rlab||'rating')}">${r.ropts.map(([v,l])=>`<option value="${v}"${v===r.r?' selected':''}>${X(l)}</option>`).join('')}</select></label>`;
-      c+=`<span class="vck-n">${X(r.price)}</span>`;
-      if(r.canLoad!=null) c+=`<label class="vck-t"><input type="checkbox" data-pgld="${K}" data-pgid="${X(r.id)}"${r.loaded?' checked':''}${r.canLoad||r.loaded?'':' disabled'}> ${r.canLoad||r.loaded?'Loaded':'Won’t fit in active memory'}</label>${r.loaded&&r.loadTxt?`<span class="vck-w">loads: ${X(r.loadTxt)}</span>`:''}`;
-      if(r.more) c+=`<span class="vck-w">${X(r.more)}</span>`;
+  const items=rows.map(r=>{let c='', ex='';
+    if(r.on){ const n=1+(r.copies?r.copies.length:0);
+      c=line(r,r,r.id,K,n,1); if(r.more) c+=`<span class="vck-w">${X(r.more)}</span>`;
+      (r.copies||[]).forEach((o,j)=>{ex+=`<div class="vck-c vck-cp">${line(r,o,o.id,K,n,j+2)}</div>`;});
+      if(r.addCopy) ex+=`<div class="vck-c vck-cp"><button type="button" class="vck-b" data-pgcp="${K}" data-pgid="${X(r.id)}" aria-label="Add another copy of ${X(r.n)}">Add another copy</button></div>`;
     } else if(!r.why) c=`<span class="vck-n">${X(r.from)}</span>`;
     else c=`<span class="vck-w">${X(r.why)}</span>`;
-    return `<li class="vck ${r.on?'on':r.why?'no':'off'}"><div class="vck-h"><label><input type="checkbox" data-pgck="${K}" data-pgid="${X(r.id)}"${r.on?' checked':''}${!r.on&&r.why?' disabled':''}> <b>${X(r.n)}</b>${r.tag||''}</label><span class="vck-p">${X(r.pg||'')}</span></div><div class="vck-c">${c}</div>${r.desc?`<details class="vck-d"><summary>What it does</summary><p>${X(r.desc)}</p></details>`:''}</li>`;}).join('');
+    return `<li class="vck ${r.on?'on':r.why?'no':'off'}"><div class="vck-h"><label><input type="checkbox" data-pgck="${K}" data-pgid="${X(r.id)}"${r.on?' checked':''}${!r.on&&r.why?' disabled':''}> <b>${X(r.n)}</b>${r.tag||''}</label><span class="vck-p">${X(r.pg||'')}</span></div><div class="vck-c">${c}</div>${ex}${r.desc?`<details class="vck-d"><summary>What it does</summary><p>${X(r.desc)}</p></details>`:''}</li>`;}).join('');
   return `<details class="vgrp" data-pggrp="${X(title)}"${open?' open':''}><summary><b>${X(title)}</b><span class="vgrp-n">${plain?`${nOn} on the deck`:`${nOn?nOn+' on the deck · ':''}${nYes} more fit${rows.length-nOn-nYes?` · ${rows.length-nOn-nYes} don’t`:''}`}</span></summary>${intro?`<p class="vck-fac">${X(intro)}</p>`:''}<ul class="vcl">${items}</ul></details>`;}
 function render(sets,K,o){ // sets: [{title,rows,intro,plain}]; o.nobar leaves out Open all / Close all
   return `<div class="vcheck">${o&&o.nobar?'':`<div class="vck-bar"><button type="button" class="vck-b" data-pgall="1">Open all</button><button type="button" class="vck-b" data-pgall="0">Close all</button></div>`}${(L=>L.map((s,i)=>group(s.title,s.rows,K,s.intro,i===0&&!L.some(x=>x.rows.some(r=>r.on)),s.plain)).join(''))(sets.filter(s=>s.rows.length))}</div>`;}
 // split programs into the book's groups; anything unlisted goes last
 function split(list,vr2,nameOf){const G=PROG_GROUPS[vr2?'vr2':'core'], seen=new Set(), out=G.map(([t,names])=>({title:t,rows:names.map(n=>{const x=list.find(p=>nameOf(p)===n); if(x) seen.add(x); return x;}).filter(Boolean)}));
   const rest=list.filter(p=>!seen.has(p)); if(rest.length) out.push({title:'Other programs',rows:rest}); return out;}
-const keyOf=el=>{const ds=el&&el.dataset||{}; for(const a of ['pgck','pgr','pgld']) if(ds[a]!==undefined) return {a,k:ds[a],id:ds.pgid}; return null;};
+const keyOf=el=>{const ds=el&&el.dataset||{}; for(const a of ['pgck','pgr','pgld','pgcp','pgrm']) if(ds[a]!==undefined) return {a,k:ds[a],id:ds.pgid}; return null;};
 function refocus(info){ if(!info||typeof document==='undefined') return; const el=document.querySelector(`[data-${info.a}="${CSS.escape(info.k)}"][data-pgid="${CSS.escape(info.id)}"]`); if(el) el.focus({preventScroll:true});}
 if(typeof document!=='undefined'){
   document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.dataset&&d.dataset.pggrp) OPEN[d.dataset.pggrp]=d.open;},true);

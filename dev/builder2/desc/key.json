@@ -1,0 +1,282 @@
+{
+  "dmg": {
+    "t": "Damage code",
+    "x": "Written as a number and a letter, like 9M. The number is the Power: it becomes the target number for whoever gets hit when they roll to shrug the damage off, so a bigger number is harder to resist. The letter is how bad the wound starts out before anyone rolls: L is Light, M is Moderate, S is Serious, D is Deadly. A code without the word Stun does Physical damage.",
+    "pg": "core p. 110"
+  },
+  "stage": {
+    "t": "Staging",
+    "x": "Rolls move a wound up or down from the letter in the damage code. Every 2 extra successes the attacker rolls push it up one step (M becomes S, then D). Every 2 successes the target rolls when resisting pull it down one step. Pulled down past Light, the hit does nothing; Deadly is as bad as it gets.",
+    "pg": "core p. 110–111"
+  },
+  "boxes": {
+    "t": "Wounds and the condition track",
+    "x": "Everyone has two tracks of 10 boxes, one for Physical and one for Stun. A Light wound fills 1 box, Moderate 3, Serious 6 and Deadly all 10. Wounds pile up, so two Moderate wounds fill 6 boxes, the same as one Serious. When the Stun track is full, any more Stun spills over into Physical.",
+    "pg": "core p. 111"
+  },
+  "stun": {
+    "t": "Physical or Stun",
+    "x": "Physical damage is the kind that can kill: bullets, blades, explosions and most combat spells. Stun is bruising and exhaustion: fists, clubs, gel rounds, shock weapons and spellcasting strain. Stun heals much faster, but a full Stun track still knocks you out.",
+    "pg": "core p. 110"
+  },
+  "resist": {
+    "t": "Resisting damage",
+    "x": "When something hits you, roll dice equal to your Body, plus any Combat Pool dice you kept back. The target number is the attack's Power minus your armor. Every 2 successes take the wound down one step.",
+    "pg": "core p. 87, 110"
+  },
+  "skill": {
+    "t": "Attacking with a weapon",
+    "x": "Roll your skill with that kind of weapon (Firearms, Edged Weapons and so on), plus any Combat Pool dice you choose to add, against a target number set by the range or the fight. Your successes beyond the defender's stage the damage up.",
+    "pg": "core p. 87, 100"
+  },
+  "str": {
+    "t": "Strength in the damage code",
+    "x": "Melee and thrown weapons hit as hard as the arm behind them. (Str+3)M means your Strength plus 3 is the Power: with Strength 5 that is 8M. (Str)L is just your Strength, Light.",
+    "pg": "core p. 101"
+  },
+  "reach": {
+    "t": "Reach",
+    "x": "How far a melee weapon keeps the other person off you. In a melee fight, each point of Reach you have over your opponent takes 1 off your target number; each point you are short adds 1. Trolls get 1 extra Reach on top of any weapon.",
+    "pg": "core p. 101"
+  },
+  "conceal": {
+    "t": "Concealability",
+    "x": "How easy the item is to hide on you. It is the target number someone rolls Perception against to spot it, so higher is better: an 8 is very hard to notice, a 2 is obvious. A lined coat makes things carried under it harder to spot, but the books disagree on how much (core p. 242 says +2, SSC p. 41 says half again for items rated 4 or more), so check with your GM.",
+    "pg": "core p. 94, 242; SSC p. 41"
+  },
+  "ammo": {
+    "t": "Ammo and reloading",
+    "x": "The number is how many shots the gun holds; the letters say how it reloads. (c) clip: swapping in a full clip is a Simple Action, and refilling an empty clip takes a Complex Action per batch of rounds equal to your Quickness. (m) internal magazine and (cy) revolver cylinder: load rounds equal to your Quickness with each Complex Action. (b) break action: 2 rounds per Complex Action. Belt: a Complex Action to feed in a new belt, and refilling a belt goes at half your Quickness per Complex Action.",
+    "pg": "core p. 95"
+  },
+  "mode": {
+    "t": "Firing modes",
+    "x": "SS (single shot): one shot per action, and that is your only shot that phase. SA (semi-automatic): up to two shots a phase, each a Simple Action; the second gets +1 to its target number for recoil. BF (burst): three bullets per Simple Action, up to two bursts a phase; a burst hits as if its Power were 3 higher and its wound one step worse, but each burst adds 3 recoil. FA (full auto): one Complex Action, at least three rounds at one target; each round adds 1 to the Power and 1 recoil, and every three full rounds make the wound one step worse, up to Deadly.",
+    "pg": "core p. 92–93"
+  },
+  "recoil": {
+    "t": "Recoil and recoil compensation",
+    "x": "Firing more than once in a phase pulls the gun off target. A second semi-automatic shot adds 1 to its target number, each burst adds 3, each full-auto round adds 1, and heavy weapons double all of it. Each point of recoil compensation (gas vents, shock pads, stocks) cancels one point of that. It only cancels recoil, never other penalties.",
+    "pg": "core p. 89–90"
+  },
+  "range": {
+    "t": "Line of sight and Touch",
+    "x": "Most spells reach anything you can see, at any distance (line of sight). Touch spells only work on someone you touch; if they don't want to be touched, you first have to land an Unarmed Combat attack. Detection spells reach a limited distance that you roll for when you cast.",
+    "pg": "core p. 128"
+  },
+  "smart": {
+    "t": "Smartgun and laser sight",
+    "x": "A smartgun linked to smartlink cyberware (or smart goggles) takes 2 off your target number. A laser sight takes 1 off, but only out to 50 meters, and smoke, fog, mist or rain cancel it.",
+    "pg": "core p. 90"
+  },
+  "armor": {
+    "t": "Ballistic and Impact armor",
+    "x": "Armor is written Ballistic/Impact, like 5/3. Ballistic counts against bullets and other fast projectiles; Impact counts against punches, blades, blast waves, gel rounds and shock weapons. The right one comes off the attack's Power before you roll Body to resist.",
+    "pg": "core p. 87, 95, 97, 100"
+  },
+  "layer": {
+    "t": "Wearing more than one piece",
+    "x": "Armor pieces don't add up: the core book treats the helmet as the exception, adding its rating on top of your other armor. At this table a riot shield adds as well. That is why the Builder has you pick one main armor to wear in each scene, plus a helmet or shield.",
+    "pg": "core p. 242; SSC p. 69"
+  },
+  "heavy": {
+    "t": "Heavy armor and the Combat Pool",
+    "x": "Partial and full heavy armor are bulky. You lose one Combat Pool die for each point of the armor's Ballistic rating above your Quickness.",
+    "pg": "core p. 84"
+  },
+  "blast": {
+    "t": "Grenades and blasts",
+    "x": "A grenade's damage code is at the spot it goes off. Its Power drops the farther away you are (each kind of grenade says how fast), and you resist with Impact armor, not Ballistic.",
+    "pg": "core p. 97"
+  },
+  "nuyen": {
+    "t": "Nuyen (¥) while you build",
+    "x": "Your Resources priority is your shopping money while you make the runner. Everything costs its list price, with no availability roll and no street-price markup, and no rating can go above 6. Legality still matters once you play. Whatever you leave unspent turns into cash at 10 to 1, and every runner also rolls 3D6 × 1,000¥ more at the end of creation; that money is for the game, not for more gear at creation prices.",
+    "pg": "core p. 44, 46–47"
+  },
+  "shock": {
+    "t": "Shock weapons",
+    "x": "Stun batons, shock gloves and tasers hurt with electricity rather than force, so the target's Impact armor only counts at half (rounded down). A hit also dazes them. To see for how long, take the attack's Power, subtract half their Impact armor, then subtract the successes they get rolling Body or Willpower (their choice of the higher) against 4. What's left is how many Combat Turns they spend dazed, with 2 added to every test they make.",
+    "pg": "core p. 103"
+  },
+  "mono": {
+    "t": "Monofilament",
+    "x": "A cutting line so thin it slices through almost anything. Against a monofilament whip only half the target's Impact armor counts (rounded down), and barriers count double.",
+    "pg": "core p. 103"
+  },
+  "hardened": {
+    "t": "Hardened armor",
+    "x": "Hardened armor works like a vehicle's armor. If an attack's base Power, before any bonus from bursts or full auto, is no higher than the armor's rating, the attack doesn't get through at all. Military armor and armor fitted with gel packs are Hardened.",
+    "pg": "core p. 108; FoF p. 53–54"
+  },
+  "camo": {
+    "t": "Camouflage",
+    "x": "A camouflage pattern matched to the terrain you're in adds 4 to the target number of anyone trying to spot you. Worn in the wrong terrain, it does the opposite and takes 2 off their target number.",
+    "pg": "FoF p. 77"
+  },
+  "essence": {
+    "t": "Essence",
+    "x": "Everyone starts with 6 Essence, a measure of how whole your body and spirit are. Each piece of cyberware costs some. Essence can't drop below 0: a character who would go below 0 dies.",
+    "pg": "core p. 42–43"
+  },
+  "magicloss": {
+    "t": "Essence and magic",
+    "x": "A magician's or adept's Magic starts equal to their Essence, rounded down: Essence 4.5 means Magic 4. Every point of Essence lost takes the same amount of Magic with it, which is why implants are costly for magic users.",
+    "pg": "core p. 42"
+  },
+  "bodyindex": {
+    "t": "Body Index",
+    "x": "Bioware is measured by its Body Cost instead of Essence. Your Body Index is the total Body Cost of all your bioware, and it can't go above your natural Body (counting only your race and Karma, not implants or bioware). Magicians and adepts pay the Body Cost in Essence as well.",
+    "pg": "ST p. 5"
+  },
+  "grade": {
+    "t": "Cyberware grades",
+    "x": "Better-made cyberware costs less Essence. Standard grade is the base. Alphaware takes 0.8 of the Essence for three times the price, betaware 0.6 for seven times, and deltaware half for ten times.",
+    "pg": "CT p. 44"
+  },
+  "rating": {
+    "t": "Ratings and levels",
+    "x": "Many items come in ratings or levels: higher is stronger and usually costs more money and Essence. While you're making a runner, no rating can go above 6.",
+    "pg": "core p. 44, 46"
+  },
+  "tn": {
+    "t": "Target number",
+    "x": "Most rolls are a handful of six-sided dice against a target number. Every die that shows that number or more is a success, and more successes mean a better result. A die showing 1 always fails. When the target number is above 6, a 6 is rolled again and added on, so reaching 8 takes a 6 and then a 2 or better. Modifiers raise or lower the target number, but it never drops below 2.",
+    "pg": "core p. 32, 88"
+  },
+  "pool": {
+    "t": "Combat Pool",
+    "x": "A handful of extra dice for fights: your Quickness, Intelligence and Willpower added up and halved, rounded down. You can add them to an attack, a dodge or a roll to resist damage. Dice you spend are gone until the pool refills at the start of your next action, so you choose where they matter most.",
+    "pg": "core p. 84"
+  },
+  "init": {
+    "t": "Initiative",
+    "x": "Decides who acts first in a fight. Roll your Initiative dice (1D6 for most people; wired reflexes and similar gear add more) and add your Reaction. The highest total goes first. You act again for every full 10 points over that, so a total of 22 acts at 22, 12 and 2.",
+    "pg": "core p. 79"
+  },
+  "reaction": {
+    "t": "Reaction",
+    "x": "How fast you respond: your Quickness and Intelligence added up and halved, rounded down. Implants and spells can raise it. It is the base of your Initiative.",
+    "pg": "core p. 42, 79"
+  },
+  "control": {
+    "t": "Control Pool",
+    "x": "The rigger's version of the Combat Pool. It equals your Reaction as raised by a vehicle control rig (nothing else raises it), and you can only use it if you have that rig. Its dice help on driving and other vehicle tests, but no more of them on one test than your rating in the skill you're using.",
+    "pg": "core p. 85"
+  },
+  "handling": {
+    "t": "Handling",
+    "x": "How hard the vehicle is to steer. It is the target number for driving tests, so a lower Handling is better.",
+    "pg": "core p. 104–106"
+  },
+  "speed": {
+    "t": "Speed",
+    "x": "Two numbers, both measured in meters each Combat Turn: how fast the vehicle normally travels, then the fastest it can go. Multiply either by 1.2 to get kilometers per hour.",
+    "pg": "core p. 104"
+  },
+  "vbody": {
+    "t": "Body (vehicles)",
+    "x": "How sturdy the vehicle's frame is, which also tells you roughly how big it is. It is on the vehicle scale, not the same as a person's Body.",
+    "pg": "core p. 104"
+  },
+  "varmor": {
+    "t": "Armor (vehicles)",
+    "x": "The vehicle's protection from weapons. It works partly like the armor people wear and partly like a wall or other barrier, so weak attacks may not get through at all. The details are on core p. 108, or Rigger 2 p. 53 when that book is in play.",
+    "pg": "core p. 104, 108; R2 p. 53"
+  },
+  "sig": {
+    "t": "Signature",
+    "x": "How easy the vehicle is to pick up on sensors and thermal imaging. The higher it is, the harder the vehicle is to detect, and guided missiles fired at it use it as their target number.",
+    "pg": "core p. 99, 104"
+  },
+  "pilot": {
+    "t": "Pilot",
+    "x": "How well a drone thinks for itself when no rigger is controlling it. A drone with a higher Pilot rating can follow more complicated orders.",
+    "pg": "R2 p. 23"
+  },
+  "autonav": {
+    "t": "Autonav",
+    "x": "A driving aid built into the vehicle. It helps whoever is driving; it doesn't replace them. Drones drive themselves with their Pilot rating instead.",
+    "pg": "R2 p. 23"
+  },
+  "accel": {
+    "t": "Acceleration",
+    "x": "How quickly the vehicle can pick up speed or slow down. A higher rating changes speed faster from one turn to the next.",
+    "pg": "R2 p. 22"
+  },
+  "load": {
+    "t": "Load (vehicles)",
+    "x": "How much cargo weight the vehicle can lift, pull or carry, not counting passengers. It also limits which modifications can be fitted.",
+    "pg": "R2 p. 24, 118"
+  },
+  "mpcp": {
+    "t": "MPCP",
+    "x": "The deck's main processor and its rating. The four persona programs together can't be rated higher than three times the MPCP, and the deck can take one level of response increase for every 4 full points of MPCP. These are the core Matrix rules; Virtual Realities 2.0 changes some of them.",
+    "pg": "core p. 172–174"
+  },
+  "hardening": {
+    "t": "Hardening",
+    "x": "The deck's armor in the Matrix: it cuts down the damage hostile programs do to your persona.",
+    "pg": "core p. 172"
+  },
+  "active": {
+    "t": "Active memory",
+    "x": "How many Mp of programs the deck can have loaded and ready at once. A program bigger than the active memory can't run on it at all.",
+    "pg": "core p. 172"
+  },
+  "storage": {
+    "t": "Storage memory",
+    "x": "Where the deck keeps programs you aren't running and data you've grabbed. A program has to be moved from storage into active memory before you can use it.",
+    "pg": "core p. 172"
+  },
+  "mp": {
+    "t": "Mp",
+    "x": "Megapulses: the unit for the size of programs and data, and for deck memory.",
+    "pg": "core p. 172"
+  },
+  "response": {
+    "t": "Response increase",
+    "x": "Wired reflexes for the Matrix only: each level adds 2 to your Reaction and 1D6 to your Initiative while you're jacked in. A deck can take one level for every 4 full points of MPCP.",
+    "pg": "core p. 173"
+  },
+  "persona": {
+    "t": "Persona programs",
+    "x": "Bod, Evasion, Masking and Sensors: the four ratings of your icon in the Matrix, used whenever something attacks or tries to spot you there. Each is at least 1, and together they can't add up to more than three times the deck's MPCP.",
+    "pg": "core p. 174"
+  },
+  "force": {
+    "t": "Force",
+    "x": "How strong a spell is. You learn each spell at a set Force and can cast it at that Force or any lower one, never higher; to raise it you learn the spell again. The Force is how many dice you roll to cast it, and you may add Magic Pool dice. A higher Force is harder for the target to resist, but it also hits you harder through Drain.",
+    "pg": "core p. 128"
+  },
+  "drain": {
+    "t": "Drain",
+    "x": "Casting tires the magician out. After each spell you roll your Willpower against the spell's Drain target number, and successes bring the Drain down a level, the same way you resist a weapon. A Drain code like (F÷2)+1 D means: halve the Force (round down) and add 1 for the target number, and D is the level it starts at. Drain is Stun damage, unless the spell's Force is higher than your Magic; then it is Physical.",
+    "pg": "core p. 128, 151"
+  },
+  "mana": {
+    "t": "Mana spells",
+    "x": "Spells that work on the mind, on living things and on magic. They can't touch objects or machines at all, so a mana spell does nothing to a robot or a camera. The target resists with Willpower.",
+    "pg": "core p. 127"
+  },
+  "physspell": {
+    "t": "Physical spells",
+    "x": "Spells that work through physical forces, so they affect objects and machines as well as living things. A living target resists with Body; an object resists by how hard it is to affect, from its own table.",
+    "pg": "core p. 127, 130"
+  },
+  "duration": {
+    "t": "Instant, Sustained and Permanent",
+    "x": "An Instant spell happens in one Complex Action and is gone, though what it did (a wound, a burn) stays. A Sustained spell lasts as long as you keep concentrating on it, and each one you keep going makes everything else you try 2 harder (a +2 target number); you can sustain at most as many spells as your Sorcery rating. A Permanent spell must be sustained for a set time, then its effect stays for good; drop it early and the effect vanishes.",
+    "pg": "core p. 128"
+  },
+  "spellcat": {
+    "t": "Spell categories",
+    "x": "Combat spells hurt from the inside, so armor doesn't help against them. Detection spells extend your senses. Health spells heal or change a body. Illusion spells fool the senses. Manipulation spells move, change or create things; when they're used to do harm, the effect comes from outside, so armor counts against them.",
+    "pg": "core p. 127–128"
+  },
+  "area": {
+    "t": "Area effect",
+    "x": "An area spell hits everyone within a radius of the caster's Magic in meters, and it can't tell allies from enemies. To make the circle smaller, hold back 2 dice from the casting roll for each meter. To make it bigger, give up 1 Force die for each meter. Either way, you can't hold back more dice than the spell's Force. You roll once, then compare that roll against each target on its own.",
+    "pg": "core p. 130"
+  }
+}

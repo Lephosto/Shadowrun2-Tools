@@ -1,0 +1,212 @@
+{
+ "spell:Fireball": {
+  "w": "A burst of flame that hits everything in an area for Serious Physical damage.",
+  "u": "The classic answer to a room full of enemies. Each target in the blast resists with Body, and armor gives no help against a combat spell. Flammable things in the blast may catch fire, at the GM's call.",
+  "c": "It is one of the hardest spells on its caster: Drain starts at Deadly. Allies standing in the area get hit too.",
+  "pg": "core p. 151; GR p. 126"
+ },
+ "spell:Hellblast": {
+  "w": "The big brother of Fireball: an area of flame that starts at Deadly Physical damage.",
+  "u": "For when nothing less will do. Every target in the area resists with Body, with no help from armor, and burnable things nearby may ignite.",
+  "c": "Its Drain is brutal: half the Force plus 6, at Deadly, so even at Force 4 you resist Drain against 8. It also hits friends in the area.",
+  "pg": "core p. 151"
+ },
+ "spell:Mana Bolt": {
+  "w": "A single strike of raw magic that does Serious Physical damage to one living target.",
+  "u": "The workhorse attack spell. The target resists with Willpower, not Body, so it is the better choice against big, tough opponents with weak wills. Armor does nothing against it.",
+  "c": "Mana spells only touch the living: no effect on drones, vehicles, cameras or doors.",
+  "pg": "core p. 151"
+ },
+ "spell:Mana Dart": {
+  "w": "The light version of Mana Bolt: Light Physical damage to one living target.",
+  "u": "Cheap to cast, so it suits magicians with low Willpower who need to keep Drain down, or a warning shot.",
+  "c": "Like every mana spell, useless against machines and objects.",
+  "pg": "core p. 151"
+ },
+ "spell:Mana Missile": {
+  "w": "The middle version of Mana Bolt: Moderate Physical damage to one living target.",
+  "u": "A balance between damage and Drain. The target resists with Willpower, and armor doesn't count.",
+  "c": "Only living targets.",
+  "pg": "core p. 151"
+ },
+ "spell:Manaball": {
+  "w": "An area of raw magic that does Moderate Physical damage to every living being inside it.",
+  "u": "Clears a group of people while leaving the furniture, the drones and the car untouched. Each target resists with Willpower.",
+  "c": "It can't tell friend from foe, so step your own people out of the area first.",
+  "pg": "core p. 151"
+ },
+ "spell:Power Bolt": {
+  "w": "A physical bolt of force: Serious Physical damage to one target, living or not.",
+  "u": "Use it where Mana Bolt can't reach: drones, robots and other machines. Living targets resist with Body; armor still doesn't help.",
+  "c": "Its Drain is one step harsher than the Mana Bolt's (half the Force plus 1).",
+  "pg": "core p. 151"
+ },
+ "spell:Power Dart": {
+  "w": "The light physical bolt: Light Physical damage to one target, living or not.",
+  "u": "A cheap way to hurt a drone or a person with a low Body.",
+  "c": "Drain is half the Force plus 1.",
+  "pg": "core p. 151"
+ },
+ "spell:Power Missile": {
+  "w": "The middle physical bolt: Moderate Physical damage to one target, living or not.",
+  "u": "For mixed opposition of people and machines when Drain matters.",
+  "c": "Living targets resist with Body, which trolls and orks tend to have plenty of.",
+  "pg": "core p. 151"
+ },
+ "spell:Powerball": {
+  "w": "An area blast of physical force: Moderate Physical damage to everything in it, living or not.",
+  "u": "Takes on a group of guards and their drones at once. Each target resists with Body.",
+  "c": "It hits allies in the area as well.",
+  "pg": "core p. 151"
+ },
+ "spell:Ram": {
+  "w": "A battering blow aimed at objects: doors, walls and vehicles.",
+  "u": "Your Force plus your successes are set against the thing's Barrier Rating, the same way a heavy weapon breaks through a barrier (core p. 98). Against a vehicle, use its Body plus its armor instead; each point it would come off does Light damage to the vehicle.",
+  "c": "The target number comes from the Object Resistance Table (core p. 130), so sturdy, high-tech things are harder to hit. It does nothing to people.",
+  "pg": "core p. 151"
+ },
+ "spell:Sleep": {
+  "w": "An area spell that knocks living beings out with Moderate Stun damage.",
+  "u": "The quiet, non-lethal way to deal with guards, crowds and witnesses. Each target resists with Willpower.",
+  "c": "Mana only, so it doesn't stop drones or cameras, and anyone in the area is caught, including your team.",
+  "pg": "core p. 151"
+ },
+ "spell:Death Touch": {
+  "w": "A killing touch: Deadly Physical damage to one living target you lay a hand on.",
+  "u": "Starts at Deadly but costs little Drain (half the Force minus 1, Serious), which makes it a fearsome close-range finisher. The target resists with Willpower.",
+  "c": "You have to touch the target, which takes an Unarmed Combat hit if they don't want to be touched.",
+  "pg": "GR p. 126"
+ },
+ "spell:Fire Bolt": {
+  "w": "A bolt of flame at one target: Serious Physical damage with fire's extra effects.",
+  "u": "For the magician who wants a single-target attack that also burns.",
+  "c": "Drain starts at Deadly (half the Force plus 1). The Grimoire's elemental effects rules cover what fire does beyond the damage.",
+  "pg": "GR p. 126"
+ },
+ "spell:Fire Cloud": {
+  "w": "A cloud of flame over an area: Moderate Physical damage with fire's extra effects.",
+  "u": "Area fire for groups of targets.",
+  "c": "Drain starts at Deadly, and it catches everyone in the area.",
+  "pg": "GR p. 126"
+ },
+ "spell:Fire Dart": {
+  "w": "A small dart of flame at one target: Light Physical damage with fire's extra effects.",
+  "u": "The cheapest of the fire attacks.",
+  "c": "Drain is half the Force plus 1, Moderate.",
+  "pg": "GR p. 126"
+ },
+ "spell:Fire Missile": {
+  "w": "A missile of flame at one target: Moderate Physical damage with fire's extra effects.",
+  "u": "The middle fire attack.",
+  "c": "Drain is half the Force plus 1, Serious.",
+  "pg": "GR p. 126"
+ },
+ "spell:Mana Cloud": {
+  "w": "A cloud of raw magic over an area: Moderate Physical damage to every living being in it.",
+  "u": "Much like Manaball, as the Grimoire presents it.",
+  "c": "Living targets only, friends included.",
+  "pg": "GR p. 126"
+ },
+ "spell:Manablast": {
+  "w": "An area of raw magic with a blast's extra effects: Moderate Physical damage to living beings.",
+  "u": "For groups, with the added punch of the Grimoire's blast effect.",
+  "c": "Drain starts at Deadly (half the Force). Mana only: machines are untouched.",
+  "pg": "GR p. 126"
+ },
+ "spell:Powerblast": {
+  "w": "An area of physical force with a blast's extra effects: Moderate Physical damage to everything in it.",
+  "u": "Hits people and machines in the area alike.",
+  "c": "Drain starts at Deadly (half the Force plus 1).",
+  "pg": "GR p. 127"
+ },
+ "spell:Ram Touch": {
+  "w": "Ram by hand: you touch an object to smash it, using the same Barrier Rating comparison as Ram.",
+  "u": "Cheaper to cast than Ram (half the Force minus 1, Moderate).",
+  "c": "You have to reach the door, wall or vehicle and lay a hand on it.",
+  "pg": "GR p. 127"
+ },
+ "spell:Slay (Race/Species)": {
+  "w": "A killing spell that only affects one kind of being: Serious Physical damage.",
+  "u": "Each kind is its own spell to learn: Slay Ork, Slay Dog, Slay Dragon and so on. Against that kind of target it hits as hard as a Mana Bolt for less Drain.",
+  "c": "Useless against anything else, so it pays off only if you know what you'll be fighting. The target resists with Willpower.",
+  "pg": "GR p. 127"
+ },
+ "spell:Spirit Bolt": {
+  "w": "A bolt that only harms spirits: Serious Physical damage to one spirit.",
+  "u": "For magicians who expect to face spirits and elementals. The spirit resists with its Force.",
+  "c": "It has no effect on anything but spirits.",
+  "pg": "GR p. 127"
+ },
+ "spell:Sterilize": {
+  "w": "An area spell that kills germs and destroys loose traces of your body: hair, skin flakes, spilled blood.",
+  "u": "The cleanup crew's spell. What it destroys can't be used against you as a material link for ritual magic. One success is all it needs.",
+  "c": "It doesn't touch living beings or what is still part of them, and it has no effect on bioweapons. Drain starts at Deadly.",
+  "pg": "GR p. 127"
+ },
+ "spell:Stun Bolt": {
+  "w": "A bolt that knocks one target out: Serious Stun damage.",
+  "u": "Takes someone down without killing them. The target resists with Willpower.",
+  "c": "The Grimoire gives two Drain codes: the spell's own entry says half the Force minus 1, Serious, while the master spell table says Deadly. The Builder uses the table's Deadly; ask your GM.",
+  "pg": "GR p. 127, 133"
+ },
+ "spell:Stun Cloud": {
+  "w": "An area cloud that knocks out the living: Moderate Stun damage.",
+  "u": "Puts a crowd to sleep for little Drain (half the Force minus 1, Serious).",
+  "c": "Your own people in the area get hit too.",
+  "pg": "GR p. 127"
+ },
+ "spell:Stun Missile": {
+  "w": "A missile that knocks one target out: Moderate Stun damage.",
+  "u": "A cheaper non-lethal attack than Stun Bolt.",
+  "c": "Mana only: no effect on machines.",
+  "pg": "GR p. 127"
+ },
+ "spell:Stun Touch": {
+  "w": "A touch that knocks one target out: Serious Stun damage.",
+  "u": "Very light Drain (half the Force minus 2, Moderate), so it can be cast at high Force.",
+  "c": "You must touch the target, which takes an Unarmed Combat hit if they resist.",
+  "pg": "GR p. 127"
+ },
+ "spell:Stunball": {
+  "w": "An area blast that knocks out the living: Serious Stun damage.",
+  "u": "Ends a fight with a group without anyone dying.",
+  "c": "Drain starts at Deadly (half the Force minus 1). Everyone in the area is caught, friends included.",
+  "pg": "GR p. 127"
+ },
+ "spell:Stunblast": {
+  "w": "An area of Stun damage with a blast's extra effects: Serious Stun.",
+  "u": "The heaviest non-lethal area spell.",
+  "c": "Drain starts at Deadly (half the Force plus 1).",
+  "pg": "GR p. 127"
+ },
+ "spell:Urban Renewal": {
+  "w": "Ram for buildings: an area spell that smashes parts of a structure.",
+  "u": "Brings down walls, floors and the like over an area, compared against their Barrier Ratings the way Ram works.",
+  "c": "It only affects buildings. The GM rolls only for the parts that matter and decides the rest.",
+  "pg": "GR p. 127"
+ },
+ "spell:Wrecker": {
+  "w": "Ram for vehicles: damages a single vehicle.",
+  "u": "Works like Ram against a vehicle's Body and armor, for less Drain than you might expect (half the Force, Serious).",
+  "c": "It only affects vehicles.",
+  "pg": "GR p. 127"
+ },
+ "spell:Redirect": {
+  "w": "Turns an incoming gun or melee attack back on the attacker as a mental shock.",
+  "u": "You need a higher Initiative than the attacker and a delayed action. Roll the spell against 4; if you beat the attacker's successes, you dodge the attack and they take it as Stun damage with the same damage code, resisted with Willpower and no armor.",
+  "c": "On a tie nothing happens and the attack hits you. Drain is half the Force, one level below the attack's damage.",
+  "pg": "AW p. 133"
+ },
+ "spell:Rot": {
+  "w": "Makes dead organic material, such as leather, wood, paper or meat, decay and fall apart fast.",
+  "u": "Ruins gear, doors and evidence made of once-living material. It also hurts loa zombies (animated corpses) for Serious damage.",
+  "c": "It has no effect on ghouls, vampires and similar beings, which are changed living creatures rather than dead ones. The target number comes from the Object Resistance Table.",
+  "pg": "AW p. 134"
+ },
+ "spell:Shattershield": {
+  "w": "An attack on magical barriers and wards.",
+  "u": "A hit takes 1 point off the barrier or ward's rating, and every 2 successes past the first take another, so a strong casting can break one outright.",
+  "c": "Against a ward or other astral barrier you have to be in astral space or looking into it, so you can see the barrier when you cast.",
+  "pg": "AW p. 134"
+ }
+}

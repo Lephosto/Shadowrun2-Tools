@@ -189,6 +189,10 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
 @media (max-width:40em){.chip,button.sm{min-height:44px} button.xs{min-height:44px;min-width:44px}
  #tabs{flex-wrap:nowrap;overflow-x:auto} #tabs button{flex:1 1 auto;padding:0 12px;white-space:nowrap} /* the three tabs stay on one row at 16px */}
 
+
+/* layout guide (2026-11-25): every card has a title, including the baddies list */
+.list>.lth{padding:12px 12px 0}
+.list>.lth h2{margin:0}
 </style>
 </head>
 <body>
@@ -401,7 +405,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='0c05fd8'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='448eaea'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -498,6 +502,7 @@ function chip(group,v,l,on){return `<button class="chip" data-f="${group}" data-
 function catHTML(){const L=ALL().filter(matches).sort(sorts[G.sort]||sorts.name); const f=G.f; const nf=f.roles.length+f.tier.length+f.src.length+f.flags.length+(f.kind!=='all'?1:0);
   const sel=B(G.sel)||null;
   return `<div class="cat"><section class="panel list" aria-label="Baddies">
+   <div class="dh lth"><h2>Baddies</h2></div>
    <div class="bhd"><label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search names, skills, powers, cyberware" value="${E(G.q)}">
     <div class="row"><button class="ftog" data-act="filters" aria-expanded="${!!T.fopen}">Filters${nf?` <span class="fn">${nf}</span>`:''}</button>
     <label class="sr" for="sort">Sort</label><select id="sort">${[['name','Name'],['tier','Difficulty'],['ini','Initiative'],['body','Body'],['pool','Combat Pool']].map(([v,l])=>`<option value="${v}" ${G.sort===v?'selected':''}>Sort: ${l}</option>`).join('')}</select></div>

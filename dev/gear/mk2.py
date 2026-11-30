@@ -22,6 +22,7 @@ rerx(r"\.grid\{display:grid;grid-template-columns:220px.*?\n\.empty\{", r""".gri
 .shelf,.tag,.kit{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
 .shelf{display:flex;flex-direction:column;max-height:calc(100vh - 24px);position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);overflow:hidden}
 .bhd{display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.shtitle{margin:0;padding:12px 12px 0;font-size:var(--t-lg);font-weight:600}
 .lbl{font:600 var(--t-xs) var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 #q{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel2);color:var(--ink);width:100%;min-height:44px}
 .brow{display:flex;gap:8px}
@@ -156,6 +157,7 @@ rerx(r'<div class="wrap">\n<header>.*?<div id="sendDlg" class="sd" hidden></div>
 </section>
 <div class="grid" id="grid">
   <section class="shelf" aria-label="Browse">
+    <h2 class="shtitle">Find gear</h2>
     <div class="bhd">
       <label class="lbl" for="q">Search all <span id="qn"></span> items</label>
       <input id="q" type="search" placeholder="Name, maker, stat or book" autocomplete="off">

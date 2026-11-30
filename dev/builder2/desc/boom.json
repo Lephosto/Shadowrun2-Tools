@@ -1,0 +1,80 @@
+{
+ "boom:Offensive Grenade": {
+  "w": "A hand grenade made for attacking: a big blast with lots of fragments.",
+  "u": "10S at the spot it lands, losing 1 Power for each meter away. Thrown with the Throwing Weapons skill, or set on a timer.",
+  "c": "The wide blast can reach your own side; a defensive grenade is safer to use while advancing.",
+  "pg": "core p. 241, 97"
+ },
+ "boom:Defensive Grenade": {
+  "w": "A hand grenade with a small blast radius.",
+  "u": "10S, but it loses 1 Power every half meter, so you can throw it while moving forward without catching yourself.",
+  "c": "Its blast falls off quickly, so it has to land close to the target.",
+  "pg": "core p. 241, 97"
+ },
+ "boom:Concussion Grenade": {
+  "w": "A grenade that relies on blast, not fragments.",
+  "u": "12M Stun, losing 1 Power per meter: for knocking people out.",
+  "c": "Stun only; resisted with Impact armor like any blast.",
+  "pg": "core p. 241, 97"
+ },
+ "boom:Mini-grenade": {
+  "w": "A bullet-sized grenade for grenade launchers, in offensive, defensive or concussion versions.",
+  "u": "The same blast as a hand grenade of that type, fired from a launcher at long range.",
+  "c": "They can't be thrown or armed by hand: launcher only.",
+  "pg": "core p. 242"
+ },
+ "boom:AFR-7 Flash Grenade": {
+  "w": "A grenade that goes off in a blinding flash.",
+  "u": "Everyone facing it within 30 meters takes +6 to their target numbers while dazzled.",
+  "c": "Your own side is blinded too if they're looking.",
+  "pg": "SSC p. 44"
+ },
+ "boom:Flash-Pak": {
+  "w": "A small device that fires bright strobing flashes.",
+  "u": "Anyone shooting at you takes +4 to their target number while it runs.",
+  "c": "Obvious, and it dazzles your friends as well.",
+  "pg": "SSC p. 45"
+ },
+ "boom:Air-Timed Mini-Grenade": {
+  "w": "A mini-grenade that bursts in the air at a set distance.",
+  "u": "With the rangefinder grenade link, it airbursts right over the target with no scatter. Its blast is whatever type it is.",
+  "c": "Needs the rangefinder grenade link and a modified launcher to be timed; 150¥ each.",
+  "pg": "SSC p. 68"
+ },
+ "boom:IPE Offensive Grenade": {
+  "w": "A stronger offensive grenade.",
+  "u": "15S, losing 1 Power per meter.",
+  "c": "A wide blast; mind your team.",
+  "pg": "FoF p. 48"
+ },
+ "boom:IPE Defensive Grenade": {
+  "w": "A stronger defensive grenade.",
+  "u": "15S, losing 1 Power every half meter.",
+  "c": "Needs to land close.",
+  "pg": "FoF p. 48"
+ },
+ "boom:IPE Concussion Grenade": {
+  "w": "A stronger concussion grenade.",
+  "u": "16M Stun, losing 1 Power per meter.",
+  "c": "Stun only.",
+  "pg": "FoF p. 48"
+ },
+ "boom:White Phosphorus Grenade": {
+  "w": "A grenade that sprays burning white phosphorus.",
+  "u": "14M, then 10L, losing 1 Power per meter.",
+  "c": "Starts fires.",
+  "pg": "FoF p. 48"
+ },
+ "boom:Smoke Grenade": {
+  "w": "A grenade that releases thick smoke.",
+  "u": "Blocks sight for cover or escape; it also blocks laser sights.",
+  "c": "Wind thins and moves the cloud.",
+  "pg": "FoF p. 48, 85"
+ },
+ "boom:Smoke Grenade (IR)": {
+  "w": "A smoke grenade whose smoke also blocks thermographic sight.",
+  "u": "Hides you from heat vision as well as normal eyes.",
+  "c": "It costs 10¥ more than ordinary smoke.",
+  "pg": "FoF p. 48"
+ }
+}

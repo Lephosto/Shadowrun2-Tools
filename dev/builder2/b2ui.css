@@ -15,7 +15,7 @@ body.b2gn #b2night{display:block}
 body.b2af #b2after{display:block}
 body.b2af .layout,body.b2af .sesnote,body.b2af .mbar{display:none!important}
 body.b2gn .sesnote{display:none!important}
-body.b2gn #sec-weap,body.b2gn #sec-sum,body.b2gn #sec-dice,body.b2gn #sec-skills,body.b2gn #magicCard{display:none!important}
+body.b2gn #sec-weap,body.b2gn #sec-sum,body.b2gn #sec-skills,body.b2gn #magicCard{display:none!important}
 body.b2gn #sec-play h3:first-of-type,body.b2gn #trkPhys,body.b2gn #trkStun,body.b2gn #woundNote{display:none!important}
 .b2t{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;display:flex;flex-direction:column}
 .b2k{font-size:var(--t-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted)}

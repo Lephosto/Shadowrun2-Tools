@@ -1,0 +1,218 @@
+{
+ "guns:Streetline Special": {
+  "w": "A tiny plastic-and-composite hold-out pistol, about the cheapest gun there is.",
+  "u": "Pick it when hiding the gun matters more than stopping anyone: Concealability 8 means a searcher has to beat an 8 to find it. Good as a backup piece or for places that pat you down.",
+  "c": "4L is weak, it fires once per action, and hold-outs can't take any accessories at all, so no smartgun link or silencer.",
+  "pg": "core p. 238"
+ },
+ "guns:Walther Palm Pistol": {
+  "w": "A two-barrel hold-out pistol with one round in each barrel.",
+  "u": "The hardest gun in the core book to spot (Concealability 9). A switch fires both barrels at once, which the rules treat as a burst that is one round short: +2 Power, same wound level, +2 recoil.",
+  "c": "Only two shots, then a slow reload (break action: 2 rounds per Complex Action). No accessories fit a hold-out.",
+  "pg": "core p. 238, 92"
+ },
+ "guns:Beretta Model 101T": {
+  "w": "A slim light pistol with a 12-round clip.",
+  "u": "A sensible concealed carry gun for a face or anyone who can't look armed. It fires semi-automatic, so two quick shots a phase.",
+  "c": "6L is light damage; against armored targets you will want a heavy pistol. Like all pistols it takes top and barrel accessories only.",
+  "pg": "core p. 238"
+ },
+ "guns:Colt American L36": {
+  "w": "A light pistol built thin and smooth, so it hides a little better than most (Concealability 6).",
+  "u": "The light pistol to pick when hiding it is the point.",
+  "c": "One round fewer than the Beretta, and the same light 6L damage. Pistols take top and barrel accessories only.",
+  "pg": "core p. 238"
+ },
+ "guns:Fichetti Security 500": {
+  "w": "A security-grade light pistol that takes every pistol accessory.",
+  "u": "The most concealable standard light pistol here (Concealability 7). Fit it with a smartgun link or laser sight and it makes a tidy backup.",
+  "c": "Light 6L damage. The 500a is the same gun with the long clip.",
+  "pg": "core p. 238"
+ },
+ "guns:Fichetti Security 500a": {
+  "w": "The Fichetti Security 500 with its extended 25-round clip.",
+  "u": "Twice the shots of most light pistols before you need to reload, for 50¥ more.",
+  "c": "The long clip makes it a point easier to spot (Concealability 6 instead of 7).",
+  "pg": "core p. 238"
+ },
+ "guns:Ares Predator": {
+  "w": "A big, heavy-framed pistol: 15 rounds of 9M.",
+  "u": "A strong main gun for anyone who expects to shoot: 9M hurts most people and still matters against armor, and semi-automatic fire lets you shoot twice a phase.",
+  "c": "Hard to hide (Concealability 5) and heavy at 2.25 kg. A smartgun link, bought as an accessory, takes 2 off your target number if you also have smartlink cyberware or smart goggles.",
+  "pg": "core p. 238"
+ },
+ "guns:Ares Viper Slivergun": {
+  "w": "A pistol that fires flechettes, clouds of tiny metal slivers, from a 30-round clip, with a silencer built in.",
+  "u": "Deadly against people without armor (9S), quiet, and it can fire bursts. It shoots out to heavy-pistol ranges even though it's really a light pistol.",
+  "c": "Flechettes are poor against armor; see the flechette note in the rules key. The silencer is permanent.",
+  "pg": "core p. 238"
+ },
+ "guns:Browning Max-Power": {
+  "w": "A heavy pistol with the same 9M punch as the Predator and a 10-round clip.",
+  "u": "Pick it over the Predator if you want the gun a little easier to hide (Concealability 6) and don't mind fewer rounds.",
+  "c": "Five fewer rounds per clip than the Predator.",
+  "pg": "core p. 238"
+ },
+ "guns:Remington Roomsweeper": {
+  "w": "A sawn-off shotgun built like a heavy pistol, firing flechette shells.",
+  "u": "Brutal at close range (9S) and frightening to look at. It uses heavy-pistol ranges but shotgun rules, so its shot spreads and can hit more than one person.",
+  "c": "Flechettes do poorly against armor, and an internal magazine (m) reloads slowly: Quickness rounds per Complex Action.",
+  "pg": "core p. 238, 95"
+ },
+ "guns:Ruger Super Warhawk": {
+  "w": "A six-shot heavy revolver. At Power 10 its round hits harder than any other core pistol's.",
+  "u": "For someone who wants one big shot per action and trusts each one to count.",
+  "c": "Single-shot mode only: one shot per phase. Revolvers can't take a silencer or sound suppressor, it's hard to hide (Concealability 4), and a cylinder reloads one round at a time (Quickness per Complex Action).",
+  "pg": "core p. 238"
+ },
+ "guns:Heckler & Koch HK227": {
+  "w": "A submachine gun that does everything: single shots, bursts and full auto from a 28-round clip.",
+  "u": "It comes with a retractable stock, a laser sight under the barrel and a gas vent (2 points of recoil compensation) already fitted, so bursts stay on target.",
+  "c": "Built-in parts can't be removed, and a laser sight doesn't work with a smartgun link.",
+  "pg": "core p. 238"
+ },
+ "guns:HK227-S": {
+  "w": "The HK227 submachine gun with a built-in silencer instead of the gas vent.",
+  "u": "For quiet work: a silencer makes it much harder for anyone to notice the shots or find the shooter (+4 to their target numbers).",
+  "c": "No full auto, and without the gas vent it has no recoil compensation, so bursts climb.",
+  "pg": "core p. 238, 240"
+ },
+ "guns:Uzi III": {
+  "w": "A compact submachine gun that only fires three-round bursts, with a folding stock and a laser sight built in.",
+  "u": "Cheap firepower: every trigger pull is a burst, which hits 3 Power harder and one wound level worse.",
+  "c": "Bursts add 3 recoil each and it has no compensation. The built-in laser sight rules out a smartgun link.",
+  "pg": "core p. 238"
+ },
+ "guns:Ingram Valiant": {
+  "w": "A light machine gun fed from a belt (or a 50-round clip), with a hip brace, a shock pad and a gas vent fitted.",
+  "u": "Sustained bursts and full auto at 7S for whoever carries the team's heavy weapon. The recoil pad and gas vent give it 3 points of compensation.",
+  "c": "It's a heavy weapon, so uncompensated recoil counts double, and it can't be hidden. Belt reloads are slow.",
+  "pg": "core p. 238–239"
+ },
+ "guns:Defiance Super Shock": {
+  "w": "A taser that fires two heavy electrified darts, with a low-light scope built in.",
+  "u": "Takes people down without killing them: 10S Stun, and against a shock weapon only half the target's Impact armor counts (rounded down).",
+  "c": "Four shots in an internal magazine, and taser ranges are short (out to 15 meters at most).",
+  "pg": "core p. 239, 103"
+ },
+ "guns:AK-97 SMG/Carbine": {
+  "w": "The short carbine version of the AK-97 assault rifle, with a folding stock.",
+  "u": "Single shots, bursts and full auto from a 30-round clip, using submachine gun ranges.",
+  "c": "6M is lighter than the full rifle's 8M.",
+  "pg": "core p. 239"
+ },
+ "guns:Remington 750": {
+  "w": "A bolt-action hunting rifle with a magnifying scope (rating 1) fitted.",
+  "u": "Accurate at long range and hits hard for the price (7S).",
+  "c": "Only five rounds, no under-barrel mount, and it's a long gun: Concealability 3.",
+  "pg": "core p. 239"
+ },
+ "guns:Remington 950": {
+  "w": "The heavier version of the Remington 750 hunting rifle, also with a rating 1 magnifying scope.",
+  "u": "More stopping power (9S) at sport-rifle ranges.",
+  "c": "Same limits as the 750: five rounds, no under-barrel mount, and hard to hide (Concealability 2).",
+  "pg": "core p. 239"
+ },
+ "guns:Ranger Arms SM-3": {
+  "w": "A sniper rifle with a combined gas vent (2) and silencer on the barrel and a rating 3 magnifying scope with low-light or thermographic vision.",
+  "u": "For the one shot that has to land: 14S at sniper ranges, quietly. It breaks down to fit in a briefcase (three Complex Actions to put together or take apart).",
+  "c": "It's delicate. For each turn it's used as an ordinary combat gun, roll 2D6; at or under that many turns, it loses alignment and gives +2 to every target number. The book doesn't say how it's put right, so ask your GM.",
+  "pg": "core p. 239"
+ },
+ "guns:Defiance T-250": {
+  "w": "A self-loading shotgun: each pull of the trigger fires and chambers the next shell.",
+  "u": "10S at close range, with the shotgun spread rules. It comes in full-length and short-barrel versions; the short one uses heavy-pistol ranges.",
+  "c": "No under-barrel mount, and shotguns can't take a silencer or sound suppressor.",
+  "pg": "core p. 239, 95"
+ },
+ "guns:Enfield AS-7": {
+  "w": "An assault shotgun with a laser sight built in, firing single shots or bursts.",
+  "u": "Huge close-range damage (8S, more in bursts). It takes a 10-shot clip, or a 50-shot drum that makes it 3 points easier to spot and 2 kg heavier.",
+  "c": "No silencer or sound suppressor on a shotgun, and the built-in laser rules out a smartgun link.",
+  "pg": "core p. 239"
+ },
+ "guns:AK-97": {
+  "w": "A rugged assault rifle: single shots, bursts and full auto from a 38-round clip.",
+  "u": "Cheap, plain firepower at 8M with assault-rifle ranges.",
+  "c": "Fitting a grenade launcher to it is very difficult; the AK-98 is the version that has one. Can't be hidden easily (Concealability 3).",
+  "pg": "core p. 239"
+ },
+ "guns:AK-98 (with grenade launcher)": {
+  "w": "The AK-97 assault rifle with a mini-grenade launcher built in under the barrel.",
+  "u": "A rifle and a grenade launcher in one gun.",
+  "c": "It can't be concealed at all, and the launcher needs mini-grenades bought separately.",
+  "pg": "core p. 239"
+ },
+ "guns:FN HAR": {
+  "w": "An assault rifle with a folding stock, a top-mounted laser sight and a gas vent (2 points of recoil compensation) built in.",
+  "u": "Steadier bursts and full auto than a plain assault rifle, out of the box.",
+  "c": "Built-in parts are permanent, and the laser sight can't be used with a smartgun link.",
+  "pg": "core p. 239"
+ },
+ "guns:Assault Cannon": {
+  "w": "A massive gun firing explosive shells that are stable enough to handle safely, with a little armor-piercing ability.",
+  "u": "18D: the biggest damage code a person can carry in the core book, for vehicles, drones and very tough targets. It can be belt-fed.",
+  "c": "Single shots only, very heavy (20 kg), impossible to hide, and a heavy weapon, so it uses the Gunnery skill.",
+  "pg": "core p. 239"
+ },
+ "guns:Medium Machine Gun": {
+  "w": "A full-auto machine gun, normally belt-fed and fired from a tripod or a vehicle mount.",
+  "u": "Sweeping fire at 9S for holding a position or arming a vehicle or drone.",
+  "c": "Full auto only, heavy, and recoil counts double without compensation. Carried on foot, it's usually fired from a gyro mount. Uses Gunnery.",
+  "pg": "core p. 239"
+ },
+ "guns:Heavy Machine Gun": {
+  "w": "A bigger, harder-hitting version of the medium machine gun (10S).",
+  "u": "Vehicle and fixed-position firepower.",
+  "c": "Full auto only, very heavy, and recoil counts double without compensation. Uses Gunnery.",
+  "pg": "core p. 239"
+ },
+ "guns:Under-barrel Grenade Launcher": {
+  "w": "A grenade launcher that fits under the barrel of a rifle and fires mini-grenades from its own magazine.",
+  "u": "Lets a rifle lob grenades much farther than a throw.",
+  "c": "Mini-grenades only, under-barrel only, and once fitted it can never come off. It makes the gun 3 points easier to spot.",
+  "pg": "core p. 240"
+ },
+ "guns:Multi-Launcher": {
+  "w": "A reusable launcher tube that hinges open to take as many as four rockets or missiles, and collapses into a compact bundle for carrying.",
+  "u": "Anti-vehicle and heavy work. Rockets go where you point them; missiles help aim themselves.",
+  "c": "The launcher alone is 8,000¥; each rocket or missile is bought separately. It uses Gunnery.",
+  "pg": "core p. 240, 99"
+ },
+ "guns:Rocket, Anti-Personnel": {
+  "w": "An unguided rocket with an explosive and fragmentation warhead, made for hurting people.",
+  "u": "Fired from the Multi-Launcher at groups of people.",
+  "c": "Rockets are dumb: they go only where pointed, resolved like grenade-launcher fire.",
+  "pg": "core p. 240, 99"
+ },
+ "guns:Rocket, Anti-Vehicle": {
+  "w": "An unguided rocket that punches through vehicle armor.",
+  "u": "For stopping cars, drones and armored vehicles.",
+  "c": "It doesn't explode if it misses, and it has no guidance.",
+  "pg": "core p. 240, 99"
+ },
+ "guns:Rocket, High-Explosive": {
+  "w": "An unguided rocket with a big blast, like a grenade over a wider area.",
+  "u": "General destruction: walls, crowds, light structures.",
+  "c": "Not very effective against vehicles or hardened military targets, and no guidance.",
+  "pg": "core p. 240, 99"
+ },
+ "guns:Missile, Anti-Personnel": {
+  "w": "A guided missile with an explosive and fragmentation warhead.",
+  "u": "Its Intelligence 3 adds 3 extra dice to your Gunnery roll, and it scatters 3 meters less when it misses.",
+  "c": "Expensive for one shot. Missiles take +2 to their target number in built-up urban areas.",
+  "pg": "core p. 240, 99"
+ },
+ "guns:Missile, Anti-Vehicle": {
+  "w": "A guided missile that pierces vehicle armor.",
+  "u": "Intelligence 4: 4 extra dice on the attack. Against a vehicle, the vehicle's Signature becomes the target number at any range.",
+  "c": "It doesn't explode on a miss. +2 to the target number in urban areas.",
+  "pg": "core p. 240, 99"
+ },
+ "guns:Missile, High-Explosive": {
+  "w": "A guided missile with a large blast.",
+  "u": "Intelligence 3: 3 extra dice to hit, less scatter on a miss.",
+  "c": "Weak against hardened targets. +2 to the target number in urban areas.",
+  "pg": "core p. 240, 99"
+ }
+}

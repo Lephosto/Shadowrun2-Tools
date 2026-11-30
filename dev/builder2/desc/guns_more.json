@@ -1,0 +1,380 @@
+{
+ "guns:Tiffani Self-Defender": {
+  "w": "A small hold-out pistol with a 4-round clip.",
+  "u": "More shots than the Streetline Special and a removable clip, for a hidden backup gun.",
+  "c": "4L, one shot per phase, and hold-outs take no accessories.",
+  "pg": "SSC p. 25"
+ },
+ "guns:Ares Light Fire 70": {
+  "w": "A light pistol with a 16-round clip.",
+  "u": "A dependable concealable sidearm that rarely needs reloading.",
+  "c": "Light 6L damage; pistols take top and barrel accessories only.",
+  "pg": "SSC p. 17"
+ },
+ "guns:Beretta Model 200ST": {
+  "w": "A light pistol that can fire three-round bursts, with a 26-round clip.",
+  "u": "Bursts make a light pistol hit much harder: 3 more Power and one wound level worse per burst.",
+  "c": "Each burst adds 3 recoil, and it has no compensation built in.",
+  "pg": "SSC p. 19"
+ },
+ "guns:Ceska vz/120": {
+  "w": "A light pistol with an 18-round clip.",
+  "u": "A plain, affordable concealed sidearm with plenty of rounds.",
+  "c": "Light 6L damage.",
+  "pg": "SSC p. 22"
+ },
+ "guns:Seco LD-120": {
+  "w": "A light pistol with a laser sight built in.",
+  "u": "The laser takes 1 off your target number out to 50 meters, without buying a separate sight.",
+  "c": "Smoke, fog, mist or rain cancel the laser, and a laser sight can't be combined with a smartgun link.",
+  "pg": "SSC p. 24; core p. 90"
+ },
+ "guns:Ares Crusader Machine Pistol": {
+  "w": "A pistol-sized gun that fires single shots or bursts from a 40-round clip, with a gas vent (2) built in.",
+  "u": "Burst fire you can carry like a pistol; the gas vent cancels most of one burst's recoil.",
+  "c": "6L damage before bursting.",
+  "pg": "SSC p. 16"
+ },
+ "guns:Ceska Black Scorpion": {
+  "w": "A machine pistol with a folding stock, sold here with its extended 35-round clip.",
+  "u": "Single shots or bursts with lots of ammunition.",
+  "c": "No recoil compensation built in; the folding stock doesn't reduce recoil.",
+  "pg": "SSC p. 21"
+ },
+ "guns:Ceska Black Scorpion, standard clip": {
+  "w": "The Black Scorpion machine pistol with its standard 25-round clip.",
+  "u": "100¥ cheaper than the extended-clip version.",
+  "c": "Ten fewer rounds per clip.",
+  "pg": "SSC p. 21"
+ },
+ "guns:Ares Predator II": {
+  "w": "An updated Predator heavy pistol with a smartgun system built in.",
+  "u": "With smartlink cyberware or smart goggles you get 2 off your target number without buying a separate smartgun link.",
+  "c": "The built-in system does nothing without the smartlink on your side. It is a point easier to spot than the original (Concealability 4 instead of 5).",
+  "pg": "SSC p. 18"
+ },
+ "guns:Browning Ultra-Power": {
+  "w": "A heavy pistol (9M, 10-round clip) with a laser sight built in.",
+  "u": "Heavy-pistol damage plus 1 off your target number at up to 50 meters.",
+  "c": "The laser can't be used with a smartgun link, and weather or smoke cancel it.",
+  "pg": "SSC p. 20"
+ },
+ "guns:Colt Manhunter": {
+  "w": "A heavy pistol with a 16-round clip and a built-in laser sight.",
+  "u": "Cheaper than a Predator with one more round and a laser included.",
+  "c": "The laser rules out a smartgun link.",
+  "pg": "SSC p. 23"
+ },
+ "guns:Beretta Model 70": {
+  "w": "A submachine gun that fires bursts or full auto, with a laser sight and a sound suppressor fitted.",
+  "u": "Quiet automatic fire: a suppressor makes the shots harder to notice.",
+  "c": "No single shots, and no recoil compensation.",
+  "pg": "SSC p. 29"
+ },
+ "guns:Heckler & Koch MP-5 TX": {
+  "w": "A compact submachine gun with a laser sight and a gas vent (2).",
+  "u": "Every firing mode, steadied by its gas vent.",
+  "c": "A 20-round clip empties fast on full auto.",
+  "pg": "SSC p. 30"
+ },
+ "guns:Ingram Smartgun": {
+  "w": "A submachine gun with a smartgun system and a gas vent (2) built in.",
+  "u": "For a runner with smartlink cyberware: 2 off the target number on every burst, and the vent soaks up recoil.",
+  "c": "Bursts and full auto only.",
+  "pg": "SSC p. 31"
+ },
+ "guns:Sandler TMP": {
+  "w": "A cheap submachine gun with a laser sight and a folding stock.",
+  "u": "Burst and full-auto fire for 500¥.",
+  "c": "A small 20-round clip and no recoil compensation.",
+  "pg": "SSC p. 32"
+ },
+ "guns:SCK Model 100": {
+  "w": "A submachine gun with a smartgun system built in, firing single shots or bursts.",
+  "u": "7M damage and smartgun accuracy for a runner with a smartlink.",
+  "c": "No full auto and no recoil compensation.",
+  "pg": "SSC p. 33"
+ },
+ "guns:Mossberg CMDT": {
+  "w": "A combat shotgun with a laser sight, firing single shots or bursts from an 8-round clip.",
+  "u": "Huge close-range damage (9S), with the shotgun spread rules.",
+  "c": "Shotguns can't take a silencer or sound suppressor.",
+  "pg": "SSC p. 26"
+ },
+ "guns:Mossberg CMDT/SM": {
+  "w": "The Mossberg combat shotgun with a smartgun system as well as the laser.",
+  "u": "Smartgun accuracy on a combat shotgun for a runner with a smartlink.",
+  "c": "You can use the laser or the smartgun system on a shot, not both.",
+  "pg": "SSC p. 26"
+ },
+ "guns:Ruger 100 Sport Rifle": {
+  "w": "A hunting rifle with a rating 3 magnifying scope.",
+  "u": "Accurate long-range shots (7S) without the cost of a sniper rifle.",
+  "c": "Five rounds, and scopes can't be used with a smartgun link.",
+  "pg": "SSC p. 27"
+ },
+ "guns:Walther MA-2100": {
+  "w": "A sniper rifle with a smartgun system built in.",
+  "u": "14S at sniper ranges, with 2 off the target number for a smartlinked shooter.",
+  "c": "Expensive, and its internal magazine reloads slowly (Quickness rounds per Complex Action).",
+  "pg": "SSC p. 28"
+ },
+ "guns:Colt M22A2": {
+  "w": "An assault rifle with an under-barrel grenade launcher and a rating 2 magnifying scope.",
+  "u": "A rifle, a scope and a grenade launcher in one package.",
+  "c": "Grenades for the launcher are bought separately.",
+  "pg": "SSC p. 50"
+ },
+ "guns:H&K G12A3z": {
+  "w": "An assault rifle with a laser sight and a gas vent (2).",
+  "u": "Every firing mode, kept steady by the gas vent.",
+  "c": "The laser rules out a smartgun link.",
+  "pg": "SSC p. 51"
+ },
+ "guns:Samopal vz 88V": {
+  "w": "An assault rifle with a laser sight, a rating 2 magnifying scope and a gas vent (2).",
+  "u": "Well equipped out of the box for mid- and long-range shooting.",
+  "c": "Neither the laser nor the scope works with a smartgun link.",
+  "pg": "SSC p. 52"
+ },
+ "guns:Steyr AUG-CSL (full kit)": {
+  "w": "A modular rifle kit. Swap its parts and it becomes, in turn, an SMG, a short carbine, a full assault rifle or a light machine gun.",
+  "u": "One gun for every job, if you have time to reconfigure it.",
+  "c": "It fires as whichever configuration it's in at the moment.",
+  "pg": "SSC p. 53"
+ },
+ "guns:Ares MP Light Machine Gun": {
+  "w": "A light machine gun fed from a belt or a 50-round clip.",
+  "u": "Bursts and full auto at 7S.",
+  "c": "A heavy weapon for recoil purposes, and obvious.",
+  "pg": "SSC p. 56"
+ },
+ "guns:GE Vindicator Minigun": {
+  "w": "A belt-fed rotary minigun that fires 15 rounds every action.",
+  "u": "Overwhelming full-auto fire.",
+  "c": "The books disagree on its price: 12,500¥ in two places, 2,500¥ in three. The Builder charges 12,500¥ until your GM rules.",
+  "pg": "SSC p. 58"
+ },
+ "guns:FN MAG-5 MMG": {
+  "w": "A belt-fed medium machine gun.",
+  "u": "9S full-auto fire for a vehicle mount or a fixed position.",
+  "c": "Full auto only and heavy. Uses Gunnery.",
+  "pg": "SSC p. 57"
+ },
+ "guns:Stoner-Ares M107 HMG": {
+  "w": "A heavy machine gun that feeds from a belt or from its own 40-round internal clip, and comes fitted with a gas vent (3) and a laser sight.",
+  "u": "10S full-auto fire for vehicles and fixed positions.",
+  "c": "Very heavy. Uses Gunnery.",
+  "pg": "SSC p. 61"
+ },
+ "guns:Panther Assault Cannon": {
+  "w": "A catalog assault cannon with a 22-round clip.",
+  "u": "18D shots for anything armored.",
+  "c": "Single shots only, very heavy, and obvious. Uses Gunnery.",
+  "pg": "SSC p. 60"
+ },
+ "guns:Narcoject Pistol": {
+  "w": "A pistol that fires darts loaded with a knock-out drug.",
+  "u": "Puts people to sleep without wounds. You make a normal ranged attack; the target can only defend with Combat Pool dice, then rolls Body against the drug, with no armor or pool helping.",
+  "c": "Each dart is bought separately as a Narcoject round. The core book's rules replace the catalog's original ones here.",
+  "pg": "SSC p. 62; core p. 277"
+ },
+ "guns:Narcoject Rifle": {
+  "w": "A rifle version of the Narcoject dart gun with a 10-round clip.",
+  "u": "Knock-out darts at longer range.",
+  "c": "Same rules as the pistol: darts bought separately, and the target resists with Body alone.",
+  "pg": "SSC p. 62; core p. 277"
+ },
+ "guns:Net Gun": {
+  "w": "A gun that fires an expanding net to wrap someone up and pull them to the ground, with a laser sight built in.",
+  "u": "For capturing people. The victim rolls Strength against 5 (and may add Combat Pool dice), needing at least twice your extra successes to avoid it. Netted, they can't move or act until they get free.",
+  "c": "Made for people of ordinary size or smaller; against a big target its target number drops to 3. They can try to break out once a turn with another Strength test. Reloads 2 nets per Complex Action.",
+  "pg": "SSC p. 72"
+ },
+ "guns:Net Gun, Large": {
+  "w": "A bigger net gun made for orks, trolls and other large people.",
+  "u": "Its net is harder to escape: the victim's target number is 8. It fires normal nets too.",
+  "c": "Costs more than the normal model; same 4-shot break action.",
+  "pg": "SSC p. 72"
+ },
+ "guns:Surface-to-Air Missile": {
+  "w": "A guided missile made for shooting down aircraft.",
+  "u": "Intelligence 4 adds 4 dice to your Gunnery roll; against a vehicle, its Signature is the target number at any range.",
+  "c": "Expensive, single use, and a military weapon.",
+  "pg": "SSC p. 59; core p. 99"
+ },
+ "guns:Walther PB-120": {
+  "w": "A small light pistol with a 10-round clip (a 15-round extended clip is made too).",
+  "u": "Takes barrel and top accessories despite its size.",
+  "c": "No under-barrel accessories.",
+  "pg": "FoF p. 26"
+ },
+ "guns:Hammerli Model 610S": {
+  "w": "A competition target pistol.",
+  "u": "A light pistol that reaches as far as a heavy pistol: it uses heavy-pistol range bands.",
+  "c": "Still light-pistol damage (6L), only six rounds, and pricey.",
+  "pg": "FoF p. 27"
+ },
+ "guns:Savalette Guardian": {
+  "w": "A heavy pistol that fires bursts, with a smartgun system and 1 point of recoil compensation built in.",
+  "u": "Heavy-pistol damage in three-round bursts, with smartgun accuracy.",
+  "c": "One point of compensation only covers part of a burst's 3 recoil.",
+  "pg": "FoF p. 28"
+ },
+ "guns:Ingram Warrior-10": {
+  "w": "A plain submachine gun with a 30-round clip.",
+  "u": "7M single shots or bursts for 650¥.",
+  "c": "No full auto and no accessories included.",
+  "pg": "FoF p. 29"
+ },
+ "guns:Colt Cobra TZ-110": {
+  "w": "A submachine gun with every firing mode, a folding stock and a gas vent (2).",
+  "u": "A steady all-round SMG; the TZ-115 and TZ-118 add a laser or a smartgun system.",
+  "c": "6M damage.",
+  "pg": "FoF p. 30"
+ },
+ "guns:Colt Cobra TZ-115": {
+  "w": "The Colt Cobra submachine gun with a laser sight built in.",
+  "u": "1 off your target number out to 50 meters.",
+  "c": "The laser rules out a smartgun link.",
+  "pg": "FoF p. 30"
+ },
+ "guns:Colt Cobra TZ-118": {
+  "w": "The Colt Cobra submachine gun with a smartgun system built in.",
+  "u": "2 off your target number for a runner with smartlink cyberware or smart goggles.",
+  "c": "The built-in system needs a smartlink on your side.",
+  "pg": "FoF p. 30"
+ },
+ "guns:Ingram SuperMach 100": {
+  "w": "A very fast-firing submachine gun shooting light-pistol rounds from a 40-round clip or a special 60-round clip, with 3 points of recoil compensation.",
+  "u": "Its bursts are six rounds and do 12S, far more than the 6L stat suggests.",
+  "c": "It eats ammunition quickly.",
+  "pg": "FoF p. 31"
+ },
+ "guns:Colt M-23": {
+  "w": "A basic assault rifle with a 40-round clip.",
+  "u": "Every firing mode at 8M for under 1,000¥.",
+  "c": "No accessories included.",
+  "pg": "FoF p. 32"
+ },
+ "guns:Ares Alpha Combat Gun": {
+  "w": "An assault rifle with two things built in: a Smartlink Level II system, and a launcher under the barrel that holds 8 mini-grenades.",
+  "u": "A complete combat package: smartgun accuracy, the Level II extras, and grenades.",
+  "c": "Level II benefits need Level II smartlink cyberware too. Grenades cost extra.",
+  "pg": "FoF p. 33, 84–85"
+ },
+ "guns:Ares HVAR": {
+  "w": "A high-velocity assault rifle firing light-pistol rounds from a 50-round clip, with a Smartlink Level II system worth 3 points of recoil compensation.",
+  "u": "Very controllable automatic fire with smartgun accuracy.",
+  "c": "Its base damage is lower (6M) than other assault rifles.",
+  "pg": "FoF p. 34"
+ },
+ "guns:Barret Model 121": {
+  "w": "A heavy sniper rifle with a built-in smartgun system and silencer, firing a round meant to go through armor.",
+  "u": "14D at sniper ranges with a round made to punch through armor, fired quietly through its silencer.",
+  "c": "The big round kicks: it has 2 points of recoil compensation but also a +2 recoil modifier.",
+  "pg": "FoF p. 35"
+ },
+ "guns:Remington 990": {
+  "w": "A shotgun that fires either slugs or shot, doing 8S or 10S depending on the load.",
+  "u": "Flexible close-range firepower.",
+  "c": "A sawed-off version is easier to hide (Concealability 4) but takes 2 off every damage code.",
+  "pg": "FoF p. 36; core p. 95"
+ },
+ "guns:Franchi SPAS-22": {
+  "w": "A combat shotgun with a Smartlink Level II system and a folding stock.",
+  "u": "10S in single shots or bursts, with smartgun accuracy.",
+  "c": "It kicks hard: +2 recoil, with only 1 point of compensation when the stock is out.",
+  "pg": "FoF p. 37"
+ },
+ "guns:Ares HV MP-LMG": {
+  "w": "A high-velocity light machine gun with an 80-round clip and a Smartlink Level II system.",
+  "u": "Six-round bursts that do 15D, and full auto up to 15 rounds.",
+  "c": "Heavy, expensive, and recoil adds up fast.",
+  "pg": "FoF p. 38"
+ },
+ "guns:M79B1 LAW": {
+  "w": "A throw-away rocket launcher: one rocket in a disposable tube.",
+  "u": "One 12D shot against a vehicle or a hard target.",
+  "c": "Single use and takes no accessories. Its blast loses 1 Power every half meter, and a miss scatters 2D6+2 meters.",
+  "pg": "FoF p. 39"
+ },
+ "guns:Arbelast II MAW": {
+  "w": "A heavier disposable rocket launcher.",
+  "u": "One 15D shot.",
+  "c": "Single use. The blast loses 1 Power every half meter, and a miss scatters 2D6+2 meters.",
+  "pg": "FoF p. 40"
+ },
+ "guns:Great Dragon ATGM": {
+  "w": "A guided anti-tank missile launcher.",
+  "u": "20D armor-piercing warhead for stopping armored vehicles.",
+  "c": "The blast loses 5 Power per meter and scatters 2D6 meters on a miss. Its exhaust blasts a zone 1 by 12 meters behind the launcher, so keep your own side clear of it.",
+  "pg": "FoF p. 41"
+ },
+ "guns:Ballista Multi-Role Missile Launcher": {
+  "w": "A missile launcher holding four missiles that can fire directly from the shoulder or as indirect fire.",
+  "u": "14D missiles at long range.",
+  "c": "Very expensive and very obviously military.",
+  "pg": "FoF p. 42"
+ },
+ "guns:M-12 Man-Portable Mortar": {
+  "w": "A mortar one person can carry, for lobbing shells over cover.",
+  "u": "Indirect fire at targets you can't see directly; damage depends on the shell.",
+  "c": "Heavy at 30 kg; shells are bought separately.",
+  "pg": "FoF p. 44"
+ },
+ "guns:Armtech MGL-12": {
+  "w": "A stand-alone grenade gun with a 12-grenade clip, firing semi-automatic.",
+  "u": "Lots of grenades quickly, using the standard grenade rules.",
+  "c": "Grenades are bought separately.",
+  "pg": "FoF p. 47; core p. 96"
+ },
+ "guns:Armtech MGL-6": {
+  "w": "The six-grenade version of the Armtech grenade gun.",
+  "u": "Lighter and cheaper than the MGL-12.",
+  "c": "Grenades are bought separately.",
+  "pg": "FoF p. 47; core p. 96"
+ },
+ "guns:Ares MP Laser III": {
+  "w": "A sniper-class laser rifle running off a 20-shot power pack.",
+  "u": "Silent, with no recoil and no bullets to trace.",
+  "c": "Its Power drops by 2 for each range band past short, smoke weakens it, and it costs 120,000¥.",
+  "pg": "FoF p. 49"
+ },
+ "guns:Ares Squirt": {
+  "w": "A pistol that sprays a chemical mixed with DMSO, a carrier that soaks straight through the skin.",
+  "u": "Delivers drugs or toxins by touch; what it does depends on the chemical you load.",
+  "c": "The chemicals are bought separately, and armor gives some protection against DMSO.",
+  "pg": "ST p. 92"
+ },
+ "guns:Ares SuperSquirt II": {
+  "w": "An improved chemical pistol firing DMSO rounds from a gel reservoir clip.",
+  "u": "Semi-automatic chemical attacks, 20 per clip; takes barrel and under-barrel accessories.",
+  "c": "The chemical is extra; spare reservoir clips are 10¥.",
+  "pg": "CSH p. 67"
+ },
+ "guns:Ares Cascade Rifle": {
+  "w": "A chemical rifle that fires a narrow stream or a wide spray of DMSO-carried chemicals.",
+  "u": "Stream mode uses submachine gun ranges; spray mode uses the shotgun spread rules to hit an area.",
+  "c": "The chemical is diluted in spray mode, so its strength drops. Spare reservoir clips are 20¥.",
+  "pg": "CSH p. 68; core p. 95"
+ },
+ "guns:Ares ELD-AR": {
+  "w": "An assault rifle that fires gel-coated paint rounds.",
+  "u": "Marks targets for tracking or training: 4L Stun, rounds at 5¥ for ten.",
+  "c": "Rounds filled with something other than paint can do other things.",
+  "pg": "CSH p. 69"
+ },
+ "guns:BacteriTech FAB-NG Netgun": {
+  "w": "A net gun whose net is grown from living bacteria that also block astral forms.",
+  "u": "Captures people, and can trap astral beings too.",
+  "c": "Nets come in feeder canisters: 1,000¥ for four.",
+  "pg": "CSH p. 70"
+ },
+ "guns:BacteriTech FAB-NG Netgun, large": {
+  "w": "The large BacteriTech net gun, which fires both net sizes.",
+  "u": "For large targets as well as ordinary ones.",
+  "c": "Its canisters cost 1,500¥ for four nets.",
+  "pg": "CSH p. 70"
+ }
+}

@@ -63,6 +63,7 @@ function chip(group,v,l,on){return `<button class="chip" data-f="${group}" data-
 function catHTML(){const L=ALL().filter(matches).sort(sorts[G.sort]||sorts.name); const f=G.f; const nf=f.roles.length+f.tier.length+f.src.length+f.flags.length+(f.kind!=='all'?1:0);
   const sel=B(G.sel)||null;
   return `<div class="cat"><section class="panel list" aria-label="Baddies">
+   <div class="dh lth"><h2>Baddies</h2></div>
    <div class="bhd"><label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search names, skills, powers, cyberware" value="${E(G.q)}">
     <div class="row"><button class="ftog" data-act="filters" aria-expanded="${!!T.fopen}">Filters${nf?` <span class="fn">${nf}</span>`:''}</button>
     <label class="sr" for="sort">Sort</label><select id="sort">${[['name','Name'],['tier','Difficulty'],['ini','Initiative'],['body','Body'],['pool','Combat Pool']].map(([v,l])=>`<option value="${v}" ${G.sort===v?'selected':''}>Sort: ${l}</option>`).join('')}</select></div>

@@ -10,6 +10,22 @@ mjs=open('builder2/b2market.js').read()  # the Marketplace tab (2026-11-23), wit
 if mjs.count('/*AVAIL*/{}')!=1: sys.exit('b2market.js: AVAIL placeholder not found once')
 js+='\n'+mjs.replace('/*AVAIL*/{}',open('gear/avail_data.json').read().strip()); css+='\n'+open('builder2/b2market.css').read()
 js+='\n'+open('builder2/b2item.js').read(); css+='\n'+open('builder2/b2item.css').read()  # one home for each item, stage 1: decks (2026-11-24)
+import os as _os
+# Gear shop prototype (walkthrough item 17): only the preview builds, SHOP=A (docked) or SHOP=B (wide); normal builds leave it out
+_SHOP=_os.environ.get('SHOP','B')  # Shop A retired 2026-11-28; B is the Builder's gear shop
+if _SHOP in ('A','B'):
+    # plain-words descriptions (2026-11-28): the write-ups and rules key from builder2/desc, then the code that shows them
+    import json as _json, glob as _glob
+    _K=_json.load(open('builder2/desc/key.json')); _W={}
+    for _f in sorted(_glob.glob('builder2/desc/*.json')):
+        if not _f.endswith('key.json'): _W.update(_json.load(open(_f)))
+    # spell facts for the spell filters and row summaries (2026-11-29): range, area, damage, what it hits
+    _FX={k:v for k,v in _json.load(open('builder2/spellfx.json')).items() if not k.startswith('_')}
+    # legality per item, worked out by the Gear Locker's own code (builder2/mklegal.js; Shadowtech p. 103-104) so both tools agree
+    import subprocess as _sp; _sp.run(['node','builder2/mklegal.js'],check=True,stdout=_sp.DEVNULL)
+    _LG=_json.load(open('builder2/legal.json'))
+    js+='\nvar DESCKEY='+_json.dumps(_K,ensure_ascii=False)+';\nvar DESCW='+_json.dumps(_W,ensure_ascii=False)+';\nvar SPELLFX='+_json.dumps(_FX,ensure_ascii=False)+';\nvar LEGALMAP='+_json.dumps(_LG,ensure_ascii=False)+';\n'+open('builder2/b2desc.js').read()
+    js+='\n'+open('builder2/b2shop.js').read().replace('/*SHOPMODE*/',_SHOP); css+='\n'+open('builder2/b2shop.css').read()
 end='\n})();\n</script>'
 if s.count(end)!=1: sys.exit('builder script end not found once')
 s=s.replace(end,'\n/*@b2*/\n'+js+'\n/*@end:b2*/'+end)
