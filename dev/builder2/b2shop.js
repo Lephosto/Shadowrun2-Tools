@@ -297,9 +297,16 @@ function magDetailHTML(k){const it=IT(k); if(!it) return ''; const est=!!S.estab
     `<button type="button" class="primary" data-shoppower="${H(k)}">${kn?'Take it again':'Take this power'}</button>`+(SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`+
     ((typeof itemDescHTML==='function'&&itemDescHTML(k))||(it.s?`<p class="note">${H(it.s)}</p>`:''))+`</div>`;}
 // learning goes through the page's own picker and Add, so Karma, logs and budgets work as they always have
-function learnSpell(k){const it=IT(k), sp=SPELLDB[it.n]; if(!sp) return; const n0=(S.powers||[]).length;
-  $('spCat').value=sp.cat; $('spCat').dispatchEvent(new Event('change',{bubbles:true})); $('spName').value=it.n; $('spForce').value=String(Math.max(1,+SH.force||3)); SH.adding=true; try{$('spAdd').click();}finally{SH.adding=false;}
-  SH.msg=(S.powers||[]).length>n0?`Learned ${it.n} at Force ${Math.max(1,+SH.force||3)}.`:`${it.n} wasn't added: check the Spells and powers card.`; draw();}
+function learnSpell(k){const it=IT(k), sp=SPELLDB[it.n]; if(!sp) return; const n0=(S.powers||[]).length, f=Math.max(1,+SH.force||3);
+  // The page refills its spell list on 'input', not 'change', so a 'change' event left the list on Combat and every other category's
+  // spell went in with no name (the player, 2026-11-30: "Others don't even add the name to your spell list, just an empty slot").
+  // Fill the list directly and check the spell is really picked before pressing Add.
+  if(!$('spCat').options.length&&typeof SPELLS!=='undefined') $('spCat').innerHTML=Object.keys(SPELLS).map(c=>`<option>${c}</option>`).join('');
+  $('spCat').value=sp.cat; if(typeof fillSpells==='function') fillSpells(); $('spName').value=it.n;
+  if($('spName').value!==it.n){SH.msg=`${it.n} isn't in the spell list. Is its book switched on in the Rules card?`; draw(); return;}
+  $('spForce').value=String(f); SH.adding=true; try{$('spAdd').click();}finally{SH.adding=false;}
+  const last=(S.powers||[])[(S.powers||[]).length-1];
+  SH.msg=(S.powers||[]).length>n0&&last&&last.name===it.n?`Learned ${it.n} at Force ${f}.`:`${it.n} wasn't added: check the Spells and foci card.`; draw();}
 function takePower(k){const it=IT(k); const n0=(S.powers||[]).length; SH.adding=true; try{$('addPower').click();}finally{SH.adding=false;} const p=S.powers[S.powers.length-1];
   if((S.powers||[]).length>n0&&p){p.type=it.pk; p.level=1; p.n=1; render(); SH.msg=`Took ${it.n}. Set its level and details on the Spells and powers card.`;} else SH.msg=`${it.n} wasn't added.`; draw();}
 function owned(k){return (S.gear||[]).some(g=>g.key===k);}
@@ -480,5 +487,5 @@ const R0=render; render=function(){R0.apply(this,arguments); try{mount(); drawTo
 mount(); render();
 // refresh(): for checks that change the sheet through window.__sr2.render, which skips the wrapped render
 window.SR2IP_GUNS=true;
-window.SR2SHOP={open,close,SH,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
+window.SR2SHOP={open,close,SH,fxLine,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 })();

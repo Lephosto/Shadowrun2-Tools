@@ -146,7 +146,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:var(--t-xs)}
 .picker{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}.books{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);font-size:var(--t-sm)}.books .k{font-weight:700;font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.books label.bk{flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-sm);font-weight:500;color:var(--ink)}.picker .grow{flex:1 1 13.75rem}.picker select{width:100%}
 tr.gcat td{background:var(--line);font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--muted);padding:8px}
 tr.gcat td .sub{float:right;font-family:var(--f-mono);letter-spacing:0;text-transform:none}
-.gstat{font-size:var(--t-xs);color:var(--muted)}.stboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:8px}
+.gstat{font-size:var(--t-xs);color:var(--muted)}#powerBody .spfx{font-size:var(--t-xs);font-weight:600;margin-top:2px}#powerBody .spd{font-size:var(--t-xs);color:var(--ink);margin-top:2px;max-width:46ch}#powerBody .linkish{font-size:var(--t-xs)}#powerBody tr.spw>td{background:var(--panel-2);padding:8px 12px}.stboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:8px}
 .stcol{border:1px solid var(--line);border-radius:var(--radius);padding:8px;min-height:5rem;display:flex;flex-direction:column;gap:4px;background:var(--soft)}
 .stcol.carry{background:transparent;border-color:var(--accent)}
 .stcol.over{outline:2px dashed var(--accent);outline-offset:2px}
@@ -405,7 +405,7 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
           <div class="note" id="spPrev" style="flex-basis:100%"></div>
         </div>
         <p class="note" id="fociNote" hidden></p>
-        <div class="tbl"><table><thead id="powerHead"></thead><tbody id="powerBody"></tbody></table></div>
+        <div class="tbl"><table><thead id="powerHead"></thead><tbody id="powerBody"></tbody></table></div><datalist id="spNames"></datalist>
         <label id="irErrataRow" for="irErrata" style="flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-sm)"><input type="checkbox" id="irErrata"> Errata: Increased Reflexes +2 dice costs 3, not 4</label>
         <div class="row"><button class="primary" id="addPower">Add</button></div>
       </section>
@@ -1720,6 +1720,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   let r=0; for(let v=1;v<=top;v++) if(!have.has(v)&&it.sz(v)<=free){r=v; break;} if(!r) r=1;
   S.gear.push({key,qty:1,r,loaded:false}); render();
   const f=document.querySelector(`[data-pgr="D"][data-pgid="${CSS.escape(key+'#'+(own.length+1))}"]`); if(f) f.focus({preventScroll:true});});
+// a spell's write-up on the Spells and foci card: one open at a time; its rules-key ? buttons open their entry under the number
+var SPOPEN=null;
+document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;
+  const b=t.closest('#powerBody [data-spinfo]'); if(b){const i=+b.dataset.spinfo, p=S.powers[i]; if(!p) return; const id=i+':'+p.name; SPOPEN=SPOPEN===id?null:id; render(); const n=document.querySelector(`#powerBody [data-spinfo="${i}"]`); if(n) n.focus({preventScroll:true}); return;}
+  const dq=t.closest('#powerBody [data-dk]'); if(dq&&typeof descToggle==='function'){const id=dq.dataset.dk; descToggle(id); render(); const n=document.querySelector(`#powerBody [data-dk="${id}"]`); if(n) n.focus({preventScroll:true});}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-progall]'); if(!b) return; PROGALL=b.dataset.progall==='1'; render(); const n=document.querySelector('#progList [data-progall]'); if(n) n.focus({preventScroll:true});});
 function fociBond(){return S.gear.filter(g=>BOND[g.key]).reduce((a,g)=>a+BOND[g.key](+g.r||1)*(+g.qty||1),0);}
 function powerFoci(){return S.gear.filter(g=>g.key==='magic:Power Focus'&&focusBonded(g)).reduce((a,g)=>a+(+g.r||0),0);}
@@ -3781,7 +3786,18 @@ function render(){
   } else {
     $('irErrataRow').hidden=true;
     $('powerHead').innerHTML='<tr><th>Spell</th><th class="n">Force</th><th>Drain and notes</th><th></th></tr>';
-    $('powerBody').innerHTML=S.powers.map((p,i)=>{pSpent+=(+p.cost||0);const sp=SPELLDB[p.name];const T=TOTEMS[S.totem];const tb=sp&&tradOf()==='shamanic'&&T?(T.b[sp.cat]||0):0;return `<tr><td><input id="p_n_${i}" data-pw="${i}" data-f="name" value="${esc(p.name)}" placeholder="Name">${sp?`<div class="gstat">${sp.cat}${sp.ty?` · ${sp.ty==='M'?'mana':'physical'}`:''}</div>`:''}</td><td class="n"><input type="number" step="1" min="0" id="p_c_${i}" data-pw="${i}" data-f="cost" value="${p.cost||0}"></td><td>${sp?`<div class="mono small">Drain ${drainText(sp)} = ${drainText(sp,+p.cost||1)}${tb?` · totem ${tb>0?'+':''}${tb} dice`:''}</div>`:''}<input id="p_t_${i}" data-pw="${i}" data-f="note" value="${esc(p.note)}" placeholder="Notes"></td><td><button class="x" data-del="powers" data-i="${i}" aria-label="Remove">×</button></td></tr>`;}).join('') || `<tr><td colspan="4" class="note">Nothing added yet.</td></tr>`;
+    // each spell says what it does (the player, 2026-11-30: "none seem to carry any info over once selected leaving you guessing at
+    // what the spell does"): kind, page, the facts line (range, area, damage, from builder2/spellfx.json), the one-liner, and the full
+    // write-up with what its numbers mean behind "What it does" (one open at a time, so the rules-key ? buttons have one home)
+    if(!$('spNames').options.length) $('spNames').innerHTML=Object.keys(SPELLDB).sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}"></option>`).join('');
+    $('powerBody').innerHTML=S.powers.map((p,i)=>{pSpent+=(+p.cost||0);const sp=SPELLDB[p.name];const T=TOTEMS[S.totem];const tb=sp&&tradOf()==='shamanic'&&T?(T.b[sp.cat]||0):0;
+      const fx=sp&&window.SR2SHOP&&SR2SHOP.fxLine?SR2SHOP.fxLine(p.name):'', d1=sp&&DESC['spell:'+p.name], open=!!sp&&SPOPEN===i+':'+p.name;
+      const info=sp?`<div class="gstat">${esc(sp.cat)}${sp.ty?` · ${sp.ty==='M'?'mana':'physical'}`:''}${sp.pg||(d1&&d1[1])?` · <span class="pg">${esc(sp.pg||descPg(d1[1]))}</span>`:''}</div>`+
+          (fx?`<div class="spfx">${esc(fx)}</div>`:'')+(d1&&!open?`<div class="spd">${esc(d1[0])}</div>`:'')+
+          `<button type="button" class="linkish" data-spinfo="${i}" aria-expanded="${open}"${open?` aria-controls="spw_${i}"`:''}>${open?'Hide the write-up':'What it does'}</button>`
+        :p.name?'':`<div class="note small warn-text">No spell in this slot. Type the spell's name, or remove the line and learn the spell again.</div>`;
+      return `<tr><td><input id="p_n_${i}" data-pw="${i}" data-f="name" value="${esc(p.name)}" placeholder="Spell name" list="spNames" aria-label="Spell name">${info}</td><td class="n"><input type="number" step="1" min="0" id="p_c_${i}" data-pw="${i}" data-f="cost" value="${p.cost||0}" aria-label="Force"></td><td>${sp?`<div class="mono small">Drain ${drainText(sp)} = ${drainText(sp,+p.cost||1)}${tb?` · totem ${tb>0?'+':''}${tb} dice`:''}</div>`:''}<input id="p_t_${i}" data-pw="${i}" data-f="note" value="${esc(p.note)}" placeholder="Notes" aria-label="Notes"></td><td><button class="x" data-del="powers" data-i="${i}" aria-label="Remove ${esc(p.name||'this spell')}">×</button></td></tr>`+
+        (open?`<tr class="spw"><td colspan="4" id="spw_${i}">${typeof itemDescHTML==='function'?itemDescHTML('spell:'+p.name,{force:+p.cost||1}):''}</td></tr>`:'');}).join('') || `<tr><td colspan="4" class="note">Nothing added yet.</td></tr>`;
   }
   $('irErrata').checked=!!S.irErrata;
   if(isMagician()) pSpent+=fociBond();
@@ -4164,7 +4180,7 @@ try{sessionSet(localStorage.getItem('sr2-builder-session')==='1',false);}catch(e
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#mbar');if(m){e.preventDefault();$('issues').scrollIntoView({block:'center'});}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-efdel]');if(!b)return;S.ef.splice(+b.dataset.efdel,1);render();});
 $('addLang').onclick=()=>{S.langs=S.langs||[];S.langs.push({name:'',rating:1});render();$('lg_n_'+(S.langs.length-1)).focus();};
-$('spAdd').onclick=()=>{const n=$('spName').value;const f=Math.min(S.established?12:6,Math.max(1,+$('spForce').value||1)); const sp={name:n,cost:f,note:''}; if(S.established&&!S.entering&&karmaShort(f)) return; if(S.established&&!S.entering){sp.lid='s'+Math.random().toString(36).slice(2,9); S.adv=S.adv||[]; S.adv.push({kind:'spell',lid:sp.lid,label:n,cost:f,desc:`Learned ${n} at Force ${f}`});} S.powers.push(sp);render();};
+$('spAdd').onclick=()=>{const n=$('spName').value;if(!n) return;const f=Math.min(S.established?12:6,Math.max(1,+$('spForce').value||1)); const sp={name:n,cost:f,note:''}; if(S.established&&!S.entering&&karmaShort(f)) return; if(S.established&&!S.entering){sp.lid='s'+Math.random().toString(36).slice(2,9); S.adv=S.adv||[]; S.adv.push({kind:'spell',lid:sp.lid,label:n,cost:f,desc:`Learned ${n} at Force ${f}`});} S.powers.push(sp);render();};
 $('advBuy').onclick=()=>{const x=advTargets().find(t=>t.id===$('advPick').value); if(!x||karmaShort(x.cost)) return; S.adv=S.adv||[]; S.adv.push(Object.assign({cost:x.cost,desc:x.label.replace(/ \(above racial max, GM approval\)/,'')},x.entry)); if(x.entry.kind==='spellF'){const sp=S.powers.find(p=>p.name===x.entry.name); if(sp) sp.cost=x.entry.to;} if(x.entry.kind==='lang'){const L=(S.langs||[])[x.entry.idx]; if(L){S.adv[S.adv.length-1].from=+L.rating||0; L.rating=x.entry.to;}} render();};
 $('initBuy').onclick=()=>{const how=$('initHow').value||'self'; const g=initGrade()+1; if(karmaShort(initCost(g,how))) return; const ord=/Ord$/.test(how)?$('initOrd').value:''; const O=ORDEALS.find(o=>o[0]===ord); const asc=ord==='asc'?$('initAsc').value:''; if(ord==='asc'&&!asc){const n=$('advNote'); if(n){n.textContent='Pick the attribute you give up for the Asceticism ordeal first.'; n.hidden=false;} return;} if(/Ord$/.test(how)&&!O){const n=$('advNote'); if(n){n.textContent='Pick the ordeal first.'; n.hidden=false;} return;} if(/^group/.test(how)&&!mgState().contact){const n=$('advNote'); if(n){n.textContent='Group initiation needs a magical group with an astral contact (GR p. 54). Open “The group” below.'; n.hidden=false;} return;} S.adv=S.adv||[]; S.adv.push({kind:'init',grade:g,how,ord:ord||undefined,asc:asc||undefined,group:/^group/.test(how)?(S.initGroup||''):undefined,cost:initCost(g,how),desc:how==='gm'?`Initiated to Grade ${g} (granted by the GM, no Karma)`:`Initiated to Grade ${g} (${INIT_HOW[how][1].toLowerCase()}${O?': '+O[1].toLowerCase():''})`}); render();};
 $('initGroup').oninput=e=>{S.initGroup=e.target.value; save();};

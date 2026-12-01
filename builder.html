@@ -143,7 +143,7 @@ textarea{width:100%;font-family:var(--f-mono);font-size:var(--t-xs)}
 .picker{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}.books{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);font-size:var(--t-sm)}.books .k{font-weight:700;font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.books label.bk{flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-sm);font-weight:500;color:var(--ink)}.picker .grow{flex:1 1 13.75rem}.picker select{width:100%}
 tr.gcat td{background:var(--line);font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--muted);padding:8px}
 tr.gcat td .sub{float:right;font-family:var(--f-mono);letter-spacing:0;text-transform:none}
-.gstat{font-size:var(--t-xs);color:var(--muted)}.stboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:8px}
+.gstat{font-size:var(--t-xs);color:var(--muted)}#powerBody .spfx{font-size:var(--t-xs);font-weight:600;margin-top:2px}#powerBody .spd{font-size:var(--t-xs);color:var(--ink);margin-top:2px;max-width:46ch}#powerBody .linkish{font-size:var(--t-xs)}#powerBody tr.spw>td{background:var(--panel-2);padding:8px 12px}.stboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:8px}
 .stcol{border:1px solid var(--line);border-radius:var(--radius);padding:8px;min-height:5rem;display:flex;flex-direction:column;gap:4px;background:var(--soft)}
 .stcol.carry{background:transparent;border-color:var(--accent)}
 .stcol.over{outline:2px dashed var(--accent);outline-offset:2px}
@@ -1152,7 +1152,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
           <div class="note" id="spPrev" style="flex-basis:100%"></div>
         </div>
         <p class="note" id="fociNote" hidden=""></p>
-        <div class="tbl"><table><thead id="powerHead"></thead><tbody id="powerBody"></tbody></table></div>
+        <div class="tbl"><table><thead id="powerHead"></thead><tbody id="powerBody"></tbody></table></div><datalist id="spNames"></datalist>
         <label id="irErrataRow" for="irErrata" style="flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-sm)"><input type="checkbox" id="irErrata"> Errata: Increased Reflexes +2 dice costs 3, not 4</label>
         <div class="row"><button class="primary" id="addPower">Add</button></div>
       </section>
@@ -1312,7 +1312,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1796027028658","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"id":"cmx304chx","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796027028575}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1796085447764","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"id":"cmx3ywgyv","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796085447683}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1444,7 +1444,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='448eaea'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='54cc170'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -2467,6 +2467,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   let r=0; for(let v=1;v<=top;v++) if(!have.has(v)&&it.sz(v)<=free){r=v; break;} if(!r) r=1;
   S.gear.push({key,qty:1,r,loaded:false}); render();
   const f=document.querySelector(`[data-pgr="D"][data-pgid="${CSS.escape(key+'#'+(own.length+1))}"]`); if(f) f.focus({preventScroll:true});});
+// a spell's write-up on the Spells and foci card: one open at a time; its rules-key ? buttons open their entry under the number
+var SPOPEN=null;
+document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;
+  const b=t.closest('#powerBody [data-spinfo]'); if(b){const i=+b.dataset.spinfo, p=S.powers[i]; if(!p) return; const id=i+':'+p.name; SPOPEN=SPOPEN===id?null:id; render(); const n=document.querySelector(`#powerBody [data-spinfo="${i}"]`); if(n) n.focus({preventScroll:true}); return;}
+  const dq=t.closest('#powerBody [data-dk]'); if(dq&&typeof descToggle==='function'){const id=dq.dataset.dk; descToggle(id); render(); const n=document.querySelector(`#powerBody [data-dk="${id}"]`); if(n) n.focus({preventScroll:true});}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-progall]'); if(!b) return; PROGALL=b.dataset.progall==='1'; render(); const n=document.querySelector('#progList [data-progall]'); if(n) n.focus({preventScroll:true});});
 function fociBond(){return S.gear.filter(g=>BOND[g.key]).reduce((a,g)=>a+BOND[g.key](+g.r||1)*(+g.qty||1),0);}
 function powerFoci(){return S.gear.filter(g=>g.key==='magic:Power Focus'&&focusBonded(g)).reduce((a,g)=>a+(+g.r||0),0);}
@@ -4528,7 +4533,18 @@ function render(){
   } else {
     $('irErrataRow').hidden=true;
     $('powerHead').innerHTML='<tr><th>Spell</th><th class="n">Force</th><th>Drain and notes</th><th></th></tr>';
-    $('powerBody').innerHTML=S.powers.map((p,i)=>{pSpent+=(+p.cost||0);const sp=SPELLDB[p.name];const T=TOTEMS[S.totem];const tb=sp&&tradOf()==='shamanic'&&T?(T.b[sp.cat]||0):0;return `<tr><td><input id="p_n_${i}" data-pw="${i}" data-f="name" value="${esc(p.name)}" placeholder="Name">${sp?`<div class="gstat">${sp.cat}${sp.ty?` · ${sp.ty==='M'?'mana':'physical'}`:''}</div>`:''}</td><td class="n"><input type="number" step="1" min="0" id="p_c_${i}" data-pw="${i}" data-f="cost" value="${p.cost||0}"></td><td>${sp?`<div class="mono small">Drain ${drainText(sp)} = ${drainText(sp,+p.cost||1)}${tb?` · totem ${tb>0?'+':''}${tb} dice`:''}</div>`:''}<input id="p_t_${i}" data-pw="${i}" data-f="note" value="${esc(p.note)}" placeholder="Notes"></td><td><button class="x" data-del="powers" data-i="${i}" aria-label="Remove">×</button></td></tr>`;}).join('') || `<tr><td colspan="4" class="note">Nothing added yet.</td></tr>`;
+    // each spell says what it does (the player, 2026-11-30: "none seem to carry any info over once selected leaving you guessing at
+    // what the spell does"): kind, page, the facts line (range, area, damage, from builder2/spellfx.json), the one-liner, and the full
+    // write-up with what its numbers mean behind "What it does" (one open at a time, so the rules-key ? buttons have one home)
+    if(!$('spNames').options.length) $('spNames').innerHTML=Object.keys(SPELLDB).sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}"></option>`).join('');
+    $('powerBody').innerHTML=S.powers.map((p,i)=>{pSpent+=(+p.cost||0);const sp=SPELLDB[p.name];const T=TOTEMS[S.totem];const tb=sp&&tradOf()==='shamanic'&&T?(T.b[sp.cat]||0):0;
+      const fx=sp&&window.SR2SHOP&&SR2SHOP.fxLine?SR2SHOP.fxLine(p.name):'', d1=sp&&DESC['spell:'+p.name], open=!!sp&&SPOPEN===i+':'+p.name;
+      const info=sp?`<div class="gstat">${esc(sp.cat)}${sp.ty?` · ${sp.ty==='M'?'mana':'physical'}`:''}${sp.pg||(d1&&d1[1])?` · <span class="pg">${esc(sp.pg||descPg(d1[1]))}</span>`:''}</div>`+
+          (fx?`<div class="spfx">${esc(fx)}</div>`:'')+(d1&&!open?`<div class="spd">${esc(d1[0])}</div>`:'')+
+          `<button type="button" class="linkish" data-spinfo="${i}" aria-expanded="${open}"${open?` aria-controls="spw_${i}"`:''}>${open?'Hide the write-up':'What it does'}</button>`
+        :p.name?'':`<div class="note small warn-text">No spell in this slot. Type the spell's name, or remove the line and learn the spell again.</div>`;
+      return `<tr><td><input id="p_n_${i}" data-pw="${i}" data-f="name" value="${esc(p.name)}" placeholder="Spell name" list="spNames" aria-label="Spell name">${info}</td><td class="n"><input type="number" step="1" min="0" id="p_c_${i}" data-pw="${i}" data-f="cost" value="${p.cost||0}" aria-label="Force"></td><td>${sp?`<div class="mono small">Drain ${drainText(sp)} = ${drainText(sp,+p.cost||1)}${tb?` · totem ${tb>0?'+':''}${tb} dice`:''}</div>`:''}<input id="p_t_${i}" data-pw="${i}" data-f="note" value="${esc(p.note)}" placeholder="Notes" aria-label="Notes"></td><td><button class="x" data-del="powers" data-i="${i}" aria-label="Remove ${esc(p.name||'this spell')}">×</button></td></tr>`+
+        (open?`<tr class="spw"><td colspan="4" id="spw_${i}">${typeof itemDescHTML==='function'?itemDescHTML('spell:'+p.name,{force:+p.cost||1}):''}</td></tr>`:'');}).join('') || `<tr><td colspan="4" class="note">Nothing added yet.</td></tr>`;
   }
   $('irErrata').checked=!!S.irErrata;
   if(isMagician()) pSpent+=fociBond();
@@ -4911,7 +4927,7 @@ try{sessionSet(localStorage.getItem('sr2-builder-session')==='1',false);}catch(e
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#mbar');if(m){e.preventDefault();$('issues').scrollIntoView({block:'center'});}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-efdel]');if(!b)return;S.ef.splice(+b.dataset.efdel,1);render();});
 $('addLang').onclick=()=>{S.langs=S.langs||[];S.langs.push({name:'',rating:1});render();$('lg_n_'+(S.langs.length-1)).focus();};
-$('spAdd').onclick=()=>{const n=$('spName').value;const f=Math.min(S.established?12:6,Math.max(1,+$('spForce').value||1)); const sp={name:n,cost:f,note:''}; if(S.established&&!S.entering&&karmaShort(f)) return; if(S.established&&!S.entering){sp.lid='s'+Math.random().toString(36).slice(2,9); S.adv=S.adv||[]; S.adv.push({kind:'spell',lid:sp.lid,label:n,cost:f,desc:`Learned ${n} at Force ${f}`});} S.powers.push(sp);render();};
+$('spAdd').onclick=()=>{const n=$('spName').value;if(!n) return;const f=Math.min(S.established?12:6,Math.max(1,+$('spForce').value||1)); const sp={name:n,cost:f,note:''}; if(S.established&&!S.entering&&karmaShort(f)) return; if(S.established&&!S.entering){sp.lid='s'+Math.random().toString(36).slice(2,9); S.adv=S.adv||[]; S.adv.push({kind:'spell',lid:sp.lid,label:n,cost:f,desc:`Learned ${n} at Force ${f}`});} S.powers.push(sp);render();};
 $('advBuy').onclick=()=>{const x=advTargets().find(t=>t.id===$('advPick').value); if(!x||karmaShort(x.cost)) return; S.adv=S.adv||[]; S.adv.push(Object.assign({cost:x.cost,desc:x.label.replace(/ \(above racial max, GM approval\)/,'')},x.entry)); if(x.entry.kind==='spellF'){const sp=S.powers.find(p=>p.name===x.entry.name); if(sp) sp.cost=x.entry.to;} if(x.entry.kind==='lang'){const L=(S.langs||[])[x.entry.idx]; if(L){S.adv[S.adv.length-1].from=+L.rating||0; L.rating=x.entry.to;}} render();};
 $('initBuy').onclick=()=>{const how=$('initHow').value||'self'; const g=initGrade()+1; if(karmaShort(initCost(g,how))) return; const ord=/Ord$/.test(how)?$('initOrd').value:''; const O=ORDEALS.find(o=>o[0]===ord); const asc=ord==='asc'?$('initAsc').value:''; if(ord==='asc'&&!asc){const n=$('advNote'); if(n){n.textContent='Pick the attribute you give up for the Asceticism ordeal first.'; n.hidden=false;} return;} if(/Ord$/.test(how)&&!O){const n=$('advNote'); if(n){n.textContent='Pick the ordeal first.'; n.hidden=false;} return;} if(/^group/.test(how)&&!mgState().contact){const n=$('advNote'); if(n){n.textContent='Group initiation needs a magical group with an astral contact (GR p. 54). Open “The group” below.'; n.hidden=false;} return;} S.adv=S.adv||[]; S.adv.push({kind:'init',grade:g,how,ord:ord||undefined,asc:asc||undefined,group:/^group/.test(how)?(S.initGroup||''):undefined,cost:initCost(g,how),desc:how==='gm'?`Initiated to Grade ${g} (granted by the GM, no Karma)`:`Initiated to Grade ${g} (${INIT_HOW[how][1].toLowerCase()}${O?': '+O[1].toLowerCase():''})`}); render();};
 $('initGroup').oninput=e=>{S.initGroup=e.target.value; save();};
@@ -7730,9 +7746,16 @@ function magDetailHTML(k){const it=IT(k); if(!it) return ''; const est=!!S.estab
     `<button type="button" class="primary" data-shoppower="${H(k)}">${kn?'Take it again':'Take this power'}</button>`+(SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`+
     ((typeof itemDescHTML==='function'&&itemDescHTML(k))||(it.s?`<p class="note">${H(it.s)}</p>`:''))+`</div>`;}
 // learning goes through the page's own picker and Add, so Karma, logs and budgets work as they always have
-function learnSpell(k){const it=IT(k), sp=SPELLDB[it.n]; if(!sp) return; const n0=(S.powers||[]).length;
-  $('spCat').value=sp.cat; $('spCat').dispatchEvent(new Event('change',{bubbles:true})); $('spName').value=it.n; $('spForce').value=String(Math.max(1,+SH.force||3)); SH.adding=true; try{$('spAdd').click();}finally{SH.adding=false;}
-  SH.msg=(S.powers||[]).length>n0?`Learned ${it.n} at Force ${Math.max(1,+SH.force||3)}.`:`${it.n} wasn't added: check the Spells and powers card.`; draw();}
+function learnSpell(k){const it=IT(k), sp=SPELLDB[it.n]; if(!sp) return; const n0=(S.powers||[]).length, f=Math.max(1,+SH.force||3);
+  // The page refills its spell list on 'input', not 'change', so a 'change' event left the list on Combat and every other category's
+  // spell went in with no name (the player, 2026-11-30: "Others don't even add the name to your spell list, just an empty slot").
+  // Fill the list directly and check the spell is really picked before pressing Add.
+  if(!$('spCat').options.length&&typeof SPELLS!=='undefined') $('spCat').innerHTML=Object.keys(SPELLS).map(c=>`<option>${c}</option>`).join('');
+  $('spCat').value=sp.cat; if(typeof fillSpells==='function') fillSpells(); $('spName').value=it.n;
+  if($('spName').value!==it.n){SH.msg=`${it.n} isn't in the spell list. Is its book switched on in the Rules card?`; draw(); return;}
+  $('spForce').value=String(f); SH.adding=true; try{$('spAdd').click();}finally{SH.adding=false;}
+  const last=(S.powers||[])[(S.powers||[]).length-1];
+  SH.msg=(S.powers||[]).length>n0&&last&&last.name===it.n?`Learned ${it.n} at Force ${f}.`:`${it.n} wasn't added: check the Spells and foci card.`; draw();}
 function takePower(k){const it=IT(k); const n0=(S.powers||[]).length; SH.adding=true; try{$('addPower').click();}finally{SH.adding=false;} const p=S.powers[S.powers.length-1];
   if((S.powers||[]).length>n0&&p){p.type=it.pk; p.level=1; p.n=1; render(); SH.msg=`Took ${it.n}. Set its level and details on the Spells and powers card.`;} else SH.msg=`${it.n} wasn't added.`; draw();}
 function owned(k){return (S.gear||[]).some(g=>g.key===k);}
@@ -7913,7 +7936,7 @@ const R0=render; render=function(){R0.apply(this,arguments); try{mount(); drawTo
 mount(); render();
 // refresh(): for checks that change the sheet through window.__sr2.render, which skips the wrapped render
 window.SR2IP_GUNS=true;
-window.SR2SHOP={open,close,SH,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
+window.SR2SHOP={open,close,SH,fxLine,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 })();
 
 /*@end:b2*/
