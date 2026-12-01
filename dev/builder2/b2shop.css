@@ -121,13 +121,23 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
 /* drones and vehicles: kind filter and a tag on each row (the player, 2026-11-28) */
 #b2shop .shp-vf{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;gap:4px;padding:8px 0;background:var(--panel);border-bottom:1px solid var(--line)}
 #b2shop .shp-vf>div{display:flex;flex-wrap:wrap;gap:4px}
-/* spell filters: every group on one wrapping line, a thin rule between groups so Area / Range / Damage / Hits read as sets */
-#b2shop .shp-vf>.shp-ff{gap:4px 12px;align-items:center}
-#b2shop .shp-ff>div{display:flex;flex-wrap:wrap;gap:4px;padding-left:12px;border-left:1px solid var(--line)}
-#b2shop .shp-ff>div:first-child{padding-left:0;border-left:0}
+/* the filter line (the player, 2026-11-30): kind chips, then Filters ▾, the filters that are on (each takes itself off) and Clear all.
+   The drop-down opens under the line on laptops and as a bottom sheet on phones; any click outside tucks it away. */
+#b2shop .shp-fbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#b2shop .shp-fbtn{font-weight:600;display:inline-flex;align-items:center;gap:4px}
+#b2shop .shp-fbtn i,#b2shop .shp-fon i{font-style:normal}
+#b2shop .shp-fbtn[aria-expanded="true"]{border-color:var(--brand);color:var(--brand)}
+#b2shop .shp-fon{display:inline-flex;align-items:center;gap:8px;background:var(--brand-soft);border-color:transparent;color:var(--ink)}
 #b2shop .shp-ffx{border-style:dashed}
-/* More filters / Fewer filters: the shared price, money and book filters (2026-11-29) */
-#b2shop .shp-ffm{font-weight:600}
+#b2shop .shp-fpop{position:absolute;top:calc(100% + 4px);left:0;z-index:5;width:min(40rem,100%);display:flex;flex-direction:column;gap:8px;padding:12px 16px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#b2shop .shp-fpop[hidden],#b2shop .shp-fscrim[hidden]{display:none}
+#b2shop .shp-fph{display:flex;align-items:center;gap:8px}
+#b2shop .shp-fph .note{margin:0;flex:1}
+#b2shop .shp-fg{display:grid;grid-template-columns:8rem 1fr;gap:8px;align-items:start;padding-top:8px;border-top:1px solid var(--line)}
+#b2shop .shp-fgl{font-size:var(--t-xs);font-weight:600;color:var(--muted);padding-top:4px}
+#b2shop .shp-fgc{display:flex;flex-wrap:wrap;gap:4px}
+#b2shop .shp-fpf{display:flex;justify-content:flex-end}
+#b2shop .shp-fscrim{display:none}
 /* legality tag on a row (Permit, Restricted, Illegal; the Gear Locker's rules, Shadowtech p. 103–104) */
 #b2shop .lgtag{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;font-size:var(--t-xs);font-weight:400;vertical-align:baseline;border:1px solid var(--line);color:var(--muted)}
 #b2shop .lgtag.lg2{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
@@ -142,6 +152,11 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
   /* narrow screens: each chip row is one line that scrolls sideways (thin scrollbar kept for mouse users), so the
      filter box stays two or three chip-rows tall instead of growing to five and pushing the list off the screen */
   #b2shop .shp-vf>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
-  #b2shop .shp-vf .shp-vc,#b2shop .shp-ff>div{flex:none;white-space:nowrap}
-  #b2shop .shp-ff>div{flex-wrap:nowrap}}
+  #b2shop .shp-vf .shp-vc{flex:none;white-space:nowrap}
+  #b2shop .shp-vf>.shp-fbar{flex-wrap:wrap;overflow:visible}
+  #b2shop .shp-fph .x{min-width:44px;min-height:44px}
+  #b2shop .shp-fpop .shp-vc{white-space:normal}
+  #b2shop .shp-fscrim{display:block;position:fixed;inset:0;z-index:40;background:var(--scrim)}
+  #b2shop .shp-fpop{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:41;width:auto;max-height:80vh;overflow-y:auto;border-radius:var(--radius) var(--radius) 0 0;padding-bottom:24px}
+  #b2shop .shp-fg{grid-template-columns:1fr;gap:4px}}
 

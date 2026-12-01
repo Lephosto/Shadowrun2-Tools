@@ -63,3 +63,14 @@ div:has(>.track){container-type:inline-size}
   /* tick labels in the build-out checklists (programs, persona chips, mods, the deck's vidscreen) are 44px too (2026-11-29) */
   #b2item .vck-h label,#b2item .vck-t{min-height:44px;align-items:center}
 }
+
+/* a gun's add-ons (2026-11-30): Mine only / Everything that fits, parts you own, parts on your other guns and the move box */
+#b2item .vseg{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+#b2item .vseg button{border:0;border-radius:0;min-height:var(--tap,24px);padding:4px 12px}
+#b2item .vseg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+#b2item .vck.mine{border-color:var(--brand)}
+#b2item .vck-tag.own{background:var(--brand-soft);color:var(--ink);border-color:transparent}
+#b2item .vck.away .vck-away{border:0;background:none;padding:0;min-height:24px;text-align:left;color:var(--muted);text-decoration:underline dotted;cursor:pointer;font:inherit}
+#b2item .vck-ask{margin-top:8px;padding:8px 12px;border-radius:4px;background:var(--warn-soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#b2item .vck-ask p{margin:0;flex-basis:100%;font-size:var(--t-sm)}
+@media (max-width:56.25em){#b2item .vseg button,#b2item .vck.away .vck-away{min-height:44px}}

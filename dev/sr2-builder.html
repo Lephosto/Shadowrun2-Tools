@@ -146,7 +146,31 @@ textarea{width:100%;font-family:var(--f-mono);font-size:var(--t-xs)}
 .picker{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}.books{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);font-size:var(--t-sm)}.books .k{font-weight:700;font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.books label.bk{flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-sm);font-weight:500;color:var(--ink)}.picker .grow{flex:1 1 13.75rem}.picker select{width:100%}
 tr.gcat td{background:var(--line);font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--muted);padding:8px}
 tr.gcat td .sub{float:right;font-family:var(--f-mono);letter-spacing:0;text-transform:none}
-.gstat{font-size:var(--t-xs);color:var(--muted)}#powerBody .spfx{font-size:var(--t-xs);font-weight:600;margin-top:2px}#powerBody .spd{font-size:var(--t-xs);color:var(--ink);margin-top:2px;max-width:46ch}#powerBody .linkish{font-size:var(--t-xs)}#powerBody tr.spw>td{background:var(--panel-2);padding:8px 12px}.stboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:8px}
+.gstat{font-size:var(--t-xs);color:var(--muted)}.stchip{flex-wrap:wrap}.stchip>span{min-width:6rem}.stchip .iplink{min-height:24px;min-width:24px;display:inline-flex;align-items:center;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline dotted;cursor:pointer}@media (max-width:56.25em){.stchip .iplink{min-height:44px}}#lifeRow{margin:8px 0 12px}
+.lifebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.lifebar .k{font-weight:600}
+.lifewrap{position:relative}
+.lifebtn{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap,24px)}
+.lifebtn span{color:var(--muted)}
+.lifebtn i{font-style:normal}
+.lifem{display:inline-flex;align-items:center;gap:8px;flex-direction:row}
+.lifem input{width:4.5rem}
+.lifenote{margin:4px 0 0}
+.lifepop{position:absolute;top:calc(100% + 4px);left:0;z-index:30;width:min(46rem,calc(100vw - 32px));display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:12px 16px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.lifepop[hidden],.lifescrim[hidden]{display:none}
+.lifeph{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.lifeph .pg{flex:1}
+.lifeopt{display:flex;align-items:flex-start;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;cursor:pointer;flex-direction:row;text-transform:none;letter-spacing:normal;font-weight:400;font-size:var(--t-sm);color:var(--ink)}
+.lifeopt:hover{background:var(--panel-2)}
+.lifeopt.on{border-color:var(--brand);background:var(--brand-soft)}
+.lifeopt input{margin-top:4px;flex:none}
+.lifet{display:flex;flex-direction:column;gap:4px;font-size:var(--t-sm)}.lifen{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.lifen .mono{color:var(--muted);font-size:var(--t-xs)}
+.lifet small{color:var(--ink);font-size:var(--t-xs);line-height:1.4}
+.lifet small.lifex{color:var(--muted)}
+.lifescrim{display:none}
+@media (max-width:56.25em){.lifebtn{min-height:44px}.lifeph .x{min-width:44px;min-height:44px}.lifeopt{min-height:44px}
+  .lifescrim{display:block;position:fixed;inset:0;z-index:40;background:var(--scrim)}
+  .lifepop{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:41;width:auto;grid-template-columns:1fr;max-height:85vh;overflow-y:auto;border-radius:var(--radius) var(--radius) 0 0;padding-bottom:24px}}#powerBody .spfx{font-size:var(--t-xs);font-weight:600;margin-top:2px}#powerBody .spd{font-size:var(--t-xs);color:var(--ink);margin-top:2px;max-width:46ch}#powerBody .linkish{font-size:var(--t-xs)}#powerBody tr.spw>td{background:var(--panel-2);padding:8px 12px}.stboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:8px}
 .stcol{border:1px solid var(--line);border-radius:var(--radius);padding:8px;min-height:5rem;display:flex;flex-direction:column;gap:4px;background:var(--soft)}
 .stcol.carry{background:transparent;border-color:var(--accent)}
 .stcol.over{outline:2px dashed var(--accent);outline-offset:2px}
@@ -430,6 +454,7 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
         <h2>Gear, cyberware and money</h2>
         <div class="budget" id="resBudget"></div>
         <div id="biLine"></div>
+        <div id="lifeRow" hidden></div>
         <div class="picker" id="gFindRow"><label for="gFind" class="grow">Find an item by name<input id="gFind" list="gFindList" autocomplete="off" placeholder="Type part of a name, e.g. Predator"></label><button type="button" class="ghost" id="gShop">Shop in the Gear Locker</button></div>
         <datalist id="gFindList"></datalist>
         <div class="picker">
@@ -1234,7 +1259,7 @@ function spareOK(k){const it=GEARDB[k]; return !!it&&!it.managed&&!it.legacy&&(i
 function spareKey(k){const sk='spare:'+k, it=GEARDB[k]; if(!GEARDB[sk]&&it) GEARDB[sk]={n:it.n+' (spare, not installed)',c:it.c,r:it.r,e:0,cat:it.cat,src:it.src,pg:it.pg,s:'Not installed: no Essence, Body Index or effects until it is',legacy:true,spareOf:k}; return sk;}
 function gelOK(it){return !!it&&it.cat==='armor'&&/^\+?\d+\/\+?\d+/.test(it.s||'')&&!/Hardened/.test(it.s||'');}
 const KEYFIX={'elec:BattleTac Master Unit':'elec:Tacticom Master Unit','elec:BattleTac Portable Master Unit':'elec:Tacticom Portable Master Unit','elec:BattleTac Personal Comm Unit':'elec:Tacticom Personal Comm Unit'}; // FoF p. 58 units are the Phillips Tacticom, not BattleTac
-function syncGear(){S.gear.forEach(g=>{if(g&&KEYFIX[g.key]) g.key=KEYFIX[g.key]; if(g&&/^spare:/.test(g.key||'')) spareKey(g.key.slice(6));}); vehSync(); if(typeof cbSync==='function') cbSync(); deckEnforce(); S.gear.forEach(g=>{const it=g.key&&GEARDB[g.key]; if(!it) return; if(WSTAT[g.key]) migrateAcc(g); const r=it.r?Math.min(it.r[1],Math.max(it.r[0],+g.r||it.r[0])):0; g.r=it.r?r:undefined; g.cat=it.cat; g.name=it.n+(it.r?` (${it.r[2]} ${r})`:''); g.cost=gv(it.c,r); g.ess=+gv(it.e,r)||0;
+function syncGear(){S.gear.forEach(g=>{if(g&&KEYFIX[g.key]) g.key=KEYFIX[g.key]; if(g&&/^spare:/.test(g.key||'')) spareKey(g.key.slice(6));}); vehSync(); gunSplit(); if(typeof cbSync==='function') cbSync(); deckEnforce(); S.gear.forEach(g=>{const it=g.key&&GEARDB[g.key]; if(!it) return; if(WSTAT[g.key]) migrateAcc(g); const r=it.r?Math.min(it.r[1],Math.max(it.r[0],+g.r||it.r[0])):0; g.r=it.r?r:undefined; g.cat=it.cat; g.name=it.n+(it.r?` (${it.r[2]} ${r})`:''); g.cost=gv(it.c,r); g.ess=+gv(it.e,r)||0;
   if(it.bi!=null){g.bi=+gv(it.bi,r)||0; if(g.cultured&&!it.neural){g.bi=Math.round(g.bi*.75*1000)/1000; g.cost*=4;} g.ess=0;}
   else if(g.grade&&g.grade!=='std'&&CYBER_GRADES[g.grade]&&gradeable(it)){const G=CYBER_GRADES[g.grade]; g.cost=g.cost*G[2]; if(g.ess>0) g.ess=Math.max(.05,Math.ceil(g.ess*G[1]*100-1e-9)/100); g.name+=' · '+G[0];}
   else if(g.grade) g.grade='std';
@@ -1263,7 +1288,7 @@ function feedSpec(key){const w=WSTAT[key]; if(!w) return null; const a=String(w[
 function isFeedGun(g){return !!(g&&GEARDB[g.key]&&feedSpec(g.key));}
 function feedGuns(){const L=S.gear.filter(isFeedGun); const seen={}; return L.map(g=>{const n=GEARDB[g.key].n; const tot=L.filter(x=>x.key===g.key).length; seen[n]=(seen[n]||0)+1; return {g,gid:g.gid,label:n+(tot>1?` #${seen[n]}`:''),clips:/\(c\)/.test(String(WSTAT[g.key][2]))};});}
 // ---- game night: read-only skills and powers
-function skillQuickHTML(){const L=S.skills.filter(x=>x.name); const langs=`<div class="qrow"><span>Native language</span><span class="mono">${nativeLang()}</span></div>`+(S.langs||[]).filter(l=>l.name).map(l=>`<div class="qrow"><span>${esc(l.name)}</span><span class="mono">${l.rating||1}</span></div>`).join('');
+function skillQuickHTML(){const L=S.skills.filter(x=>x.name); const langs=`<div class="qrow"><span>Native language</span><span class="mono">${nativeLang()}</span></div>`+(streetDialect()?`<div class="qrow"><span>${esc(S.dialect||'Street dialect')}</span><span class="mono">${streetDialect()}</span></div>`:'')+(S.langs||[]).filter(l=>l.name).map(l=>`<div class="qrow"><span>${esc(l.name)}</span><span class="mono">${l.rating||1}</span></div>`).join('');
   return (L.map(x=>`<div class="qrow"><span>${esc(x.name)}</span><span class="mono">${esc(skillRatings(x))}</span></div>`).join('')||'<p class="note">No skills.</p>')+langs+(Object.keys(advSkills()).length?Object.entries(advSkills()).map(([n,r])=>`<div class="qrow"><span>${esc(n)} <small>learned with Karma</small></span><span class="mono">${r}</span></div>`).join(''):'');}
 function powerQuickHTML(){if(S.magic==='none') return '';
   if(S.magic==='adept') return S.powers.map(p=>{const c=powerCost(p); return `<div class="qrow"><span>${esc((allPowers()[p.type||'custom']||POWERS.custom).label)}<small>${esc(c.err||c.desc||'')}</small></span><span class="mono">${c.cost} PP</span></div>`;}).join('')||'<p class="note">No powers.</p>';
@@ -1279,6 +1304,18 @@ const isVehG=g=>!!g&&(g.cat==='veh'||g.cat==='r2veh');
 // each vehicle or drone is its own line and its own place: "Ferret RPD-VI Perimeter Drone", then "… #2" for the second one
 const vehName=g=>g&&GEARDB[g.key]?(g.vname||GEARDB[g.key].n):'';
 const isVehPlace=n=>S.gear.some(g=>isVehG(g)&&GEARDB[g.key]&&vehName(g)===n);
+// Identical guns stack in the lists (the player, 2026-11-30, note 4): same model, same add-ons and loaded ammo, same place, no note.
+// Each gun stays its own line underneath (its own loaded clip and build), so changing one splits it off the stack, and a gun line with
+// a quantity above 1 becomes that many lines. Only firearms, bows and other weapons with a range class (not grenades).
+const isStackGun=g=>!!(g&&g.key&&GEARDB[g.key]&&WSTAT[g.key]&&WSTAT[g.key][0]!=='grenade');
+// the build compared without its defaults (no smartlink, regular ammo) and in a fixed key order, so a fresh copy matches its twin
+function buildSig(b){return Object.keys(b||{}).filter(k=>b[k]&&b[k]!=='none'&&!(k==='ammo'&&b[k]==='ammo:Regular Ammo (10 rounds)')).sort().map(k=>k+'='+b[k]).join(',');}
+function gunSig(g){return isStackGun(g)?[g.key,buildSig(g.build),g.at||'',g.note||'',g.r||''].join('|'):null;}
+function gunStacks(){const m=new Map(); S.gear.forEach((g,i)=>{const s=gunSig(g); if(!s) return; if(!m.has(s)) m.set(s,[]); m.get(s).push(i);}); const out=new Map(); m.forEach(L=>{out.set(L[0],L); L.slice(1).forEach(i=>out.set(i,null));}); return out;}
+function gunSplit(){const n0=S.gear.length; for(let i=0;i<n0;i++){const g=S.gear[i]; if(!isStackGun(g)) continue; const q=Math.max(1,Math.floor(+g.qty||1)); if(q>1){g.qty=1; for(let k=1;k<q;k++){const c=JSON.parse(JSON.stringify(g)); delete c.gid; S.gear.push(c);}}}}
+function gunStackSet(i,n){const st=gunStacks().get(i); if(!st) return; n=Math.max(1,Math.floor(+n||1)); const have=st.length;
+  if(n>have){const g=S.gear[i]; for(let k=have;k<n;k++){const c=JSON.parse(JSON.stringify(g)); delete c.gid; S.gear.push(c);}}
+  else if(n<have) st.slice(n).sort((a,b)=>b-a).forEach(j=>gearRemoveAt(j));}
 function vehSync(){const n0=S.gear.length; for(let i=0;i<n0;i++){const g=S.gear[i]; if(!isVehG(g)||!GEARDB[g.key]) continue; const q=Math.max(1,Math.floor(+g.qty||1)); if(q>1){g.qty=1; for(let k=1;k<q;k++){const c=JSON.parse(JSON.stringify(g)); delete c.vname; delete c.gid; S.gear.push(c);}}}
   const used=new Set(); S.gear.forEach(g=>{if(!isVehG(g)||!GEARDB[g.key]) return; const n=GEARDB[g.key].n; let v=g.vname||n; if(used.has(v)){let k=2; while(used.has(n+' #'+k)) k++; v=n+' #'+k;} if(v===n) delete g.vname; else g.vname=v; used.add(v);});}
 function stashSync(){S.gear.forEach(g=>{if(g.at&&!stashable(g)) delete g.at; if(g.at&&isVehG(g)&&vehName(g)===g.at) delete g.at;});}
@@ -1289,14 +1326,17 @@ function plainRow(g){return !!GEARDB[g.key]&&!WSTAT[g.key]&&!MSTAT[g.key]&&!g.bu
 function stashMove(i,to,one){const g=S.gear[i]; if(!g||!stashable(g)) return; to=to||'';
   if(one&&(+g.qty||1)>1){g.qty=(+g.qty||1)-1; const c=JSON.parse(JSON.stringify(g)); c.qty=1; delete c.gid; delete c.used; if(to) c.at=to; else delete c.at; S.gear.push(c); i=S.gear.length-1;}
   else {if(to) g.at=to; else delete g.at;}
-  const m=S.gear[i]; if(plainRow(m)){const j=S.gear.findIndex((x,k)=>k!==i&&plainRow(x)&&x.key===m.key&&x.r===m.r&&(x.forGun||'')===(m.forGun||'')&&(x.at||'')===(m.at||''));
+  const m=S.gear[i]; if(plainRow(m)){const j=S.gear.findIndex((x,k)=>k!==i&&plainRow(x)&&x.key===m.key&&x.r===m.r&&(x.forGun||'')===(m.forGun||'')&&(x.forCls||'')===(m.forCls||'')&&(x.forKey||'')===(m.forKey||'')&&(x.at||'')===(m.at||''));
     if(j>=0){S.gear[j].qty=(+S.gear[j].qty||1)+(+m.qty||1); if(m.used) S.gear[j].used=(+S.gear[j].used||0)+m.used; gearRemoveAt(i);}}}
-function stashHTML(){const P=stashPlaces(); const items=S.gear.map((g,i)=>[g,i]).filter(([g])=>stashable(g));
+function stashHTML(){const P=stashPlaces(), STK=gunStacks(); const items=S.gear.map((g,i)=>[g,i]).filter(([g,i])=>stashable(g)&&STK.get(i)!==null);
   if(!items.length) return `<p class="note">No gear to stash yet. Cyberware and other implants always go with you.</p>`;
   const nm=g=>esc((isVehG(g)&&GEARDB[g.key]?vehName(g):g.name)||'Item');
-  const opts=(g,here)=>{const q=+g.qty||1, own=isVehG(g)&&GEARDB[g.key]?vehName(g):null; const T=[['',`Carry (on ${esc(S.handle||S.name||'you')})`],...P.filter(p=>p!==own).map(p=>[p,esc(p)])].filter(([v])=>v!==here);
+  const opts=(g,here,qn)=>{const q=qn||+g.qty||1, own=isVehG(g)&&GEARDB[g.key]?vehName(g):null; const T=[['',`Carry (on ${esc(S.handle||S.name||'you')})`],...P.filter(p=>p!==own).map(p=>[p,esc(p)])].filter(([v])=>v!==here);
     return `<option value="">Move…</option>${T.map(([v,l])=>`<option value="a|${esc(v)}">${q>1?`All ${q} to `:'To '}${l}</option>`).join('')}${q>1?T.map(([v,l])=>`<option value="1|${esc(v)}">One to ${l}</option>`).join(''):''}`;};
-  const chip=([g,i])=>`<div class="stchip" draggable="true" data-stdrag="${i}"><span>${nm(g)}${(+g.qty||1)>1?` <i>×${g.qty}</i>`:''}</span><select data-stmove="${i}" aria-label="Move ${nm(g)}">${opts(g,g.at||'')}</select></div>`;
+  // a stack of identical guns is one chip: Move all of them, or one (the player, 2026-11-30, note 4)
+  const chip=([g,i])=>{const st=STK.get(i), n=st?st.length:(+g.qty||1), grp=st&&st.length>1?` data-stgrp="${st.join(',')}"`:'';
+    const nmH=window.SR2IP&&isStackGun(g)&&typeof gunObj==='function'&&gunObj(g)?`<button type="button" class="iplink" data-ipopen="${i}" title="Open the gun: setup and add-ons">${nm(g)}</button>`:nm(g);
+    return `<div class="stchip" draggable="true" data-stdrag="${i}"${grp}><span>${nmH}${n>1?` <i>×${n}</i>`:''}</span><select data-stmove="${i}"${grp} aria-label="Move ${nm(g)}">${opts(g,g.at||'',st?st.length:0)}</select></div>`;};
   const catOf=g=>isVehG(g)?'Vehicles and drones':GCATNAME[g.cat]||'Other', order=GCATS.map(c=>c[1]).concat(['Other']);
   const grp=L=>{if(L.length<6) return L.map(chip).join(''); const by={}; L.forEach(x=>{(by[catOf(x[0])]=by[catOf(x[0])]||[]).push(x);});
     return Object.keys(by).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(c=>`<div class="stcat">${esc(c)}</div>`+by[c].map(chip).join('')).join('');};
@@ -1307,19 +1347,47 @@ function stashSummaryHTML(){const st=S.gear.filter(g=>g.at&&stashable(g)); if(!s
   return Object.entries(by).map(([p,L])=>`<b>${esc(p)}:</b> ${L.map(g=>esc(g.name||'')+((+g.qty||1)>1?' ×'+g.qty:'')).join(', ')}`).join(' · ');}
 // ---- ammo tracker: rounds move from the bought ammo (the pool) into the gun and its spare clips
 const AMSHORT=k=>(GEARDB[k]?GEARDB[k].n:k).replace(/ \((10|10 rounds)\)$/,'').replace(/ (Ammo|Rounds)$/,'');
-function amLines(gid,t){return S.gear.filter(x=>x.key===t&&GEARDB[x.key]&&!x.at&&(x.forGun===gid||!x.forGun)).sort((a,b)=>(!!b.forGun)-(!!a.forGun));}
+// Ammo is shared by class and spare clips by model (core p. 241; rules answers A-021; the player's call, 2026-11-30): every gun of a
+// class draws on one stock of rounds (the Weapon Range Table's classes, core p. 88, which the Builder keeps in WSTAT; shotguns share
+// whether pistol or rifle), and a spare clip fits every gun of its model and no other (two Ares Predators share Predator clips; a Colt
+// American L36 clip never fits a Beretta Model 101T). Ammo rows carry forCls, clip rows forKey; older sheets' forGun is converted in
+// ammoSync. Ammo with no class yet stays usable by any gun until it's set (the Checklist asks).
+const CLSN={holdout:'hold-out pistols',light:'light pistols',heavy:'heavy pistols',taser:'tasers',smg:'SMGs',sport:'sport rifles',sniper:'sniper rifles',shotgun:'shotguns',assault:'assault rifles',gl:'grenade launchers',lmg:'light machine guns',mmg:'medium machine guns',hmg:'heavy machine guns',cannon:'assault cannons',missile:'missile launchers',latgm:'anti-tank missiles',ballista:'Ballista missile systems',mortar:'mortars'};
+const gunCls=g=>g&&WSTAT[g.key]?String(WSTAT[g.key][0]):'';
+const clsName=c=>CLSN[c]||c||'any gun';
+function gidGun(gid){const g=S.gear.find(x=>x.gid===gid&&isFeedGun(x)); return g||null;}
+const ammoFits=(x,c)=>!x.forCls||x.forCls===c;
+function amLines(gid,t){const c=gunCls(gidGun(gid)); return S.gear.filter(x=>x.key===t&&GEARDB[x.key]&&!x.at&&ammoFits(x,c)).sort((a,b)=>(!!b.forCls)-(!!a.forCls));}
 const amLeft=x=>Math.max(0,(+x.qty||1)*10-(+x.used||0));
 function amPool(gid,t){return amLines(gid,t).reduce((a,x)=>a+amLeft(x),0);}
 function amTake(gid,t,n){let got=0; for(const x of amLines(gid,t)){const k=Math.min(n-got,amLeft(x)); if(k>0){x.used=(+x.used||0)+k; got+=k;} if(got>=n) break;} return got;}
 function amGive(gid,t,n){if(!t||!n) return; let left=n; for(const x of amLines(gid,t)){const k=Math.min(left,+x.used||0); if(k>0){x.used-=k; left-=k;} if(!left) break;}}
-function amTypes(gid){const at=(S.ammoT||{})[gid]; const T=new Set(S.gear.filter(x=>forGunItem(x.key)&&x.key!=='ammo:Spare Clip'&&GEARDB[x.key]&&!x.at&&(x.forGun===gid||!x.forGun)).map(x=>x.key)); if(at){if(at.in.t)T.add(at.in.t); at.clips.forEach(c=>c.t&&T.add(c.t));} return [...T];}
-function ammoSync(){S.ammoT=S.ammoT||{}; S.gear.forEach(x=>{if(forGunItem(x.key)&&x.key!=='ammo:Spare Clip'){x.used=Math.min(Math.max(0,+x.used||0),(+x.qty||1)*10); if(!x.used) delete x.used;} else delete x.used;});
+function amTypes(gid){const at=(S.ammoT||{})[gid], c=gunCls(gidGun(gid)); const T=new Set(S.gear.filter(x=>forGunItem(x.key)&&x.key!=='ammo:Spare Clip'&&GEARDB[x.key]&&!x.at&&ammoFits(x,c)).map(x=>x.key)); if(at){if(at.in.t)T.add(at.in.t); at.clips.forEach(c=>c.t&&T.add(c.t));} return [...T];}
+function ammoSync(){S.ammoT=S.ammoT||{}; S.clipT=S.clipT||{}; S.gear.forEach(x=>{if(forGunItem(x.key)&&x.key!=='ammo:Spare Clip'){x.used=Math.min(Math.max(0,+x.used||0),(+x.qty||1)*10); if(!x.used) delete x.used;} else delete x.used;});
   const fg=feedGuns(); Object.keys(S.ammoT).forEach(id=>{if(!fg.some(x=>x.gid===id)) delete S.ammoT[id];});
-  fg.forEach(({g,gid})=>{const sp=feedSpec(g.key); const at=S.ammoT[gid]=S.ammoT[gid]||{in:{t:'',n:0},clips:[]};
-    if(sp.cap!=null&&at.in.n>sp.cap){amGive(gid,at.in.t,at.in.n-sp.cap); at.in.n=sp.cap;}
-    const clipGuns=fg.filter(x=>carried(x.g)&&feedSpec(x.g.key).clip), solo=clipGuns.length===1&&clipGuns[0].gid===gid;
-    const want=sp.clip?S.gear.filter(x=>x.key==='ammo:Spare Clip'&&!x.at&&(x.forGun===gid||(solo&&!x.forGun))).reduce((a,x)=>a+(+x.qty||1),0):0;
-    while(at.clips.length>want){const c=at.clips.pop(); amGive(gid,c.t,c.n);} while(at.clips.length<want) at.clips.push({t:'',n:0});
+  // older sheets and imports link ammo or a clip to one gun (forGun): that becomes the gun's class or model
+  S.gear.forEach(x=>{if(!x.forGun) return; const t=fg.find(y=>y.gid===x.forGun); if(t){if(x.key==='ammo:Spare Clip') x.forKey=t.g.key; else if(forGunItem(x.key)) x.forCls=gunCls(t.g);} delete x.forGun;});
+  // with only one class (or one clip-fed model) owned, there's nothing to choose
+  const cls=[...new Set(fg.map(x=>gunCls(x.g)))], models=[...new Set(fg.filter(x=>feedSpec(x.g.key).clip).map(x=>x.g.key))];
+  S.gear.forEach(x=>{if(x.key==='ammo:Spare Clip'){if(!x.forKey&&models.length===1) x.forKey=models[0];} else if(forGunItem(x.key)&&!x.forCls&&cls.length===1&&quickAmmoTypes(fg[0].g).includes(x.key)) x.forCls=cls[0];});
+  // lots of the same ammo or clips for the same kind of gun, kept in the same place, are one line (the player, 2026-11-30: ammo bought ten
+  // rounds at a time didn't stack)
+  {const seen=new Map(); for(let i=0;i<S.gear.length;i++){const x=S.gear[i]; if(!forGunItem(x.key)||!GEARDB[x.key]||!plainRow(x)) continue;
+    const sig=[x.key,x.forCls||'',x.forKey||'',x.at||'',x.r||''].join('|'); if(!seen.has(sig)){seen.set(sig,x); continue;}
+    const y=seen.get(sig); y.qty=(+y.qty||1)+(+x.qty||1); if(x.used) y.used=(+y.used||0)+(+x.used||0); gearRemoveAt(i); try{const a=[...GOPEN]; GOPEN.clear(); a.forEach(n=>{if(n<i) GOPEN.add(n); else if(n>i) GOPEN.add(n-1);});}catch(e){} i--;}}
+  const keys=new Set(fg.map(x=>x.g.key)); Object.keys(S.clipT).forEach(k=>{if(!keys.has(k)) delete S.clipT[k];});
+  fg.forEach(({g,gid})=>{const sp=feedSpec(g.key); const at=S.ammoT[gid]=S.ammoT[gid]||{in:{t:'',n:0}};
+    // spare clips belong to the model: one list shared by every gun of it (an older sheet's per-gun list is folded in)
+    const own=Object.getOwnPropertyDescriptor(at,'clips'); if(own&&'value' in own){const L=Array.isArray(own.value)?own.value:[]; delete at.clips; if(sp.clip) (S.clipT[g.key]=S.clipT[g.key]||[]).push(...L.filter(c=>c&&c.n));}
+    if(sp.clip&&!S.clipT[g.key]) S.clipT[g.key]=[];
+    Object.defineProperty(at,'clips',{get:()=>sp.clip?(S.clipT[g.key]||[]):[],enumerable:false,configurable:true});
+    if(sp.cap!=null&&at.in.n>sp.cap){amGive(gid,at.in.t,at.in.n-sp.cap); at.in.n=sp.cap;}});
+  // the number of spare clips a model has follows the clip lines in the gear list (carried ones)
+  // clips not set to a model yet count for the only clip-fed model you're carrying, if there's just one (as before 2026-11-30)
+  const carriedM=[...new Set(fg.filter(x=>carried(x.g)&&feedSpec(x.g.key).clip).map(x=>x.g.key))], soloM=carriedM.length===1?carriedM[0]:null;
+  models.forEach(k=>{const L=S.clipT[k]=S.clipT[k]||[], gid=(fg.find(x=>x.g.key===k)||{}).gid, want=S.gear.filter(x=>x.key==='ammo:Spare Clip'&&!x.at&&(x.forKey===k||(!x.forKey&&k===soloM))).reduce((a,x)=>a+(+x.qty||1),0);
+    while(L.length>want){const c=L.pop(); if(gid) amGive(gid,c.t,c.n);} while(L.length<want) L.push({t:'',n:0});});
+  fg.forEach(({g,gid})=>{const at=S.ammoT[gid];
     if(!at.sel||!amTypes(gid).includes(at.sel)) at.sel=at.in.t||amTypes(gid)[0]||'';
     if(at.in.t&&at.in.n&&g.build&&GB&&GB.canBuild&&gunObj(g)&&GB.canBuild(gunObj(g))) g.build.ammo=at.in.t;});}
 function ammoAct(gid,act,arg){const fg=feedGuns().find(x=>x.gid===gid); if(!fg) return; const sp=feedSpec(fg.g.key); const at=S.ammoT[gid]; const t=at.sel;
@@ -1338,7 +1406,7 @@ function quickAmmoTypes(g){const gn=GEARDB[g.key]?GEARDB[g.key].n:''; return Obj
 function quickBuy(gid,what){const fg=feedGuns().find(x=>x.gid===gid); if(!fg) return; const q=AMQ[gid]||{}; const types=quickAmmoTypes(fg.g);
   const key=what==='clip'?'ammo:Spare Clip':(types.includes(q.t)?q.t:(amTypes(gid)[0]&&types.includes(amTypes(gid)[0])?amTypes(gid)[0]:types[0])); const it=GEARDB[key]; if(!it) return;
   const n=what==='clip'?1:Math.max(1,Math.min(50,Math.floor(+q.n||1)));
-  let line=S.gear.find(x=>x.key===key&&x.forGun===gid&&!x.at&&plainRow(x)); if(line) line.qty=(+line.qty||1)+n; else S.gear.push({key,qty:n,forGun:gid});
+  const link=what==='clip'?{forKey:fg.g.key}:{forCls:gunCls(fg.g)}; let line=S.gear.find(x=>x.key===key&&!x.at&&plainRow(x)&&(what==='clip'?x.forKey===link.forKey:x.forCls===link.forCls)); if(line) line.qty=(+line.qty||1)+n; else S.gear.push(Object.assign({key,qty:n},link));
   const cost=Math.round((+gv(it.c,0)||0)*n), what2=what==='clip'?'a spare clip':`${n} box${n>1?'es':''} of ${AMSHORT(key).toLowerCase()} (${n*10} rounds)`;
   let paid=''; if(S.established&&S.nuyenNow!==''&&S.nuyenNow!=null&&cost>0){const dt=new Date(); const ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); S.nuyenNow=(+S.nuyenNow||0)-cost; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:-cost,note:`Quick buy: ${what2} for ${fg.label} (list price, GM OK)`}); paid=` Paid ${fmt(cost)}¥ from nuyen on hand${(+S.nuyenNow)<0?': that’s more than you had':''}.`;}
   render(); const st=$('saveState'); if(st) st.textContent=`Bought ${what2} for ${fg.label} at list price.${paid} Clear it with your GM.`;}
@@ -1346,18 +1414,18 @@ function quickBuyHTML(g,gid,label,sp){const types=quickAmmoTypes(g); if(!types.l
   return `<div class="amrow ambuy"><span class="amk">Quick buy</span><label class="amsel"><span>Ammo</span> <select data-amqb="${gid}" aria-label="Ammo to buy for ${esc(label)}">${types.map(t=>`<option value="${esc(t)}" ${t===cur?'selected':''}>${esc(AMSHORT(t))} · ${fmt(gv(GEARDB[t].c,0))}¥ per 10</option>`).join('')}</select></label>
     <label class="amsel"><span>Boxes of 10</span> <input type="number" min="1" max="50" value="${Math.max(1,+q.n||1)}" data-amqn="${gid}" aria-label="Boxes of 10 rounds" style="width:4.5rem"></label>
     <button class="ghost" data-amq="ammo" data-gid="${gid}">Buy ammo</button>${sp.clip?`<button class="ghost" data-amq="clip" data-gid="${gid}">Buy a spare clip · ${fmt(gv(GEARDB['ammo:Spare Clip'].c,0))}¥</button>`:''}</div>
-    <p class="note">For when you forgot it at the Gear Locker: check with your GM first (availability and street price, core p. 184–185). It goes on this gun’s line at list price${S.established?' and comes out of nuyen on hand':''} (core p. 256).</p>`;}
+    <p class="note">For when you forgot it at the Gear Locker: check with your GM first (availability and street price, core p. 184–185). It goes on the gear list for this kind of gun at list price${S.established?' and comes out of nuyen on hand':''} (core p. 256).</p>`;}
 function ammoTrackHTML(){const fg=feedGuns().filter(x=>carried(x.g)); if(!fg.length) return `<p class="note">No carried guns that take ammunition${S.gear.some(g=>g.at&&isFeedGun(g))?' (stashed guns aren’t tracked until you carry them)':''}.</p>`;
   return fg.map(({g,gid,label})=>{const sp=feedSpec(g.key); const at=S.ammoT[gid]; const mode=String(WSTAT[g.key][3]||''); const types=amTypes(gid);
     const fire=[['SA|SS|^SA','1','Shot',1],['BF','3','Burst',3],['FA','10','Auto 10',10]].filter(([re])=>new RegExp(re).test(mode)||(re.startsWith('SA')&&!/BF|FA/.test(mode)));
     const ty=t=>t?AMSHORT(t):'empty';
-    const pool=types.map(t=>`<span class="pill">${amPool(gid,t)} ${esc(AMSHORT(t).toLowerCase())}</span>`).join(' ')||'<span class="note">No ammo bought for this gun. Add it in the gear list or with Quick buy below.</span>';
+    const pool=types.map(t=>`<span class="pill">${amPool(gid,t)} ${esc(AMSHORT(t).toLowerCase())}</span>`).join(' ')||'<span class="note">No ammo for this kind of gun yet. Add it in the gear list or with Quick buy below.</span>';
     const hasSpare=at.clips.some(c=>c.n>0);
     return `<div class="amcard"><div class="amhead"><b>${esc(label)}</b><span class="gstat">${esc(sp.feed)} · ${esc(mode)}</span></div>
       <div class="amrow"><span class="amk">In gun</span><span class="amv mono ${at.in.n?'':'bad-text'}">${at.in.n}${sp.cap!=null?`<small>/${sp.cap}</small>`:''}</span><span class="gstat">${esc(at.in.n?ty(at.in.t):sp.belt&&!sp.clip?'belt empty':'empty')}</span>
         <span class="ambtn">${fire.map(([,n,lab,k])=>`<button class="ghost" data-amo="fire" data-amn="${k}" data-gid="${gid}" ${at.in.n?'':'disabled'}>${lab}${k>1?` −${k}`:''}</button>`).join('')}</span></div>
-      ${sp.clip?`<div class="amrow"><span class="amk">Spare clips</span><span class="amclips">${at.clips.length?at.clips.map(c=>`<span class="pill ${c.n?'':'amempty'}" title="${esc(ty(c.t))}">${c.n}${c.n?' '+esc(AMSHORT(c.t).toLowerCase()):''}</span>`).join(' '):'<span class="note">None. Assign Spare Clips to this gun in the gear list, or use Quick buy below.</span>'}</span></div>`:''}
-      <div class="amrow"><span class="amk">Pool</span><span>${pool}</span></div>
+      ${sp.clip?`<div class="amrow"><span class="amk">Spare clips${(()=>{const n=feedGuns().filter(x=>x.g.key===g.key).length; return n>1?`<small>shared by your ${n}</small>`:'';})()}</span><span class="amclips">${at.clips.length?at.clips.map(c=>`<span class="pill ${c.n?'':'amempty'}" title="${esc(ty(c.t))}">${c.n}${c.n?' '+esc(AMSHORT(c.t).toLowerCase()):''}</span>`).join(' '):`<span class="note">None. Set Spare Clips to the ${esc(GEARDB[g.key].n)} in the gear list, or use Quick buy below.</span>`}</span></div>`:''}
+      <div class="amrow"><span class="amk">Pool<small>${esc(clsName(gunCls(g)))}</small></span><span>${pool}</span></div>
       <div class="amrow amact">${types.length?`<label class="amsel"><span>Ammo</span> <select data-amosel="${gid}" aria-label="Ammo type for ${esc(label)}">${types.map(t=>`<option value="${esc(t)}" ${t===at.sel?'selected':''}>${esc(AMSHORT(t))} (${amPool(gid,t)})</option>`).join('')}</select></label>`:''}
         ${sp.clip&&at.clips.length?`<button data-amo="swap" data-gid="${gid}" ${hasSpare?'':'disabled'} title="Swap in the fullest spare clip (Simple Action)">Change clip</button>`:''}
         <button data-amo="load" data-gid="${gid}" ${types.length?'':'disabled'} title="${sp.clip?'Refill the clip in the gun':sp.belt?'Feed the belt':'Load rounds'} from the pool">${sp.clip?'Refill gun clip':sp.belt?'Load belt':'Load gun'}</button>
@@ -1373,16 +1441,63 @@ function fitSlots(key){const A=typeof GB!=='undefined'&&GB.ACC&&GB.ACC[key]; if(
 function vehMounts(name){const g=S.gear.find(x=>isVehG(x)&&!x.at&&vehName(x)===name)||S.gear.find(x=>isVehG(x)&&vehName(x)===name); if(!g) return null; const used=S.gear.filter(w=>w.at===name&&(WSTAT[w.key]&&WSTAT[w.key][0]!=='grenade'||(w.key||'').startsWith('vweap:'))).length;
   if(!(typeof R2OBJ!=='undefined'&&R2OBJ[g.key])||typeof VB==='undefined') return {n:null,used,tur:false};
   try{const v=vbFixG(g); if(!v) return {n:null,used,tur:false}; const c=VB.ctxOf(v,g.vb); let n=0, tur=false; ['mis_ext','mis_int','fx_eh','fx_ef','fx_ih','fx_if','pintle','ring','tur_mini','tur_small','tur_med','rt_micro','rt_mini','rt_small','rt_med'].forEach(k=>{const l=+c.lv(k)||0; if(/^(tur_|rt_)/.test(k)){if(l) tur=true;} else n+=l;}); return {n,used,tur};}catch(e){return {n:null,used,tur:false};}}
+// What fits a vehicle's mounts (the player, 2026-11-30: once mounts are added, the build-out shows the weapons that work with them).
+// R2 p. 131: MMGs and larger, and vehicle weapons, need hardpoints; LMGs and small arms (assault rifles and smaller) can use firmpoints.
+// R2 p. 133: a pintle takes any firmpoint weapon. R2 p. 134: a ring mount counts as a hardpoint and takes LMGs and man-portable heavy
+// weapons. R2 p. 134–135 (Weapon Values Table): a turret holds weapons up to its Weapon Value (mini 2, small 3, medium 6; a remote
+// micro-turret 1; remote mini, small and medium turrets use the values of the table's turret sizes). Weapons the table doesn't list
+// (pistols, shotguns) have no Weapon Value, so they don't go in a turret. Missile mounts hold missiles and rockets. The player's ruling
+// (rulings register T-17, 2026-12-01): where a rule names what fits, only that fits; where it leaves it open, allow it.
+const MNT_SMALL=new Set(['holdout','light','heavy','taser','smg','sport','sniper','assault','shotgun','lmg']);
+const MNT_RING=new Set(['lmg','mmg','hmg','cannon','gl','missile','latgm']);
+const TUR_WV={tur_mini:2,tur_small:3,tur_med:6,rt_micro:1,rt_mini:2,rt_small:3,rt_med:6};
+const TUR_N={tur_mini:'mini turret',tur_small:'small turret',tur_med:'medium turret',rt_micro:'remote micro-turret',rt_mini:'remote mini turret',rt_small:'remote small turret',rt_med:'remote medium turret'};
+function weapWV(w){const c=WSTAT[w.key]?WSTAT[w.key][0]:'', n=(GEARDB[w.key]||{}).n||'';
+  if(/Vanquisher|Vengeance/i.test(n)) return 2.5; if(/Vindicator/i.test(n)) return 2; if(/Outlaw/i.test(n)) return 5; if(/Ballista|Mortar/i.test(n)) return 4;
+  if(/Autocannon|Laser|Water Cannon/i.test(n)) return 3; if(/\bAV[MR]\b/.test(n)) return 2; if(/Microwave/i.test(n)) return 1;
+  return {smg:1,sport:1,sniper:1,assault:1,lmg:1.5,mmg:2,hmg:2,cannon:3}[c]??null;}
+function weapMountKind(w){if(!w||!GEARDB[w.key]) return null; if(/^vweap:/.test(w.key)) return /missile|rocket/i.test(GEARDB[w.key].n)&&!/launcher|system/i.test(GEARDB[w.key].n)?'vmis':'heavy';
+  // miniguns are heavy weapons for mounting, whatever their range class (R2 p. 92: fixed hardpoints or turrets)
+  const c=WSTAT[w.key]?WSTAT[w.key][0]:''; if(!c||c==='grenade') return null; if(/Minigun/i.test(GEARDB[w.key].n)) return 'heavy'; return MNT_SMALL.has(c)?'small':'heavy';}
+function vehMountCap(g){if(!(typeof R2OBJ!=='undefined'&&R2OBJ[g.key])||typeof VB==='undefined') return null;
+  try{const v=vbFixG(g); if(!v) return null; const c=VB.ctxOf(v,g.vb), L=k=>+c.lv(k)||0, tur=[];
+    Object.keys(TUR_WV).forEach(k=>{for(let n=0;n<L(k);n++) tur.push({k,n:TUR_N[k],wv:TUR_WV[k],left:TUR_WV[k]});});
+    return {firm:L('fx_ef')+L('fx_if'),pintle:L('pintle'),hard:L('fx_eh')+L('fx_ih'),ring:L('ring'),mis:L('mis_ext')+L('mis_int'),tur};}catch(e){return null;}}
+// put weapons on the free mounts, the fussiest first; returns where each went and a test for one more
+function mountPlan(g){const cap=vehMountCap(g); if(!cap) return null; const name=vehName(g);
+  const free={firm:cap.firm,pintle:cap.pintle,hard:cap.hard,ring:cap.ring,mis:cap.mis,tur:cap.tur.map(t=>Object.assign({},t))};
+  const place=(w,F)=>{const k=weapMountKind(w), c=WSTAT[w.key]?WSTAT[w.key][0]:'', wv=weapWV(w); if(!k) return null;
+    if(k==='vmis'){if(F.mis>0){F.mis--; return 'missile mount';} if(F.hard>0){F.hard--; return 'hardpoint';} return null;}
+    if(k==='small'){if(F.firm>0){F.firm--; return 'firmpoint';} if(F.pintle>0){F.pintle--; return 'pintle mount';}}
+    if(MNT_RING.has(c)&&F.ring>0&&!(k==='small'&&F.hard>0)){F.ring--; return 'ring mount';}
+    if(F.hard>0){F.hard--; return 'hardpoint';}
+    if(wv!=null){const t=F.tur.filter(x=>x.left>=wv).sort((a,b)=>a.left-b.left)[0]; if(t){t.left-=wv; return t.n;}}
+    return null;};
+  const on=S.gear.map((w,i)=>[w,i]).filter(([w])=>w.at===name&&weapMountKind(w)).sort((a,b)=>({vmis:0,heavy:1,small:2}[weapMountKind(a[0])]-{vmis:0,heavy:1,small:2}[weapMountKind(b[0])]));
+  const placed=on.map(([w,i])=>[i,place(w,free)]);
+  return {cap,free,placed,name,fits:w=>place(w,{firm:free.firm,pintle:free.pintle,hard:free.hard,ring:free.ring,mis:free.mis,tur:free.tur.map(t=>Object.assign({},t))})};}
 // a gun or vehicle weapon can sit on a drone or vehicle: Game night then fires it with Gunnery through the rig (R2 p. 58). Same as Stash › To the vehicle.
 function mountHTML(g,i){if(!(WSTAT[g.key]&&WSTAT[g.key][0]!=='grenade'||(g.key||'').startsWith('vweap:'))) return ''; const V=S.gear.filter(isVehG).map(vehName).filter(Boolean); if(!V.length) return '';
   return `<div class="gstat forgun"><label for="g_mnt_${i}">Mounted on</label> <select id="g_mnt_${i}" data-mnt="${i}"><option value="">Not mounted (carried)</option>${[...new Set(V)].map(v=>{const m=vehMounts(v); const t=m&&m.n!=null?` (${m.n} mount${m.n===1?'':'s'}${m.tur?' + turret':''}, ${m.used} used)`:''; return `<option value="${esc(v)}" ${g.at===v?'selected':''}>${esc(v+t)}</option>`;}).join('')}</select>${g.at&&V.includes(g.at)?' Game night fires it from the '+esc(g.at)+' with Gunnery.':''}</div>`;}
 function fitToHTML(g,i){const f=fitSlots(g.key); if(!f) return ''; if(!f.length) return `<div class="gstat">Loose part: no gun you own has a free slot for it. Only add-ons fitted to a gun count in Game night.</div>`;
   return `<div class="gstat forgun"><label for="g_fit_${i}">Fit to</label> <select id="g_fit_${i}" data-fit="${i}"><option value="">Choose a gun…</option>${f.map(x=>`<option value="${x.j}|${esc(x.slot)}">${esc(x.label)}</option>`).join('')}</select> Loose until fitted; fitted add-ons show in Weapons and armor and count in Game night.</div>`;}
-function forGunHTML(g,i){const fg=feedGuns(); if(!fg.length) return `<div class="gstat">Add a gun to choose which one this is for.</div>`;
-  const t=fg.find(x=>x.gid===g.forGun); const bad=t&&g.key==='ammo:Spare Clip'&&!t.clips;
-  return `<div class="gstat forgun"><label for="g_fg_${i}">For</label> <select id="g_fg_${i}" data-gr="${i}" data-f="forGun"><option value="">Any gun</option>${fg.map(x=>`<option value="${x.gid}" ${x.gid===g.forGun?'selected':''}>${esc(x.label)}</option>`).join('')}</select>${bad?` <span class="bad-text">${esc(t.label)} doesn’t take clips (${esc(WSTAT[t.g.key][2])}).</span>`:''}</div>`;}
+// Every kind of gun ammo could be for (the classes of every gun in the books in play that takes this ammo), and every clip-fed model;
+// your own come first (the player, 2026-11-30: "you should be able to choose what the ammo is for ... assign an auto assigned clip if
+// you want it for a different gun that you don't own").
+var FOROPT_C={};
+function forOpts(key){const fg=feedGuns(), owned=new Set(fg.map(x=>key==='ammo:Spare Clip'?x.g.key:gunCls(x.g)));
+  const cat=Object.keys(GEARDB).filter(k=>isFeedGun({key:k})&&bookOn(GEARDB[k].src||'core'));
+  if(key==='ammo:Spare Clip'){const M=[...new Set(cat.filter(k=>feedSpec(k).clip))].sort((a,b)=>GEARDB[a].n.localeCompare(GEARDB[b].n));
+    return {none:'Not set',mine:M.filter(k=>owned.has(k)).map(k=>[k,GEARDB[k].n]),other:M.filter(k=>!owned.has(k)).map(k=>[k,GEARDB[k].n]),f:'forKey'};}
+  const C=FOROPT_C[key]||(FOROPT_C[key]=[...new Set(cat.filter(k=>quickAmmoTypes({key:k}).includes(key)).map(k=>gunCls({key:k})).filter(Boolean))]);
+  const byName=(a,b)=>clsName(a).localeCompare(clsName(b));
+  return {none:'Not set (any gun)',mine:C.filter(c=>owned.has(c)).sort(byName).map(c=>[c,clsName(c)]),other:C.filter(c=>!owned.has(c)).sort(byName).map(c=>[c,clsName(c)]),f:'forCls'};}
+function forOptsHTML(key,cur){const O=forOpts(key), o=([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`;
+  return `<option value="">${O.none}</option>${O.mine.length?`<optgroup label="Your guns">${O.mine.map(o).join('')}</optgroup>`:''}${O.other.length?`<optgroup label="${O.mine.length?'Others':'All'}">${O.other.map(o).join('')}</optgroup>`:''}`;}
+function forGunHTML(g,i){const clip=g.key==='ammo:Spare Clip', f=clip?'forKey':'forCls';
+  return `<div class="gstat forgun"><label for="g_fg_${i}">For</label> <select id="g_fg_${i}" data-gr="${i}" data-f="${f}">${forOptsHTML(g.key,g[f]||'')}</select> ${clip?'A clip fits its own model only':'Guns of one class share their ammo'} (core p. 241).</div>`;}
 function forGunSync(){S.gear.forEach(g=>{if(isFeedGun(g)&&!g.gid) g.gid='w'+Math.random().toString(36).slice(2,9);});
-  const fg=feedGuns(); S.gear.forEach(g=>{if(!forGunItem(g.key)){delete g.forGun;return;} if(!g.forGun) return; const t=fg.find(x=>x.gid===g.forGun); if(!t){delete g.forGun;return;} if(GEARDB[g.key]) g.name+=` (for ${t.label})`;}); stashSync(); ammoSync();}
+  ammoSync(); S.gear.forEach(g=>{if(!forGunItem(g.key)){delete g.forCls; delete g.forKey; return;} if(GEARDB[g.key]&&(g.forCls||g.forKey)) g.name+=` (for ${g.forKey?(GEARDB[g.forKey]||{n:'?'}).n:clsName(g.forCls)})`;}); stashSync(); ammoSync();}
 function gradeable(it){return (it.cat==='head'||it.cat==='body')&&it.e!=null;}
 function bodyIndexUsed(){return S.gear.reduce((a,g)=>a+(+g.bi||0)*(+g.qty||1),0);}
 function bodyIndexMax(){return attrNow('body')+(adeptOn()?boost('body'):0);} // unaugmented Body, modified only by race and Karma; adepts may count magical boosts (ST p. 5)
@@ -1558,6 +1673,16 @@ function mgHTML(){const M=mgState(), name=(S.initGroup||'').trim()||'the group',
 
 function magicNow(){if(S.magic==='none') return 0; return Math.max(0,Math.max(0,Math.floor(6-essenceUsed()))+Math.max(0,initGrade())-injLoss('magic'));}
 // foci: bonded with Force Points at creation, or with Karma later (p. 137)
+// A specific spell focus is bonded to one spell, a spell category focus to one category, a spirit focus to one kind of spirit; the
+// magician names it when bonding (core p. 137). g.bondTo holds it. Spirit kinds: the four elementals and the nature spirits (core p. 140–144).
+const FOCUS_TO={'magic:Specific Spell Focus':'spell','magic:Spell Type Focus':'cat','magic:Spirit Focus':'spirit'};
+const SPIRIT_KINDS=['Air elemental','Earth elemental','Fire elemental','Water elemental','City spirit','Desert spirit','Field spirit','Forest spirit','Hearth spirit','Lake spirit','Mist spirit','Mountain spirit','Prairie spirit','River spirit','Sea spirit','Storm spirit','Swamp spirit'];
+function focusToHTML(g,i){const k=FOCUS_TO[g.key]; if(!k) return ''; const cur=g.bondTo||'', o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`;
+  let opts='', lab='';
+  if(k==='spell'){const mine=[...new Set((S.powers||[]).map(p=>p.name).filter(n=>n&&SPELLDB[n]))].sort(); lab='Bonded to the spell'; opts=mine.map(o).join('')+(cur&&!mine.includes(cur)?o(cur):''); if(!mine.length&&!cur) return `<div class="gstat forgun">Bonded to one spell, named when it's bonded (p. 137). Learn the spell first, then pick it here.</div>`;}
+  else if(k==='cat'){lab='Bonded to the category'; opts=['Combat','Detection','Health','Illusion','Manipulation'].map(o).join('');}
+  else {lab='Bonded to'; const el=SPIRIT_KINDS.slice(0,4), na=SPIRIT_KINDS.slice(4); opts=`<optgroup label="Elementals (hermetic)">${el.map(o).join('')}</optgroup><optgroup label="Nature spirits (shamanic)">${na.map(o).join('')}</optgroup>`;}
+  return `<div class="gstat forgun"><label for="g_fb_${i}">${lab}</label> <select id="g_fb_${i}" data-fbond="${i}"><option value="">Not named yet</option>${opts}</select> Named when it's bonded (p. 137).</div>`;}
 function canBondFocus(g){return !!BOND[g.key]&&(isMagician()||(S.magic==='adept'&&/Weapon Focus/.test(g.key)));} // adepts may use weapon foci (AW p. 114)
 // an established runner: creation checks off, starting cash into Nuyen on hand, foci and spells held at creation count as paid.
 // Used by the Rules box (during a GM correction), Finish the build and Done entering (walkthrough item 4).
@@ -1973,12 +2098,14 @@ function renderExtras(){
   {const IPX=window.SR2IP, kind=g=>IPX&&IPX.kindOf?IPX.kindOf(g):(DSTAT[g.key]?'deck':''), nm=g=>g.name||(GEARDB[g.key]||{}).n||g.key;
    const dk=activeDeck(), decks=S.gear.filter(g=>kind(g)==='deck'), veh=S.gear.filter(g=>kind(g)==='veh'), row=(g,where)=>{const gi=S.gear.indexOf(g); return `<li>${IPX?`<button type="button" class="linkish" data-ipopen="${gi}">${esc(nm(g))}</button>`:`<b>${esc(nm(g))}</b>`} <span class="note">${esc(where)}</span></li>`;};
    $('weapAlong').innerHTML=decks.length||veh.length?`<h3>Coming along</h3><ul class="along">${decks.map(g=>row(g,g===dk?(decks.length>1?'the deck you take (pick it on the deck card)':'your deck'):'spare deck, stays home')).join('')}${veh.map(g=>row(g,g.at?'kept at '+g.at:'with you')).join('')}</ul>`:'';}
+  const WSTK=gunStacks();
   $('weapBody').innerHTML=wrows.map(([g,i])=>{
+    if(WSTK.get(i)===null) return ''; const stk=WSTK.get(i)||[i];
     const a=g.acc||{};
     if(MSTAT[g.key]){const [cc,reach,dmg,conc,msk]=MSTAT[g.key]; const mskill=msk||'Armed Combat'; const sd=skillDiceFor(mskill,conc,GEARDB[g.key].n);
       const rch=reach+(baseRace()==='Troll'?1:0);
       return `<tr><td><b>${esc(GEARDB[g.key].n)}</b><div class="gstat">${esc(mskill)} · ${esc(conc)}</div></td><td class="n">${cc??'—'}</td><td>Reach ${rch}</td><td class="mono">${esc(strDmg(dmg,str))}</td><td class="mono">${sd.dice===null?'<span class="bad-text">no skill</span>':sd.dice+(sd.ia?`+${sd.ia}`:'')}<div class="gstat">${esc(sd.how)}</div></td><td colspan="2" class="note">Melee: TN 4 base, opposed (p. 100)</td></tr>`;}
-    const [rt,cc,ammo,mode,dmg]=WSTAT[g.key]; const [sk,conc]=RT_SKILL[rt]; const sd=skillDiceFor(sk,conc,GEARDB[g.key].n); const qx=(+g.qty||1)>1?` ×${+g.qty}`:'';
+    const [rt,cc,ammo,mode,dmg]=WSTAT[g.key]; const [sk,conc]=RT_SKILL[rt]; const sd=skillDiceFor(sk,conc,GEARDB[g.key].n); const qx=stk.length>1?` ×${stk.length}`:(+g.qty||1)>1?` ×${+g.qty}`:'';
     const bands=rangeBands(rt,g,str);
     let mod=0,notes=[]; const gc=gunCalc(g); let cfin=cc, dshow=null;
     if(gc){const C=gc.C; mod=C.aim; notes.push(...C.aimTxt.map(x=>x.replace(/ −?\d+$/,'').replace(/ -\d+$/,'')).filter(x=>!/pick the shooter/.test(x)));
@@ -1987,8 +2114,8 @@ function renderExtras(){
     if(recStr&&['Firearms','Gunnery'].includes(sk)) notes.push(`Strength ${str}: recoil −${recStr} (FoF p. 83)`);
     const conceal=cfin==null?(gc?'—':'?'):(cfin+(hasLinedCoat()&&cfin>0?2:0));
     const acc=gc?(window.SR2IP_GUNS&&window.SR2IP?gunStub(g,i,gc):buildEditor(g,i)):'';
-    const carried=g.gid?S.gear.filter(x=>x.forGun===g.gid&&GEARDB[x.key]).map(x=>{const q=+x.qty||1; return x.key==='ammo:Spare Clip'?`${q} spare clip${q>1?'s':''}`:`${q*10} ${GEARDB[x.key].n.replace(/ \((10|10 rounds)\)$/,'').replace(/ (Ammo|Rounds)$/,'').toLowerCase()}`;}):[];
-    return `<tr><td><b>${esc(GEARDB[g.key].n)}${qx}</b><div class="gstat">${esc(sk)} · ${esc(conc)}</div>${g.gid&&ammoSummary(g.gid)?`<div class="gstat">${esc(ammoSummary(g.gid))}</div>`:carried.length?`<div class="gstat">Carried: ${esc(carried.join(', '))}</div>`:''}</td><td class="n">${conceal}${hasLinedCoat()&&cfin>0?'<div class="gstat">coat +2</div>':''}</td><td class="mono small">${esc(ammo)}<br>${esc(mode)}</td><td class="mono">${esc(dshow||(rt==='bow'?strDmg(dmg,+g.r||str):strDmg(dmg,str)))}</td>
+    const carried=g.gid?S.gear.filter(x=>GEARDB[x.key]&&!x.at&&(x.key==='ammo:Spare Clip'?x.forKey===g.key:forGunItem(x.key)&&x.forCls&&x.forCls===gunCls(g))).map(x=>{const q=+x.qty||1; return x.key==='ammo:Spare Clip'?`${q} spare clip${q>1?'s':''}`:`${q*10} ${GEARDB[x.key].n.replace(/ \((10|10 rounds)\)$/,'').replace(/ (Ammo|Rounds)$/,'').toLowerCase()}`;}):[];
+    return `<tr><td><b>${esc(GEARDB[g.key].n)}${qx}</b><div class="gstat">${esc(sk)} · ${esc(conc)}</div>${stk.length>1&&stk.some(j=>S.gear[j].gid&&ammoSummary(S.gear[j].gid))?stk.map((j,n)=>`<div class="gstat">#${n+1}: ${esc(ammoSummary(S.gear[j].gid)||'empty')}</div>`).join(''):g.gid&&ammoSummary(g.gid)?`<div class="gstat">${esc(ammoSummary(g.gid))}</div>`:carried.length?`<div class="gstat">Carried: ${esc(carried.join(', '))}</div>`:''}</td><td class="n">${conceal}${hasLinedCoat()&&cfin>0?'<div class="gstat">coat +2</div>':''}</td><td class="mono small">${esc(ammo)}<br>${esc(mode)}</td><td class="mono">${esc(dshow||(rt==='bow'?strDmg(dmg,+g.r||str):strDmg(dmg,str)))}</td>
       <td class="mono">${sd.dice===null?'<span class="bad-text">no skill</span>':sd.dice+(sd.ia?`+${sd.ia}`:'')}<div class="gstat">${esc(sd.how)}</div></td>
       <td class="mono small">${bands.map((b,j)=>`<span title="TN ${[4,5,6,9][j]}">${[4,5,6,9][j]}: ${b}</span>`).join('<br>')}</td><td class="mono">${mod?String(mod).replace('-','−'):'—'}<div class="gstat">${esc(notes.join(', '))}</div></td></tr>${acc?`<tr class="wbrow"><td colspan="7">${acc}</td></tr>`:''}`;
   }).join('') || `<tr><td colspan="7" class="note">No weapons yet. Add them from the gear list and they show up here with their stats.</td></tr>`;
@@ -2069,7 +2196,7 @@ function renderExtras(){
   // languages
   $('langNative').textContent='Your native language is free, at Intelligence + 2, and can go above 6 (p. 45).';
   // the native language comes free at Intelligence + 2 (core p. 45): it leads the table, with its name to fill in and no cost
-  $('langBody').innerHTML=`<tr class="lgfree"><td><input id="lg_native" data-natlang aria-label="Native language" value="${esc(S.natLang||'')}" placeholder="Native language, e.g. English"></td><td class="n"><b>${nativeLang()}</b> <span class="note">free</span></td><td></td></tr>`+(S.langs||[]).map((L,i)=>`<tr><td><input data-lg="${i}" data-f="name" id="lg_n_${i}" aria-label="Language" value="${esc(L.name)}" placeholder="Language"></td><td class="n"><input type="number" min="1" max="6" data-lg="${i}" data-f="rating" id="lg_r_${i}" aria-label="Language rating" value="${L.rating||1}"></td><td><button class="x" data-del="langs" data-i="${i}" aria-label="Remove language">×</button></td></tr>`).join('');
+  $('langBody').innerHTML=`<tr class="lgfree"><td><input id="lg_native" data-natlang aria-label="Native language" value="${esc(S.natLang||'')}" placeholder="Native language, e.g. English"></td><td class="n"><b>${nativeLang()}</b> <span class="note">free</span></td><td></td></tr>`+(streetDialect()?`<tr class="lgfree"><td><input id="lg_dialect" data-dialect aria-label="Street dialect" value="${esc(S.dialect||'')}" placeholder="Street dialect, e.g. City Speak"><div class="gstat">From the Street lifestyle: half Intelligence, rounded down (p. 45)</div></td><td class="n"><b>${streetDialect()}</b> <span class="note">free</span></td><td></td></tr>`:'')+(S.langs||[]).map((L,i)=>`<tr><td><input data-lg="${i}" data-f="name" id="lg_n_${i}" aria-label="Language" value="${esc(L.name)}" placeholder="Language"></td><td class="n"><input type="number" min="1" max="6" data-lg="${i}" data-f="rating" id="lg_r_${i}" aria-label="Language rating" value="${L.rating||1}"></td><td><button class="x" data-del="langs" data-i="${i}" aria-label="Remove language">×</button></td></tr>`).join('');
   // advancement
   {const cur=$('advNewPick').value, have=new Set(S.skills.map(x=>x.name).filter(Boolean).concat(Object.keys(advSkills())));
    $('advNewPick').innerHTML=`<option value="">Choose a skill to learn…</option>`+CATORDER.filter(c=>c!=='Magical'||S.magic!=='none').map(c=>{const L=SKILLS.filter(k=>SKILLDB[k].cat===c&&!have.has(k)); return L.length?`<optgroup label="${c}">${L.map(k=>`<option ${k===cur?'selected':''}>${esc(k)}</option>`).join('')}</optgroup>`:'';}).join('')+`<optgroup label="Not on the list"><option value="${OTHER}" ${cur===OTHER?'selected':''}>Another skill (type it in)</option><option value="__lang" ${cur==='__lang'?'selected':''}>A new language (type it in)</option></optgroup>`;
@@ -3597,6 +3724,36 @@ const CONTACT_COST={'Contact':5000,'Buddy':10000,'Gang/Tribe':50000,'Followers':
 // 10,000¥, not as an upgrade of a free slot (walkthrough item 19).
 function contactCosts(){let free=2;return (S.contacts||[]).map(c=>{const lv=c.level||'Contact';if(lv==='Contact'&&free>0){free--;return 0;}return CONTACT_COST[lv]??5000;});}
 function contactCost(){return contactCosts().reduce((a,b)=>a+b,0);}
+// Lifestyle at creation (the player, 2026-11-30, note 3; rules answers A-022). With house rule R-03 (No lifestyle cost) off, the Gear
+// step offers the six lifestyles in a drop-down that says what each one is, and how many months to pay up front; the cost comes out of
+// Resources (core p. 46). Street is free. Descriptions are ours (builder2/desc/lifestyle.json, word-checked); what each lifestyle heals
+// comes from core p. 113. Popover rules: opens on a click, closes on a pick, a click outside, Escape or its ×; a bottom sheet on phones.
+const LIFE=[['street','Street',0],['squatter','Squatter',100],['low','Low',1000],['middle','Middle',5000],['high','High',10000],['luxury','Luxury',100000]];
+var LIFEOPEN=false;
+function lifeOf(){const l=S.life; return l&&LIFE.find(x=>x[0]===l.k)||null;}
+const lifeMonths=()=>Math.max(1,Math.floor(+(S.life&&S.life.m)||1));
+function lifeCost(){if(S.lifestyleOff) return 0; const L=lifeOf(); return L?L[2]*lifeMonths():0;}
+function lifeHTML(){if(S.lifestyleOff) return ''; const L=lifeOf(), m=lifeMonths(), W=typeof DESCW!=='undefined'?DESCW:{}, per=c=>c?`${fmt(c)}¥ a month`:'free';
+  const btn=`<button type="button" class="lifebtn" data-lifeopen aria-expanded="${LIFEOPEN}" aria-controls="lifePop">${L?`<b>${L[1]}</b> <span>${per(L[2])}</span>`:'Pick a lifestyle'}<i aria-hidden="true">▾</i></button>`;
+  const opt=([k,n,c])=>{const d=W['life:'+k]||{}, on=!!L&&L[0]===k; return `<label class="lifeopt${on?' on':''}"><input type="radio" name="lifePick" value="${k}" data-lifepick="${k}"${on?' checked':''}><span class="lifet"><span class="lifen"><b>${n}</b><span class="mono">${per(c)}</span></span>`+
+    `<small>${esc(d.w||'')}</small>${d.c?`<small class="lifex">${esc(d.c)}</small>`:''}</span></label>`;};
+  const pop=`<div class="lifescrim" data-lifeclose${LIFEOPEN?'':' hidden'}></div><div class="lifepop" id="lifePop" role="radiogroup" aria-label="Lifestyle"${LIFEOPEN?'':' hidden'}>`+
+    `<div class="lifeph"><b>Lifestyle</b><span class="pg">core p. 46, 189</span><button type="button" class="x" data-lifeclose aria-label="Close the lifestyles">×</button></div>${LIFE.map(opt).join('')}</div>`;
+  const months=L&&L[2]?`<label for="lifeM" class="lifem">Months paid up front<input type="number" id="lifeM" min="1" step="1" value="${m}"></label><span class="v mono lifev">${fmt(L[2]*m)}¥</span>`:'';
+  const d=L&&W['life:'+L[0]];
+  return `<div class="lifebar"><span class="k">Lifestyle <span class="pg">p. 46</span></span><div class="lifewrap">${btn}${pop}</div>${months}</div>`+
+    `<p class="note lifenote">${L?esc(d&&d.u||'')+(L[2]?` After creation it costs ${per(L[2])}.`:''):'Without one the runner lives on the street (core p. 46). Several months can be paid up front.'}</p>`;}
+function lifeClose(focus){LIFEOPEN=false; const p=$('lifePop'), sc=document.querySelector('#lifeRow .lifescrim'), b=document.querySelector('#lifeRow [data-lifeopen]');
+  if(p) p.hidden=true; if(sc) sc.hidden=true; if(b){b.setAttribute('aria-expanded','false'); if(focus) b.focus({preventScroll:true});}}
+document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;
+  if(LIFEOPEN&&!t.closest('#lifePop')&&!t.closest('#lifeRow [data-lifeopen]')&&!t.closest('#lifeRow [data-lifeclose]')&&!t.closest('[data-lifego]')) lifeClose(false);
+  if(t.closest('#lifeRow [data-lifeopen]')){LIFEOPEN=!LIFEOPEN; render(); if(LIFEOPEN){const pp=$('lifePop'); if(pp&&getComputedStyle(pp).position!=='fixed') pp.scrollIntoView({block:'nearest'});} const f=document.querySelector(LIFEOPEN?'#lifePop input:checked,#lifePop input':'#lifeRow [data-lifeopen]'); if(f) f.focus({preventScroll:true}); return;}
+  if(t.closest('#lifeRow [data-lifeclose]')) lifeClose(true);
+  // the Suggested gear card's Pick one / Change: bring the lifestyle row into view and open its list
+  if(t.closest('[data-lifego]')){const r=$('lifeRow'); if(!r||r.hidden) return; LIFEOPEN=true; render(); const b=document.querySelector('#lifeRow [data-lifeopen]'), pp=$('lifePop'); if(b) b.scrollIntoView({block:'start'}); if(pp&&getComputedStyle(pp).position!=='fixed') pp.scrollIntoView({block:'nearest'}); const f=document.querySelector('#lifePop input:checked,#lifePop input'); if(f) f.focus({preventScroll:true});}});
+document.addEventListener('change',e=>{const t=e.target; if(!t||!t.dataset||t.dataset.lifepick==null) return; S.life={k:t.dataset.lifepick,m:lifeMonths()}; LIFEOPEN=false; render();
+  const b=document.querySelector('#lifeRow [data-lifeopen]'); if(b) b.focus({preventScroll:true});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&LIFEOPEN){e.preventDefault(); e.stopPropagation(); lifeClose(true);}},true);
 // the sample characters a Buddy or a Follower is based on (core p. 49–64): [id, name, page]
 const ARCH=[['bodyguard','Bodyguard',49],['combatmage','Combat Mage',50],['decker','Decker',51],['detective','Detective',52],['dwarfmerc','Dwarf Mercenary',53],['elvendecker','Elven Decker',54],['formercompanyman','Former Company Man',55],['formerwagemage','Former Wage Mage',56],['gangmember','Gang Member',57],['mercenary','Mercenary',58],['rigger','Rigger',59],['shaman','Shaman',60],['streetmage','Street Mage',61],['streetsamurai','Street Samurai',62],['streetshaman','Street Shaman',63],['tribesman','Tribesman',64]];
 const archName=id=>{const a=ARCH.find(x=>x[0]===id); return a?a[1]:'';};
@@ -3619,6 +3776,8 @@ function ctBasedHTML(c,i){const lv=c.level||'Contact', T=window.SR2CT;
 // a contact's role, or the write-up it's based on (Game night and the printed sheet)
 function ctRole(c){if(c.role) return c.role; const T=window.SR2CT; if(c.level==='Buddy'&&c.arch&&c.arch!=='gm') return archName(c.arch); if(T&&c.cb&&c.cb!=='own'){const b=T.CTBOOK.find(x=>x[0]===c.cb); if(b) return b[1];} return '';}
 function deckMPCP(){const d=activeDeck(); return d?(GEARDB[d.key].mpcp||0):0;}
+// a Street lifestyle also gives the local street dialect (City Speak, Tunnel Talk and the like) at half Intelligence, rounded down (core p. 45)
+function streetDialect(){return !S.lifestyleOff&&S.life&&S.life.k==='street'?Math.floor(Math.max(1,attrFinal('int'))/2):0;}
 function nativeLang(){return Math.max(1,attrFinal('int'))+2;} // set at creation; raising Intelligence later doesn’t raise it (p. 45)
 function attrFinal(k){const m=(R().mod[k]||0);return (+S.attrs[k]||0)+m;}
 function adeptOn(){return S.magic==='adept';}
@@ -3811,15 +3970,15 @@ function render(){
   syncGear(); payCheck(); if(PAYMSG){const m=PAYMSG; PAYMSG=''; setTimeout(()=>{$('saveState').textContent=m;},0);}
   S.gear.forEach(g=>{rSpent+=(+g.cost||0)*(+g.qty||1);});
   const order=GCATS.map(c=>c[0]);
-  const groups=order.map(c=>[c,S.gear.map((g,i)=>[g,i]).filter(([g])=>(GCATNAME[g.cat]?g.cat:'other')===c)]).filter(x=>x[1].length);
+  const STK=gunStacks(); const groups=order.map(c=>[c,S.gear.map((g,i)=>[g,i]).filter(([g,i])=>(GCATNAME[g.cat]?g.cat:'other')===c&&STK.get(i)!==null)]).filter(x=>x[1].length);
   $('gearBody').innerHTML=groups.map(([c,rows])=>{
     rows.sort((A,B)=>(!!B[0].key-!!A[0].key)||(A[0].key&&B[0].key?A[0].name.localeCompare(B[0].name):A[1]-B[1]));
-    const sub=rows.reduce((a,[g])=>a+(+g.cost||0)*(+g.qty||1),0), es=rows.reduce((a,[g])=>a+(+g.ess||0)*(+g.qty||1),0)-(c==='head'?essenceCredit():0);
+    const sub=rows.reduce((a,[g,i])=>a+(+g.cost||0)*(+g.qty||1)*((STK.get(i)||[]).length||1),0), es=rows.reduce((a,[g])=>a+(+g.ess||0)*(+g.qty||1),0)-(c==='head'?essenceCredit():0);
     if(LASTADD&&rows.some(([g])=>g.key===LASTADD)) FOLD.delete(c); const fo=FOLD.has(c);
-    return `<tr class="gcat${fo?' folded':''}"><td colspan="7"><button class="gfold" data-fold="${c}" aria-expanded="${!fo}">${GCATNAME[c]} <span class="sub" style="float:none">(${rows.length})</span></button><span class="sub">${fmt(sub)}¥${es?` · ${+es.toFixed(2)} Ess`:''}</span></td></tr>`+rows.map(([g,i])=>{const it=g.key&&GEARDB[g.key];const t=(+g.cost||0)*(+g.qty||1);
-      if(it) return `<tr><td><button type="button" class="gname" data-gopen="${i}" aria-expanded="${GOPEN.has(i)}">${esc(it.n)}</button>${eraChip(it)}${g.note?'<span class="gnote" title="Has a note">note</span>':''}<div class="gmore"${GOPEN.has(i)?'':' hidden'}><span class="pg">${it.pg}</span>${lockerLink(g.key)}${it.s?`<div class="gstat">${esc(it.s)}</div>`:''}${DESC[g.key]&&DESC[g.key][0]!==it.s?`<div class="gstat gdesc">${esc(DESC[g.key][0])}</div>`:''}${g.addons?(WSTAT[g.key]&&g.build?`<div class="gstat">Includes add-ons: ${esc(Object.entries(g.build||{}).filter(([k])=>!['ammo','link'].includes(k)).map(([,v])=>GB.accName(v)).join(', '))} (+${fmt(g.addons)}¥ each). Change them under Weapons.</div>`:`<div class="gstat">Includes ${R2OBJ&&R2OBJ[g.key]?'modifications':'options'} (+${fmt(g.addons)}¥ each). Change them in its build-out ${R2OBJ&&R2OBJ[g.key]?'under Rigging':'below this table'}.</div>`):''}${typeof camoKind==='function'&&camoKind(g.key)?`<div class="sfps gsfp">${camoPickHTML(g.key,g.camo,`data-gcamo="${i}"`)}</div>`:''}${it.soft&&it.soft!=='DataSoft'?`<div class="sfps gsfp">${softPickHTML(it.n,Object.assign(softOf(g,it.n),g.oth?{oth:true}:{}),i,{langs:(S.langs||[]).map(L=>L.name).filter(Boolean)})}</div>`:''}${g.note||NOTE_OPEN.has(i)?`<input id="g_note_${i}" data-gr="${i}" data-f="note" value="${esc(g.note)}" placeholder="Note" aria-label="Note for this item" style="margin-top:4px;width:100%;max-width:13.75rem;font-size:var(--t-xs);padding:4px 8px">`:`<button type="button" class="notebtn" data-note="${i}" aria-label="Add a note to this item">+ Note</button>`}${gradeable(it)&&booksOn().ct?`<div><select id="g_gr_${i}" data-gr="${i}" data-f="grade" aria-label="Cyberware grade" style="margin-top:4px;font-size:var(--t-xs)">${Object.entries(CYBER_GRADES).map(([k,[l,e,c]])=>`<option value="${k}" ${(g.grade||'std')===k?'selected':''}>${l}${k==='std'?'':` (Essence ×${e}, price ×${c})`}</option>`).join('')}</select></div>`:''}${gelOK(it)&&booksOn().fof?`<label style="flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-xs);margin-top:4px"><input type="checkbox" id="g_gel_${i}" data-gr="${i}" data-f="gel" ${g.gel?'checked':''}> Gel-packs (FoF p. 53): Hardened, price ×5, Concealability halved, weight +25%</label>`:''}${spareOK(g.key)||it.spareOf?`<label style="flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-xs);margin-top:4px"><input type="checkbox" id="g_sp_${i}" data-gr="${i}" data-f="spare" ${it.spareOf?'checked':''}${it.spareOf&&spareLock(it.spareOf)?' disabled':''}> Not installed: a spare, with no Essence or effects${it.spareOf&&spareLock(it.spareOf)?' (install cyberlimb parts through the cyber body plan)':''}</label>`:''}${it.bi!=null&&!it.neural?`<label style="flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-xs);margin-top:4px"><input type="checkbox" id="g_cu_${i}" data-gr="${i}" data-f="cultured" ${g.cultured?'checked':''}> Cultured (Body Index ×.75, price ×4)</label>`:it.neural?'<div class="gstat">Neural bioware: already cultured</div>':''}${forGunItem(g.key)?forGunHTML(g,i):fitToHTML(g,i)}${mountHTML(g,i)}</div></td>
+    return `<tr class="gcat${fo?' folded':''}"><td colspan="7"><button class="gfold" data-fold="${c}" aria-expanded="${!fo}">${GCATNAME[c]} <span class="sub" style="float:none">(${rows.length})</span></button><span class="sub">${fmt(sub)}¥${es?` · ${+es.toFixed(2)} Ess`:''}</span></td></tr>`+rows.map(([g,i])=>{const it=g.key&&GEARDB[g.key];const stn=(STK.get(i)||[]).length||1, t=(+g.cost||0)*(+g.qty||1)*stn;
+      if(it) return `<tr><td><button type="button" class="gname" data-gopen="${i}" aria-expanded="${GOPEN.has(i)}">${esc(it.n)}</button>${eraChip(it)}${g.note?'<span class="gnote" title="Has a note">note</span>':''}<div class="gmore"${GOPEN.has(i)?'':' hidden'}><span class="pg">${it.pg}</span>${lockerLink(g.key)}${it.s?`<div class="gstat">${esc(it.s)}</div>`:''}${DESC[g.key]&&DESC[g.key][0]!==it.s?`<div class="gstat gdesc">${esc(DESC[g.key][0])}</div>`:''}${g.addons?(WSTAT[g.key]&&g.build?`<div class="gstat">Includes add-ons: ${esc(Object.entries(g.build||{}).filter(([k])=>!['ammo','link'].includes(k)).map(([,v])=>GB.accName(v)).join(', '))} (+${fmt(g.addons)}¥ each). Change them under Weapons.</div>`:`<div class="gstat">Includes ${R2OBJ&&R2OBJ[g.key]?'modifications':'options'} (+${fmt(g.addons)}¥ each). Change them in its build-out ${R2OBJ&&R2OBJ[g.key]?'under Rigging':'below this table'}.</div>`):''}${typeof camoKind==='function'&&camoKind(g.key)?`<div class="sfps gsfp">${camoPickHTML(g.key,g.camo,`data-gcamo="${i}"`)}</div>`:''}${it.soft&&it.soft!=='DataSoft'?`<div class="sfps gsfp">${softPickHTML(it.n,Object.assign(softOf(g,it.n),g.oth?{oth:true}:{}),i,{langs:(S.langs||[]).map(L=>L.name).filter(Boolean)})}</div>`:''}${g.note||NOTE_OPEN.has(i)?`<input id="g_note_${i}" data-gr="${i}" data-f="note" value="${esc(g.note)}" placeholder="Note" aria-label="Note for this item" style="margin-top:4px;width:100%;max-width:13.75rem;font-size:var(--t-xs);padding:4px 8px">`:`<button type="button" class="notebtn" data-note="${i}" aria-label="Add a note to this item">+ Note</button>`}${gradeable(it)&&booksOn().ct?`<div><select id="g_gr_${i}" data-gr="${i}" data-f="grade" aria-label="Cyberware grade" style="margin-top:4px;font-size:var(--t-xs)">${Object.entries(CYBER_GRADES).map(([k,[l,e,c]])=>`<option value="${k}" ${(g.grade||'std')===k?'selected':''}>${l}${k==='std'?'':` (Essence ×${e}, price ×${c})`}</option>`).join('')}</select></div>`:''}${gelOK(it)&&booksOn().fof?`<label style="flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-xs);margin-top:4px"><input type="checkbox" id="g_gel_${i}" data-gr="${i}" data-f="gel" ${g.gel?'checked':''}> Gel-packs (FoF p. 53): Hardened, price ×5, Concealability halved, weight +25%</label>`:''}${spareOK(g.key)||it.spareOf?`<label style="flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-xs);margin-top:4px"><input type="checkbox" id="g_sp_${i}" data-gr="${i}" data-f="spare" ${it.spareOf?'checked':''}${it.spareOf&&spareLock(it.spareOf)?' disabled':''}> Not installed: a spare, with no Essence or effects${it.spareOf&&spareLock(it.spareOf)?' (install cyberlimb parts through the cyber body plan)':''}</label>`:''}${it.bi!=null&&!it.neural?`<label style="flex-direction:row;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-xs);margin-top:4px"><input type="checkbox" id="g_cu_${i}" data-gr="${i}" data-f="cultured" ${g.cultured?'checked':''}> Cultured (Body Index ×.75, price ×4)</label>`:it.neural?'<div class="gstat">Neural bioware: already cultured</div>':''}${forGunItem(g.key)?forGunHTML(g,i):fitToHTML(g,i)}${mountHTML(g,i)}${focusToHTML(g,i)}</div></td>
         <td class="n">${it.r?`${(()=>{const dm=deckRowMax(g); const fixed=it.r[2]==='Deck MPCP'&&dm; return `<input type="number" id="g_r_${i}" data-gr="${i}" data-f="r" min="${it.r[0]}" max="${dm!=null?dm:it.r[1]}" value="${g.r}" style="width:3.5rem" aria-label="${it.r[2]}" title="${fixed?'Set by the deck’s MPCP':it.r[2]+(dm!=null?` (up to ${dm} with this deck)`:'')}" ${fixed?'readonly':''} class="${it.r[2]==='Rating'&&g.r>6?'bad-text':''}">`;})()}`:'—'}</td>
-        <td class="n"><input type="number" min="1" id="g_q_${i}" data-gr="${i}" data-f="qty" value="${g.qty||1}" style="width:4.75rem"></td>
+        <td class="n">${STK.has(i)?`<input type="number" min="1" id="g_q_${i}" data-gstk="${i}" value="${stn}" style="width:4.75rem" aria-label="How many ${esc(it.n)}">`:`<input type="number" min="1" id="g_q_${i}" data-gr="${i}" data-f="qty" value="${g.qty||1}" style="width:4.75rem">`}</td>
         <td class="n mono">${fmt(g.cost)}</td><td class="n mono">${g.ess?+(+g.ess).toFixed(2):g.bi?`${+(+g.bi).toFixed(3)} BI`:'—'}</td><td class="n mono">${fmt(t)}¥</td>
         <td><button class="x" data-del="gear" data-i="${i}" aria-label="Remove item">×</button></td></tr>`;
       return `<tr><td><input id="g_n_${i}" data-gr="${i}" data-f="name" value="${esc(g.name)}" placeholder="Item" style="width:11.875rem"><div><select id="g_k_${i}" data-gr="${i}" data-f="cat" aria-label="Category" style="margin-top:4px;font-size:var(--t-xs)">${GCATS.map(([k,l])=>`<option value="${k}" ${(g.cat||'other')===k?'selected':''}>${l}</option>`).join('')}</select></div></td><td class="n">—</td>
@@ -3831,6 +3990,7 @@ function render(){
   document.querySelectorAll('#gearBody td.n').forEach(td=>{if(td.textContent.trim()==='—'&&!td.querySelector('input,select')) td.classList.add('na');});
   LASTADD=null;
   const cCost=contactCost(); rSpent+=cCost;
+  rSpent+=lifeCost(); {const r=$('lifeRow'), h=lifeHTML(); r.hidden=!h; if(r.innerHTML!==h) r.innerHTML=h;}
   {const est=!!S.established, nFree=Math.min(2,(S.contacts||[]).filter(c=>(c.level||'Contact')==='Contact').length);
    $('ctBudget').hidden=est; $('ctNote').hidden=est; // after creation, contacts come from play (layout rule 2)
    $('ctBudget').innerHTML=est?'':budgetHTML('Free contacts',nFree,2,false,false)+(cCost?`<p class="note budnote">Extra contacts: ${fmt(cCost)}¥ from Resources.</p>`:'');}
@@ -3952,9 +4112,10 @@ function summary(magicRating,rSpent,rBudget){
   if(ess<0) iss.push(['bad','Essence is below 0. The character dies.']);
   iss.st='magic'; if(S.magic!=='none'){ const pSpent=+(S.powers.reduce((a,p)=>a+(S.magic==='adept'?powerCost(p).cost:(+p.cost||0)),0)+(isMagician()?fociBond():0)).toFixed(2); const pB=S.magic==='adept'?magicRating:(S.prio.res?FORCE[S.prio.res]:0); if(pSpent>pB&&(nb||S.magic==='adept')) iss.push(also(['bad',`${S.magic==='adept'?'Power':'Force'} points overspent: ${pSpent} of ${pB}${isMagician()&&fociBond()?` (spells plus ${fociBond()} for bonding foci, p. 46)`:''}.`],isMagician()&&fociBond()?'gear':''));
     else if(pSpent<pB&&(nb||S.magic==='adept')) iss.push([nb?'warn':'info',`${+(pB-pSpent).toFixed(2)} ${S.magic==='adept'?'Power':'Force'} point${pB-pSpent===1?'':'s'} not spent yet (${pSpent} of ${pB}).`]); }
-  iss.st='weap'; {const fg=feedGuns(); S.gear.filter(x=>x.key==='ammo:Spare Clip'&&x.forGun).forEach(x=>{const t=fg.find(y=>y.gid===x.forGun); if(t&&!t.clips) iss.push(['warn',`Spare clips assigned to the ${t.label}, which loads ${String(WSTAT[t.g.key][2]).includes('(m)')?'from an internal magazine':'without clips'} (core p. 95).`]);});}
+  iss.st='weap'; {const fg=feedGuns(); if(fg.length){const loose=S.gear.filter(x=>GEARDB[x.key]&&forGunItem(x.key)&&(x.key==='ammo:Spare Clip'?!x.forKey:!x.forCls)); if(loose.length) iss.push(['info',`Say which kind of gun ${loose.length>1?'these are':'this is'} for in the gear list (For): ${[...new Set(loose.map(x=>GEARDB[x.key].n))].join(', ')}. Ammo is shared by the guns of one class and a spare clip fits one model (core p. 241).`]);}}
+  iss.st='weap'; {const fg=feedGuns(); S.gear.filter(x=>x.key==='ammo:Spare Clip'&&x.forKey).forEach(x=>{const t=fg.find(y=>y.g.key===x.forKey); if(t&&!t.clips) iss.push(['warn',`Spare clips set to the ${GEARDB[t.g.key].n}, which loads ${String(WSTAT[t.g.key][2]).includes('(m)')?'from an internal magazine':'without clips'} (core p. 95).`]);});}
   iss.st='between'; if(S.nuyenNow!==''&&S.nuyenNow!=null&&+S.nuyenNow<0) iss.push(['warn',`Nuyen on hand is ${fmt(+S.nuyenNow)}¥. That's more spent than you had.`]);
-  iss.st='gear'; if(nb&&!S.lifestyleOff) iss.push(['warn','Remember to buy a lifestyle from Resources.']);
+  iss.st='gear'; if(nb&&!S.lifestyleOff&&!lifeOf()) iss.push(['warn','No lifestyle picked: without one the runner lives on the street (p. 46). Pick one on the Gear step, under Resources.']);
   iss.st='contacts'; if(nb){const C=S.contacts||[], bud=C.filter(c=>c.level==='Buddy');
     if(bud.length>1) iss.push(['bad',`Only one Buddy can be bought at creation; this runner has ${bud.length} (core p. 43).`]);
     bud.filter(c=>!c.arch).forEach(c=>iss.push(['warn',`Pick the archetype ${c.name||'your Buddy'} is based on: a Buddy is a book or GM-approved archetype with every rating at 4 (core p. 43).`]));
@@ -3969,7 +4130,8 @@ function summary(magicRating,rSpent,rBudget){
   iss.st='magic'; if(S.magic==='elemadept') iss.push(['info',`Elemental adept${S.element?' ('+S.element+')':''}: casts only spells and summons only elementals of that element (GR p. 33). The GM checks the spell list.`]);
   iss.st='gear'; if(isMagician()&&S.gear.filter(g=>BOND[g.key]).length>attrNow('int')) iss.push(['warn',`More foci than Intelligence ${attrNow('int')}; only that many can be active at once (p. 137).`]);
   iss.st='between'; if(S.established) S.gear.filter(g=>canBondFocus(g)&&!focusBonded(g)).forEach(g=>iss.push(['warn',`${g.name||GEARDB[g.key].n} isn’t bonded yet. Bond it under Spend Good Karma (${BOND[g.key](+g.r||1)} Karma, p. 137).`]));
-  iss.st='gear'; if(S.gear.some(g=>BOND[g.key]&&!canBondFocus(g))) iss.push(also(['warn',S.magic==='adept'?'Adepts can bond weapon foci only (AW p. 114); other foci need a magician.':'Foci only work for the Awakened who bond them: magicians, or adepts with weapon foci (p. 137; AW p. 114).'],'magic'));
+  iss.st='gear'; {const un=S.gear.filter(g=>FOCUS_TO[g.key]&&!g.bondTo&&canBondFocus(g)); if(un.length) iss.push(['info',`Name what ${un.length>1?'these foci are':'this focus is'} bonded to on its Gear line: ${[...new Set(un.map(g=>GEARDB[g.key].n))].join(', ')} (a spell, a spell category or a kind of spirit, core p. 137).`]);}
+  if(S.gear.some(g=>BOND[g.key]&&!canBondFocus(g))) iss.push(also(['warn',S.magic==='adept'?'Adepts can bond weapon foci only (AW p. 114); other foci need a magician.':'Foci only work for the Awakened who bond them: magicians, or adepts with weapon foci (p. 137; AW p. 114).'],'magic'));
   iss.st='gear'; {const dk=deckInfo(); if(dk){ if(dk.used>dk.am) iss.push(['bad',`Loaded utilities need ${dk.used} Mp; active memory is ${dk.am} Mp.`]); if(dk.stored>dk.sm) iss.push(['bad',`Programs need ${dk.stored} Mp of storage; the deck has ${dk.sm} Mp.`]); if(dk.am>dk.amMax) iss.push(['bad',`Active memory can be expanded to MPCP × 50 = ${dk.amMax} Mp at most (p. 172).`]);}}
   iss.st='gear'; if(S.gear.some(g=>VSTAT[g.key])&&!gearLevel('body:Vehicle Control Rig')&&S.gear.some(g=>/^veh:.*Drone/.test(g.key||''))) iss.push(['warn','Drones are best run with a Vehicle Control Rig and remote control gear.']);
   iss.st='weap'; if(armorTotals().poolPenalty) iss.push(['warn',`Armor cuts Combat Pool by ${armorTotals().poolPenalty} (heavy armor: Ballistic over Quickness, p. 84${booksOn().fof?'; military armor: 1 per 2 points over Quickness, FoF p. 54':''}).`]);
@@ -4032,7 +4194,10 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target&&e.target.dataset&&e.target.dataset.natlang!==undefined){S.natLang=e.target.value; save(); return;}
+  if(e.target&&e.target.dataset&&e.target.dataset.dialect!==undefined){S.dialect=e.target.value; save(); return;}
   const t=e.target;
+  if(t.dataset&&t.dataset.gstk!==undefined){if(!(+t.value>=1)) return; gunStackSet(+t.dataset.gstk,+t.value); rerenderSoon(t); return;}
+  if(t.id==='lifeM'){if(!S.life) return; S.life.m=Math.max(1,Math.floor(+t.value||1)); rerenderSoon(t); return;}
   if(t.dataset.attr){S.attrs[t.dataset.attr]=+t.value;rerenderSoon();return;}
   if(t.dataset.inj){S.inj=S.inj||{}; S.inj[t.dataset.inj]=t.dataset.inj==='note'?t.value:Math.max(0,Math.floor(+t.value||0)); rerenderSoon(t); return;}
   if(t.dataset.sk!==undefined){if(t.tagName==='SELECT') return; const s=S.skills[+t.dataset.sk];s[t.dataset.f]=t.dataset.f==='rating'?+t.value:t.value;rerenderSoon(t);return;}
@@ -4071,11 +4236,12 @@ document.addEventListener('change',e=>{
   if(t.dataset.gr!==undefined&&t.dataset.f==='grade'){S.gear[+t.dataset.gr].grade=t.value;render();return;}
   if(t.dataset.gr!==undefined&&t.dataset.f==='cultured'){S.gear[+t.dataset.gr].cultured=t.checked;render();return;}
   if(t.dataset.gr!==undefined&&t.dataset.f==='spare'){const g=S.gear[+t.dataset.gr]; if(!g) return; if(t.checked&&spareOK(g.key)) g.key=spareKey(g.key); else if(!t.checked&&/^spare:/.test(g.key)&&!spareLock(g.key.slice(6))) g.key=g.key.slice(6); render(); const el=$('g_sp_'+t.dataset.gr); if(el) el.focus(); return;}
-  if(t.dataset.stmove!==undefined&&t.value){const [n,to]=t.value.split(/\|(.*)/s); stashMove(+t.dataset.stmove,to,n==='1'); render(); return;}
+  if(t.dataset.stmove!==undefined&&t.value){const [n,to]=t.value.split(/\|(.*)/s); if(t.dataset.stgrp&&n!=='1') t.dataset.stgrp.split(',').map(Number).forEach(j=>stashMove(j,to,false)); else stashMove(+t.dataset.stmove,to,n==='1'); render(); return;}
   if(t.dataset.amosel){const at=(S.ammoT||{})[t.dataset.amosel]; if(at){at.sel=t.value;} render(); return;}
+  if(t.dataset.fbond!==undefined){const g=S.gear[+t.dataset.fbond]; if(g){if(t.value) g.bondTo=t.value; else delete g.bondTo;} render(); const el=$(t.id); if(el) el.focus({preventScroll:true}); return;}
   if(t.dataset.mnt!==undefined){const i=+t.dataset.mnt; stashMove(i,t.value,(+(S.gear[i]||{}).qty||1)>1); render(); return;}
-  if(t.dataset.fit!==undefined&&t.value){const i=+t.dataset.fit, a=S.gear[i], [j,slot]=t.value.split('|'), w=S.gear[+j]; if(a&&w){w.build=w.build||{}; w.build[slot]=a.key; WB_OPEN.add(+j); a.qty=(+a.qty||1)-1; if(a.qty<=0){S.gear.splice(i,1); GOPEN.clear();} render(); $('saveState').textContent=`Fitted the ${GEARDB[w.build[slot]].n} to the ${GEARDB[w.key].n} (${slot}).`;} return;}
-  if(t.dataset.gr!==undefined&&t.dataset.f==='forGun'){const g=S.gear[+t.dataset.gr]; if(t.value) g.forGun=t.value; else delete g.forGun; render();return;}
+  if(t.dataset.fit!==undefined&&t.value){const i=+t.dataset.fit, a=S.gear[i], [j,slot]=t.value.split('|'), w=S.gear[+j]; if(a&&w){w.build=w.build||{}; w.build[slot]=a.key; w.buildOwn=w.buildOwn||{}; w.buildOwn[slot]=true; WB_OPEN.add(+j); a.qty=(+a.qty||1)-1; if(a.qty<=0){S.gear.splice(i,1); GOPEN.clear();} render(); $('saveState').textContent=`Fitted the ${GEARDB[w.build[slot]].n} to the ${GEARDB[w.key].n} (${slot}).`;} return;}
+  if(t.dataset.gr!==undefined&&(t.dataset.f==='forCls'||t.dataset.f==='forKey')){const g=S.gear[+t.dataset.gr], f=t.dataset.f; if(t.value) g[f]=t.value; else delete g[f]; render(); const el=$(t.id); if(el) el.focus({preventScroll:true}); return;}
   if(t.dataset.gr!==undefined&&t.dataset.f==='gel'){S.gear[+t.dataset.gr].gel=t.checked;render();return;}
   if(t.dataset.sk!==undefined&&t.tagName==='SELECT'){const s=S.skills[+t.dataset.sk],f=t.dataset.f,v=t.value;
     if(f==='narrow'){s.narrow=v;}
@@ -4165,7 +4331,7 @@ $('gAdd').onclick=()=>{const k=$('gItem').value,it=GEARDB[k]; if(!it) return;
   if(/^prog:/.test(k)&&!/^prog:Persona/.test(k)&&!S.gear.some(g=>g.key===CUSTKEY)){const dk=deckInfo(); if(dk&&it.sz){const sz=r=>it.sz(r)||0, free=dk.sm-dk.stored; if(sz(rr)>free){let fit=0; for(let x=rr-1;x>=1;x--) if(sz(x)<=free){fit=x;break;}
     gearWarn(`${it.n} ${rr} takes ${sz(rr)} Mp, but the ${dk.name} has ${Math.max(0,free)} Mp of storage free. ${fit?`Rating ${fit} fits now, or buy`:'Buy'} Extra Storage Memory (Cyberdecks) first.`); return;}}}
   gearWarn('');
-  LASTADD=k; const row={key:k,qty:1,r:rr}; if(it.soft&&it.soft!=='DataSoft'){row.sk=GSOFT.sk; row.cc=GSOFT.cc||''; row.cs=GSOFT.cs||''; if(GSOFT.oth) row.oth=true; GSOFT={sk:'',cc:'',cs:'',t:''};} PAYARM=true; S.gear.push(row); render(); gearRateReset(); gearPreview();};
+  LASTADD=k; const row={key:k,qty:1,r:rr}; if(window.ADDLINK){Object.assign(row,window.ADDLINK); window.ADDLINK=null;} if(it.soft&&it.soft!=='DataSoft'){row.sk=GSOFT.sk; row.cc=GSOFT.cc||''; row.cs=GSOFT.cs||''; if(GSOFT.oth) row.oth=true; GSOFT={sk:'',cc:'',cs:'',t:''};} PAYARM=true; S.gear.push(row); render(); gearRateReset(); gearPreview();};
   // an established runner buying here pays out of nuyen on hand at list price: payCheck() in render does it (the Gear Locker's Fixer panel has street prices)
 $('addGear').onclick=()=>{S.gear.push({name:'',qty:1,cost:0,ess:0,cat:'other'});render();$('g_n_'+(S.gear.length-1)).focus();};
 function efPreview(){const d=EFDB[$('efPick').value]; $('efPrev').textContent=d?`${d.n} (${d.dpg}): ${d.desc}`:'';}
@@ -4221,11 +4387,11 @@ function nyLogAdd(sign){const a=Math.round(+$('nyAmt').value||0);if(!(a>0)){$('n
   $('nyAmt').value='';$('nyNote').value='';render();}
 $('stAdd').onclick=()=>{const n=$('stNew').value.trim().slice(0,40); if(!n) return; const P=stashPlaces().filter(x=>!isVehPlace(x)); if(!P.includes(n)) P.push(n); S.places=P; $('stNew').value=''; render();};
 $('stNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); $('stAdd').click();}});
-{let DRAG=null;
- document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-stdrag]'); if(!c) return; DRAG=+c.dataset.stdrag; c.classList.add('drag'); try{e.dataTransfer.setData('text/plain',String(DRAG)); e.dataTransfer.effectAllowed='move';}catch(_){} });
+{let DRAG=null; var DRAGG='';
+ document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-stdrag]'); if(!c) return; DRAG=+c.dataset.stdrag; DRAGG=c.dataset.stgrp||''; c.classList.add('drag'); try{e.dataTransfer.setData('text/plain',String(DRAG)); e.dataTransfer.effectAllowed='move';}catch(_){} });
  document.addEventListener('dragend',e=>{DRAG=null; document.querySelectorAll('.stchip.drag,.stcol.over').forEach(x=>x.classList.remove('drag','over'));});
  document.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.closest('[data-stdrop]'); if(!col||DRAG===null) return; e.preventDefault(); document.querySelectorAll('.stcol.over').forEach(x=>x!==col&&x.classList.remove('over')); col.classList.add('over');});
- document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('[data-stdrop]'); if(!col||DRAG===null) return; e.preventDefault(); const i=DRAG; DRAG=null; stashMove(i,col.dataset.stdrop,e.shiftKey); render();});}
+ document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('[data-stdrop]'); if(!col||DRAG===null) return; e.preventDefault(); const i=DRAG, gp=DRAGG; DRAG=null; DRAGG=''; if(gp&&!e.shiftKey) gp.split(',').map(Number).forEach(j=>stashMove(j,col.dataset.stdrop,false)); else stashMove(i,col.dataset.stdrop,e.shiftKey); render();});}
 $('nyAdd').onclick=()=>nyLogAdd(1);$('nySpend').onclick=()=>nyLogAdd(-1);
 $('rollCash').onclick=()=>{const old=S.cashRoll?+S.cashRoll.total||0:0; const d=[1,2,3].map(()=>1+Math.floor(Math.random()*6));S.cashRoll={dice:d,total:d.reduce((a,b)=>a+b,0)*1000};
   // already established: the roll is money on hand now (core p. 47), so it goes into the nuyen log
@@ -4362,7 +4528,7 @@ function sheetFile(){
   else if(isMagician()){const TT=TOTEMS[S.totem];
     magic=`${tradOf()==='shamanic'&&TT?`<p><b>${esc(S.totem)} totem</b> (${esc(TT.env)} totem): ${Object.entries(TT.b).map(([c,v])=>`${v>0?'+':''}${v} dice ${c} spells`).join(', ')||'no spell modifiers'}; ${TT.c&&TT.c!=='none'?'+2 dice conjuring '+esc(TT.c):'no conjuring bonus'}. <span class="pg">p. 119–122</span></p>`:''}
     <table><thead><tr><th>Spell</th><th>Type</th><th class="n">Force</th><th>Drain</th><th>Notes</th></tr></thead><tbody>${S.powers.map(p=>{const sp=spellFind(p.name);const tb=sp&&S.magic==='shamanic'&&TT?(TT.b[sp.cat]||0):0;return `<tr><td><b>${esc(p.name)}</b>${sp&&sp.pg?` <span class="pg">${esc(sp.pg)}</span>`:''}</td><td>${sp?esc(sp.cat+(sp.ty?' · '+(sp.ty==='M'?'mana':'physical'):'')):''}</td><td class="n">${p.cost||0}</td><td class="mono">${sp?drainText(sp,+p.cost||1):''}</td><td>${tb?`totem ${tb>0?'+':''}${tb} dice. `:''}${esc(p.note||'')}</td></tr>`;}).join('')||'<tr><td colspan="5" class="mut">No spells</td></tr>'}</tbody></table>`;
-    const foci=S.gear.filter(g=>BOND[g.key]); if(foci.length) magic+=`<h3>Foci</h3><table><tbody>${foci.map(g=>`<tr><td>${esc(g.name)}${g.note?` · ${esc(g.note)}`:''}</td><td class="n">${focusBonded(g)?`bonded for ${BOND[g.key](+g.r||1)} Karma`:`<b>not bonded yet</b> (${BOND[g.key](+g.r||1)} Karma)`}</td></tr>`).join('')}</tbody></table><p class="ts">Up to ${attrNow('int')} foci active at once (Intelligence). <span class="pg">p. 137</span></p>`;}
+    const foci=S.gear.filter(g=>BOND[g.key]); if(foci.length) magic+=`<h3>Foci</h3><table><tbody>${foci.map(g=>`<tr><td>${esc(g.name)}${g.bondTo?` · bonded to ${esc(g.bondTo)}`:''}${g.note?` · ${esc(g.note)}`:''}</td><td class="n">${focusBonded(g)?`bonded for ${BOND[g.key](+g.r||1)} Karma`:`<b>not bonded yet</b> (${BOND[g.key](+g.r||1)} Karma)`}</td></tr>`).join('')}</tbody></table><p class="ts">Up to ${attrNow('int')} foci active at once (Intelligence). <span class="pg">p. 137</span></p>`;}
   // ---- cyberdeck ----
   const dk=deckInfo(); let deck='';
   if(dk){const mx=T.mx||{pool:0,react:0,dice:1};
@@ -4549,6 +4715,6 @@ $('skillList').innerHTML=SKILLS.map(s=>`<option value="${s}">`).join('');
 render();
 {const st2=document.createElement('style'); st2.textContent=CBUI.CSS; document.head.appendChild(st2);}
 xferCheck(); {const h=lockerHref(), a=$('lockerTop'); if(h&&a){a.href=h; a.hidden=false;}}
-window.__sr2={get S(){return S;},KEYFIX,VB_OPEN,HB_OPEN,CB,CBENV,cbCalc,cbChar,augAttr,HB,HBENV,hbFixG,essenceUsed,armorTotals,gearImport,xferCheck,VB,R2OBJ,vbFixG,VTYPE,deckEnforce,deckRowMax,deckPickOk,vr2Clamp,syncGear,DESC,EDGES,FLAWS,RACES,EF_DESC,CAT,GCATS,GEARDB,WSTAT,VSTAT,MSTAT,ASTAT,DSTAT,RANGES,RT_SKILL,vr2DeckCost,vr2Default,itemVisible,render,sheetFile,deckInfo,matrixInfo,builderFile,SPELLS,POWERS,XPOWERS,IA_COST};
+window.__sr2={get S(){return S;},mountPlan,ammoAct,amTypes,amLines,amPool,ammoSummary,gunStacks,gunSig,KEYFIX,VB_OPEN,HB_OPEN,CB,CBENV,cbCalc,cbChar,augAttr,HB,HBENV,hbFixG,essenceUsed,armorTotals,gearImport,xferCheck,VB,R2OBJ,vbFixG,VTYPE,deckEnforce,deckRowMax,deckPickOk,vr2Clamp,syncGear,DESC,EDGES,FLAWS,RACES,EF_DESC,CAT,GCATS,GEARDB,WSTAT,VSTAT,MSTAT,ASTAT,DSTAT,RANGES,RT_SKILL,vr2DeckCost,vr2Default,itemVisible,render,sheetFile,deckInfo,matrixInfo,builderFile,SPELLS,POWERS,XPOWERS,IA_COST};
 })();
 </script>

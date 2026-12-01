@@ -117,7 +117,28 @@ function vehBuild(V){const g=V.g, gi=V.gi;
      <p class="note">Stats from the book: core p. 264–265 (cruise/max speed) or FoF p. 62–69. A red box means that stat isn’t listed here; fill it in from the book. Build-outs use the Rigger 2 list: add its Rigger 2 version from Gear to customize it.</p>`;}
   const P=typeof stashPlaces==='function'?stashPlaces().filter(p=>p!==V.name):[];
   const kept=`<label class="ipkept">Kept at <select data-mnt="${gi}"><option value="">With ${esc(S.handle||S.name||'you')}</option>${P.map(p=>`<option value="${esc(p)}"${g.at===p?' selected':''}>${esc(p)}</option>`).join('')}</select></label>`;
-  return `${ed}<div class="ipsec">${head2('Where it lives')}${kept}<p class="note">Places come from Stash and storage; a drone can ride in a van.</p></div>`;}
+  return `${ed}${vehWeapHTML(V)}<div class="ipsec">${head2('Where it lives')}${kept}<p class="note">Places come from Stash and storage; a drone can ride in a van.</p></div>`;}
+// Weapons on its mounts (the player, 2026-11-30): what's on each mount, then the weapons you own that would fit a free one (Mount it), and
+// the shop's vehicle weapons. Rules in the page's mountPlan (R2 p. 131–135).
+function vehWeapHTML(V){if(!V.r2||typeof mountPlan!=='function') return ''; const P=mountPlan(V.g); if(!P) return '';
+  const c=P.cap, n=c.firm+c.pintle+c.hard+c.ring+c.mis+c.tur.length, pl=(x,w)=>`${x} ${w}${x===1?'':'s'}`;
+  if(!n) return `<div class="ipsec ipvw">${head2('Weapons on its mounts')}<p class="note">No weapon mounts yet. Add a hardpoint, firmpoint, pintle, ring mount or turret under Weapon mounts, and the weapons that fit show here (R2 p. 131–135).</p></div>`;
+  const parts=[c.hard?`${pl(c.hard,'hardpoint')} (${P.free.hard} free)`:'',c.firm?`${pl(c.firm,'firmpoint')} (${P.free.firm} free)`:'',c.pintle?`${pl(c.pintle,'pintle mount')} (${P.free.pintle} free)`:'',c.ring?`${pl(c.ring,'ring mount')} (${P.free.ring} free)`:'',c.mis?`${pl(c.mis,'missile mount')} (${P.free.mis} free)`:'',...P.free.tur.map(t=>`a ${t.n}: Weapon Value ${t.wv} (${t.left} left)`)].filter(Boolean);
+  const nm=i=>esc(GEARDB[S.gear[i].key].n);
+  const on=P.placed.map(([i,where])=>`<li class="vck on"><div class="vck-h"><b>${nm(i)}</b><span class="vck-tag">${where?esc(where):'no mount left for it'}</span><button type="button" class="ghost" data-ipvwoff="${i}">Take it off</button></div>${where?'':'<div class="vck-c"><span class="vck-w">Too many weapons for its mounts: take one off or add a mount.</span></div>'}</li>`).join('');
+  const mine=S.gear.map((w,i)=>[w,i]).filter(([w])=>w.at!==P.name&&weapMountKind(w)&&!(typeof isVehG==='function'&&isVehG(w)));
+  const fit=mine.map(([w,i])=>[w,i,P.fits(w)]).filter(x=>x[2]), nofit=mine.length-fit.length;
+  const cand=fit.map(([w,i,where])=>`<li class="vck off"><div class="vck-h"><b>${nm(i)}</b><span class="vck-tag own">Yours</span><button type="button" class="ghost" data-ipvwon="${i}">Mount it</button></div><div class="vck-c"><span class="vck-n">Fits a free ${esc(where)}${w.at?` · now ${esc(w.at)}`:' · now carried'}</span></div></li>`).join('');
+  return `<div class="ipsec ipvw">${head2('Weapons on its mounts')}<p class="note">${parts.join(' · ')}. Heavy weapons (MMGs and up) and vehicle weapons need hardpoints; LMGs and small arms fit firmpoints (R2 p. 131); turrets go by Weapon Value (R2 p. 134–135).</p>`+
+    `<ul class="vcl">${on||'<li class="vck off"><div class="vck-h">Nothing mounted yet.</div></li>'}</ul>`+
+    (cand?`<h4 style="margin:12px 0 4px">Your weapons that fit</h4><ul class="vcl">${cand}</ul>`:'')+
+    `<p class="note">${nofit?`${nofit} of your weapon${nofit===1?'':'s'} wouldn't fit a free mount. `:''}<button type="button" class="linkish" data-ipvwshop>Find vehicle weapons in the shop</button></p></div>`;}
+document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;
+  const on=t.closest('#b2item [data-ipvwon]'), off=t.closest('#b2item [data-ipvwoff]'), sh=t.closest('#b2item [data-ipvwshop]');
+  if(on||off){const i=+(on||off).dataset[on?'ipvwon':'ipvwoff'], V=S.gear[IP.gi]; if(!V||!S.gear[i]) return; const to=on?vehName(V):'';
+    if(typeof stashMove==='function') stashMove(i,to,(+(S.gear[i].qty)||1)>1); else S.gear[i].at=to; IP.gi=S.gear.indexOf(V); render(); draw(); return;}
+  // after this click has finished, or the shop would take it as a click outside itself and close again
+  if(sh&&window.SR2SHOP) setTimeout(()=>{SR2SHOP.open('rig'); SR2SHOP.SH.vwho='weap'; SR2SHOP.refresh();},0);});
 function vehChild(V,i){const w=S.gear[i], it=w&&GEARDB[w.key]; if(!it) return '<p class="note">That weapon is no longer on the sheet.</p>';
   const d=DESC[w.key]?DESC[w.key][0]:'';
   return `${d?`<p>${esc(d)}</p>`:''}${it.s?`<p class="note">${esc(it.s)}</p>`:''}${tilesHTML([['Price',fmt(cost(w))+'¥'],['Mounted on',w.at===V.name?V.name:w.at||'carried']])}
@@ -130,6 +151,25 @@ function vehChild(V,i){const w=S.gear[i], it=w&&GEARDB[w.key]; if(!it) return '<
 // data-ipgb (a mount) and data-ipga (the ammo), handled here, so the page's own Add-ons editor keeps its own controls.
 const GSLOT={top:'Top mount',barrel:'Barrel mount',under:'Under-barrel mount',stock:'Stock',harness:'Harness or mount',holster:'Holster',internal:'Built into the gun',other:'Other'};
 const GBSHUT=new Set(); let GBHIDE=false;
+// Parts you own (the player, 2026-11-30, note 2): a mount lists the add-ons in your gear first ("Yours"), then ones on your other guns
+// (greyed, "On the Colt American L36"; pressing one asks before moving it here), then the shop's. Mine only / Everything that fits
+// switches the shop's off and on. A part that came from your gear or another gun (g.buildOwn) goes back to your gear when it's taken
+// off or replaced; one bought through the build-out is simply not bought, as before.
+let GBMODE='all', GBASK=null;
+const isAccKey=k=>!!(typeof GB!=='undefined'&&GB.ACC&&GB.ACC[k]);
+function looseOf(k){return S.gear.map((x,i)=>[x,i]).filter(([x])=>x.key===k&&!x.gid&&!x.build);}
+function onOtherGuns(gi,k){const out=[]; S.gear.forEach((w,j)=>{if(j===gi||!w.build||!WSTAT[w.key]) return; const o=typeof gunObj==='function'&&gunObj(w); if(!o||!GB.canBuild(o)) return;
+  GB.gunSlots(o).forEach(sl=>{if(w.build[sl]===k) out.push([j,sl]);});}); return out;}
+function partToGear(k){const L=looseOf(k).filter(([x])=>!x.at&&!x.note); if(L.length){L[0][0].qty=(+L[0][0].qty||1)+1;} else S.gear.push({key:k,qty:1});}
+function partFromGear(k){const L=looseOf(k).sort((a,b)=>(!!a[0].at)-(!!b[0].at)); if(!L.length) return false; const [x,i]=L[0]; if((+x.qty||1)>1) x.qty=(+x.qty||1)-1; else {S.gear.splice(i,1); return 'spliced:'+i;} return true;}
+// put part k on gun g's mount s (from: 'shop', 'gear' or [gun index, slot]); what was there goes back to your gear if it was yours
+function gbSet(g,s,k,from){g.build=g.build||{}; g.buildOwn=g.buildOwn||{}; const old=g.build[s];
+  if(old&&old!==k&&g.buildOwn[s]) partToGear(old);
+  if(!k){delete g.build[s]; delete g.buildOwn[s]; return;}
+  if(from==='gear'){partFromGear(k); g.buildOwn[s]=true;}
+  else if(Array.isArray(from)){const w=S.gear[from[0]]; if(w&&w.build&&w.build[from[1]]===k){delete w.build[from[1]]; if(w.buildOwn) delete w.buildOwn[from[1]];} g.buildOwn[s]=true;}
+  else delete g.buildOwn[s];
+  g.build[s]=k; if(!Object.keys(g.buildOwn).length) delete g.buildOwn;}
 // which loaded ammo a gun can take: tracers need a gun that can fire full auto (FoF p. 51); stun rounds only fit
 // large-bore guns such as shotguns (core p. 241), and the book names no others, so anything else is the GM's call
 function ammoNo(k,g,G){const modes=String((G&&G.w&&G.w[3])||'');
@@ -168,24 +208,38 @@ function gunBuild(g,gi){const G=gunInfo(g); if(!G) return '<p class="note">This 
     if(intBy[s]) return grp(s,lab,'built in',`<li class="vck fac"><div class="vck-h"><b>${esc(intBy[s].join(', '))}</b><span class="vck-tag">Built in</span></div></li>`);
     const {out,no}=GB.accFor(o,s); if(!out.length&&!no.length) return '';
     const cur=B[s]&&out.some(x=>x.k===B[s])?B[s]:'';
-    const li=(k,j,dis,why)=>{const a=GB.ACC[k]||{}, on=k===cur, id=`ipgb_${gi}_${s}_${j}`;
-      return `<li class="vck ${on?'on':dis?'no':'off'}"><div class="vck-h"><label><input type="radio" name="ipgb_${gi}_${s}" id="${id}" data-ipgb="${gi}" data-slot="${s}" value="${esc(k)}"${on?' checked':''}${dis?' disabled':''}> <b>${esc(GB.accName(k))}</b></label><span class="vck-p">${esc(a.pg||'')}</span></div>`+
-        `<div class="vck-c">${dis?`<span class="vck-w">${esc(why)}</span>`:`<span class="vck-n">${fmt(GB.accPrice(o,k))}¥${GB.accShort(k)?' · '+esc(GB.accShort(k)):''}</span>`}</div>`+
+    const li=(k,j,dis,why,tag)=>{const a=GB.ACC[k]||{}, on=k===cur, id=`ipgb_${gi}_${s}_${j}`, mine=tag==='mine';
+      return `<li class="vck ${on?'on':dis?'no':'off'}${mine?' mine':''}"><div class="vck-h"><label><input type="radio" name="ipgb_${gi}_${s}" id="${id}" data-ipgb="${gi}" data-slot="${s}" value="${esc(k)}"${mine?' data-own="1"':''}${on?' checked':''}${dis?' disabled':''}> <b>${esc(GB.accName(k))}</b></label>${mine?'<span class="vck-tag own">Yours</span>':''}<span class="vck-p">${esc(a.pg||'')}</span></div>`+
+        `<div class="vck-c">${dis?`<span class="vck-w">${esc(why)}</span>`:on?`<span class="vck-n">On this gun</span>`:mine?`<span class="vck-n">In your gear${(()=>{const n=looseOf(k).reduce((a,[x])=>a+(+x.qty||1),0), st=looseOf(k).every(([x])=>x.at); return ` (${n})${st?' · in the Stash':''} · no cost to fit`;})()}</span>`:`<span class="vck-n">${fmt(GB.accPrice(o,k))}¥${GB.accShort(k)?' · '+esc(GB.accShort(k)):''}</span>`}</div>`+
         `${a.fx?`<details class="vck-d"><summary>What it does</summary><p>${esc(a.fx)}</p></details>`:''}</li>`;};
-    const none=`<li class="vck ${cur?'off':'on'}"><div class="vck-h"><label><input type="radio" name="ipgb_${gi}_${s}" id="ipgb_${gi}_${s}_n" data-ipgb="${gi}" data-slot="${s}" value=""${cur?'':' checked'}> <b>Nothing on this mount</b></label></div></li>`;
-    const list=none+out.map((x,j)=>li(x.k,j)).join('')+(GBHIDE?'':no.map((x,j)=>li(x.k,'x'+j,1,x.why)).join(''));
-    return grp(s,lab,`${cur?GB.accName(cur):'free'} · ${out.length} fit${no.length?` · ${no.length} don't`:''}`,list);}).join('');
+    const none=`<li class="vck ${cur?'off':'on'}"><div class="vck-h"><label><input type="radio" name="ipgb_${gi}_${s}" id="ipgb_${gi}_${s}_n" data-ipgb="${gi}" data-slot="${s}" value=""${cur?'':' checked'}> <b>Nothing on this mount</b></label></div>${cur&&(g.buildOwn||{})[s]?`<div class="vck-c"><span class="vck-n">The ${esc(GB.accName(cur))} goes back to your gear</span></div>`:''}</li>`;
+    const fitK=out.map(x=>x.k), mineK=fitK.filter(k=>k!==cur&&looseOf(k).length), elsewhere=[];
+    fitK.forEach(k=>onOtherGuns(gi,k).forEach(([j,sl])=>elsewhere.push([k,j,sl])));
+    const away=elsewhere.map(([k,j,sl],n)=>{const id=`${gi}|${s}|${j}|${sl}|${k}`, ask=GBASK===id, wn=esc(GEARDB[S.gear[j].key].n);
+      return `<li class="vck no away"><div class="vck-h"><button type="button" class="vck-away" data-ipgbmv="${esc(id)}" aria-expanded="${ask}"><b>${esc(GB.accName(k))}</b></button><span class="vck-tag">On another gun</span></div>`+
+        `<div class="vck-c"><span class="vck-w">On your ${wn} (${esc(GSLOT[sl]||sl)})</span></div>`+
+        (ask?`<div class="vck-ask" role="alertdialog" aria-label="Move the ${esc(GB.accName(k))}"><p>Take the ${esc(GB.accName(k))} off your ${wn} and fit it here? Nothing is bought; the ${wn} loses it.</p><button type="button" class="primary" data-ipgbyes="${esc(id)}">Move it here</button><button type="button" class="ghost" data-ipgbno>Keep it where it is</button></div>`:'')+`</li>`;}).join('');
+    const shop=GBMODE==='all'?out.filter(x=>x.k===cur||!mineK.includes(x.k)).map((x,j)=>li(x.k,j)).join('')+(GBHIDE?'':no.map((x,j)=>li(x.k,'x'+j,1,x.why)).join('')):(cur&&!mineK.includes(cur)?li(cur,'c'):'');
+    const list=none+mineK.map((k,j)=>li(k,'m'+j,0,'','mine')).join('')+away+shop;
+    return grp(s,lab,`${cur?GB.accName(cur):'free'}${mineK.length?` · ${mineK.length} yours`:''}${elsewhere.length?` · ${elsewhere.length} on other guns`:''}${GBMODE==='all'?` · ${out.length} fit`:''}`,list);}).join('');
   const ammos=AMMOS.filter(k=>GEARDB[k]&&bookOn(GEARDB[k].src));
   const ammo=grp('ammo','Loaded ammo',GEARDB[G.am]?GEARDB[G.am].n.replace(/ \(10( rounds)?\)/,''):'',ammos.map((k,j)=>{const it=GEARDB[k], on=k===G.am, why=ammoNo(k,g,G), dis=!!why&&!on; if(dis&&GBHIDE) return '';
     return `<li class="vck ${on?'on':dis?'no':'off'}"><div class="vck-h"><label><input type="radio" name="ipga_${gi}" id="ipga_${gi}_${j}" data-ipga="${gi}" value="${esc(k)}"${on?' checked':''}${dis?' disabled':''}> <b>${esc(it.n.replace(/ \(10( rounds)?\)/,''))}</b></label><span class="vck-p">${esc(pgc(it.pg))}</span></div><div class="vck-c">${why?`<span class="vck-w">${on?'Doesn\u2019t fit this gun. ':''}${esc(why)}</span>`:`<span class="vck-n">${fmt(gv(it.c,0))}¥ per 10 · buy the rounds themselves in the shop</span>`}${ammoFx(k)}</div></li>`;}).join(''));
-  const bar=`<div class="vtool"><button type="button" class="ghost" data-ipgball="open">Open all</button><button type="button" class="ghost" data-ipgball="close">Close all</button><label class="bk"><input type="checkbox" data-ipgbh="1"${GBHIDE?' checked':''}> Hide ones that don't fit</label></div>`;
+  const bar=`<div class="vtool"><div class="vseg" role="group" aria-label="Add-ons to show"><button type="button" class="ghost" data-ipgbm="mine" aria-pressed="${GBMODE==='mine'}">Mine only</button><button type="button" class="ghost" data-ipgbm="all" aria-pressed="${GBMODE==='all'}">Everything that fits</button></div><button type="button" class="ghost" data-ipgball="open">Open all</button><button type="button" class="ghost" data-ipgball="close">Close all</button>${GBMODE==='all'?`<label class="bk"><input type="checkbox" data-ipgbh="1"${GBHIDE?' checked':''}> Hide ones that don't fit</label>`:''}</div>`;
   return `<div class="wb gbuild ipgb">${side}<div class="ipcol-main"><h4 style="margin:12px 0 4px">Add-ons</h4>${bar}<div class="vcheck">${groups}${ammo}</div></div></div>`;}
 document.addEventListener('change',e=>{const t=e.target; if(!t||!t.dataset) return;
   if(t.dataset.ipgb!==undefined||t.dataset.ipga!==undefined){const gi=+(t.dataset.ipgb!==undefined?t.dataset.ipgb:t.dataset.ipga), g=S.gear[gi]; if(!g) return; g.build=g.build||{};
-    if(t.dataset.ipga!==undefined) g.build.ammo=t.value; else if(t.value) g.build[t.dataset.slot]=t.value; else delete g.build[t.dataset.slot];
+    if(t.dataset.ipga!==undefined) g.build.ammo=t.value; else gbSet(g,t.dataset.slot,t.value||'',t.dataset.own?'gear':'shop');
+    if(t.dataset.ipgb!==undefined){IP.gi=S.gear.indexOf(g); if(IP.gi<0) return;}
     S.gear.forEach(x=>delete x._migrated); const id=t.id; render(); draw(); const el=id&&$i(id); if(el) el.focus({preventScroll:true}); return;}
   if(t.dataset.ipgbh!==undefined){GBHIDE=t.checked; draw();}});
 document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.dataset&&d.dataset.ipgbg){if(d.open) GBSHUT.delete(d.dataset.ipgbg); else GBSHUT.add(d.dataset.ipgbg);}},true);
+document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;
+  const m=t.closest('#b2item [data-ipgbm]'); if(m){GBMODE=m.dataset.ipgbm; draw(); const f=document.querySelector(`#b2item [data-ipgbm="${GBMODE}"]`); if(f) f.focus({preventScroll:true}); return;}
+  const mv=t.closest('#b2item [data-ipgbmv]'); if(mv){GBASK=GBASK===mv.dataset.ipgbmv?null:mv.dataset.ipgbmv; draw(); const f=document.querySelector(GBASK?'#b2item [data-ipgbyes]':`#b2item [data-ipgbmv="${CSS.escape(mv.dataset.ipgbmv)}"]`); if(f) f.focus({preventScroll:true}); return;}
+  const no=t.closest('#b2item [data-ipgbno]'); if(no){const id=GBASK; GBASK=null; draw(); const f=id&&document.querySelector(`#b2item [data-ipgbmv="${CSS.escape(id)}"]`); if(f) f.focus({preventScroll:true}); return;}
+  const yes=t.closest('#b2item [data-ipgbyes]'); if(yes){const [gi,s,j,sl,k]=yes.dataset.ipgbyes.split('|'), g=S.gear[+gi]; GBASK=null; if(!g) return;
+    gbSet(g,s,k,[+j,sl]); S.gear.forEach(x=>delete x._migrated); render(); draw(); const f=document.querySelector(`#b2item input[data-ipgb][data-slot="${s}"]:checked`); if(f) f.focus({preventScroll:true}); return;}});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-ipgball]'); if(!b) return; const gi=IP.gi;
   document.querySelectorAll('#b2item details[data-ipgbg]').forEach(d=>{const k=d.dataset.ipgbg; if(b.dataset.ipgball==='open') GBSHUT.delete(k); else GBSHUT.add(k);}); draw();});
 

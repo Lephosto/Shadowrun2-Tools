@@ -84,13 +84,15 @@ function mpcpCheck(it){return creating()&&(it.mpcp||0)>6;}
 function drawTop(){const t=$('shopTop'); if(!t) return; const R=roles();
   const cards=SUGG.filter(s=>R.includes(s[0])&&val(s[1])).map(s=>{const g=s[2](), lab=val(s[1]);
     return `<div class="sgc${g?' ok':''}"><span class="sgt sgt-${s[0]}">${RL[s[0]]}</span><b>${H(lab)}</b>${g?`<span class="sgok">✓ ${H(nm(g))}</span>`:`<button type="button" class="linkish" data-shopgo="${s[3]}" data-shopq="${H(val(s[4])||'')}">Shop</button>`}</div>`;}).join('');
-  const life=!S.lifestyleOff&&R.includes('general')?`<div class="sgc warn"><span class="sgt sgt-general">General</span><b>Lifestyle</b><span class="sgwarn">Count it in Resources: Low is 1,000¥ a month (p. 46)</span></div>`:'';
+  // lifestyle (2026-11-30): picked on the Gear step under Resources; the card says what's picked or sends you there
+  const life=!S.lifestyleOff&&R.includes('general')?(()=>{const L=typeof lifeOf==='function'?lifeOf():null, m=L&&typeof lifeMonths==='function'?lifeMonths():1;
+    return `<div class="sgc${L?' ok':' warn'}"><span class="sgt sgt-general">General</span><b>Lifestyle</b>${L?`<span class="sgok">✓ ${H(L[1])}${L[2]?` · ${m} month${m>1?'s':''} paid`:''}</span>`:`<span class="sgwarn">Not picked yet (p. 46)</span>`}<button type="button" class="linkish" data-lifego>${L?'Change':'Pick one'}</button></div>`;})():'';
   t.innerHTML=(creating()?`<p class="shopnote">While you're building, you pay list price and nothing needs an availability roll, so anything hard to find is easiest to get now. Once play starts, availability and street prices apply. Ratings 6 at most. <span class="pg">p. 44, 46</span></p>`:'')+
     `<div class="shoph"><h3>Suggested gear</h3><span class="note">Suggestions, not rules; the tags say who each is for.</span><button type="button" class="primary" id="shopOpen" data-shopgo="">Shop</button></div>`+
     `<div class="shoproles" role="group" aria-label="Suggest gear for">${ROLES.map(([k,l])=>`<label class="bk" for="shr_${k}"><input type="checkbox" id="shr_${k}" data-shoprole="${k}"${R.includes(k)?' checked':''}> ${l}</label>`).join('')}</div>`+
     `<div class="shopsugg">${cards}${life}</div>`;}
 // ---------- the shop ----------
-const SH={open:false,sect:'weap',q:'',sel:null,rate:null,grade:'std',cult:false,msg:'',work:null,lastView:'',vwho:'all',vwhere:'all',kf:{},ff:{},more:false,force:3};
+const SH={open:false,sect:'weap',q:'',sel:null,rate:null,grade:'std',cult:false,msg:'',work:null,lastView:'',vwho:'all',vwhere:'all',kf:{},ff:{},fopen:false,force:3};
 // B builds out on the same page (the player, 2026-11-26): the item's panel moves into the shop while you work on it, and goes
 // back to the page when you leave, so it still opens beside the page from Your gear and Game night.
 const IPS=()=>window.SR2IP&&SR2IP.state||{};
@@ -117,8 +119,10 @@ function vpass(v,who,where){if(!v) return true; if(who==='gear') return !!v.gear
   if(who==='drone'&&!v.drone||who==='crew'&&v.drone) return false; return where==='all'||v.where===where||v.where==='both'&&(where==='ground'||where==='water');}
 function vfHTML(all){if(SH.q||SH.sect!=='rig') return ''; const n=(who,where)=>all.filter(([k,it])=>vpass(vkind(k,it),who,where)).length;
   const chip=(a,v,l,c)=>`<button type="button" class="shp-vc" data-vf="${a}:${v}" aria-pressed="${SH['v'+a]===v}">${H(l)} <span>${c}</span></button>`;
+  const TR=[['all','Anywhere'],['ground','On the ground'],['water','On water'],['air','In the air']], tr=!(SH.vwho==='gear'||SH.vwho==='weap');
+  const extra={groups:tr?[['Travels',TR.slice(1).map(([v,l])=>chip('where',v,l,n(SH.vwho,v))).join('')]]:[],on:tr&&SH.vwhere&&SH.vwhere!=='all'?[['Travels: '+(TR.find(x=>x[0]===SH.vwhere)||['',''])[1],'vwhere']]:[]};
   return `<div class="shp-vf"><div role="group" aria-label="Show">${[['all','All'],['drone','Drones'],['crew','Vehicles with a crew'],['weap','Vehicle weapons'],['gear','Rigging gear and parts']].map(([v,l])=>chip('who',v,l,n(v,v==='gear'||v==='weap'?'all':SH.vwhere))).join('')}</div>`+
-    (SH.vwho==='gear'||SH.vwho==='weap'?'':`<div role="group" aria-label="Travels">${[['all','Anywhere'],['ground','On the ground'],['water','On water'],['air','In the air']].map(([v,l])=>chip('where',v,l,n(SH.vwho,v))).join('')}</div>`)+ffHTML(items(true))+`</div>`;}
+    fbarHTML(items(true),extra)+`</div>`;}
 // ---------- what kind each item is, with a filter in every section (the player, 2026-11-28: "Can't tell the difference
 // between Light and Heavy Pistols or Shotguns... Light and Heavy Armor") ----------
 // Guns and bows go by the range class the Builder uses for their rules (WSTAT), melee by its skill (MSTAT), armor by its
@@ -187,7 +191,7 @@ function secAll(sect){return ((sects().find(s=>s[0]===sect)||SECT[0])[2]).flatMa
 function kfHTML(){if(SH.q||SH.sect==='rig'||!KCHIPS[SH.sect]) return ''; const all=secAll(SH.sect), cur=SH.kf[SH.sect]||'all', cnt={};
   all.forEach(([k,it])=>{const i=ikind(k,it); if(i) cnt[i[0]]=(cnt[i[0]]||0)+1;});
   const chip=(v,l,c)=>`<button type="button" class="shp-vc" data-kf="${v}" aria-pressed="${cur===v}">${H(l)} <span>${c}</span></button>`;
-  return `<div class="shp-vf"><div role="group" aria-label="Show">${chip('all','All',all.length)}${KCHIPS[SH.sect].filter(([v])=>cnt[v]).map(([v,l])=>chip(v,l,cnt[v])).join('')}</div>${ffHTML(items(true))}</div>`;}
+  return `<div class="shp-vf"><div role="group" aria-label="Show">${chip('all','All',all.length)}${KCHIPS[SH.sect].filter(([v])=>cnt[v]).map(([v,l])=>chip(v,l,cnt[v])).join('')}</div>${fbarHTML(items(true))}</div>`;}
 // ---------- spell facts on every row, and filters built from them (the player, 2026-11-29: "there isn't any information about
 // them until you click on them. So if I want an AOE I have to go look at all the combat spells to find them. Or a ranged spell.") ----------
 // The facts live in builder2/spellfx.json, checked against the page images. A filter group only appears when every spell in the
@@ -254,17 +258,28 @@ const UNIV=[
 // the groups that apply to this list
 function fgroups(L){if(SH.q||!L.length) return []; return (FGS[SH.sect]||[]).concat(UNIV).filter(g=>!g[3]||L.every(([k,it])=>g[3](k,it)));}
 function fpass(k,it,G,skip){return G.every(([g,,opts])=>{if(g===skip||!SH.ff[g]) return true; const o=opts.find(o=>o[0]===SH.ff[g]); return !o||o[2](k,it);});}
-function ffHTML(L){const G=fgroups(L); if(!G.length) return '';
-  const grp=([g,gl,opts])=>{const base=L.filter(([k,it])=>fpass(k,it,G,g)), cs=opts.map(([v,l,f])=>[v,l,base.filter(([k,it])=>f(k,it)).length]);
-    if(!SH.ff[g]&&!cs.some(c=>c[2]>0&&c[2]<base.length)) return '';
-    return `<div role="group" aria-label="${gl}">${cs.filter(c=>c[2]>0||SH.ff[g]===c[0]).map(([v,l,c])=>`<button type="button" class="shp-vc" data-ff="${g}:${v}" aria-pressed="${SH.ff[g]===v}">${H(l)} <span>${c}</span></button>`).join('')}</div>`;};
-  const own=G.filter(g=>!g[4]).map(grp).join(''), shared=G.filter(g=>g[4]).map(grp).join(''), on=Object.values(SH.ff).some(Boolean);
-  // a section with filters of its own keeps the shared ones (price, money, book) behind More filters, so the row stays short
-  // Drones and vehicles' Show and Travels chips count as its own filters too
-  const mine=!!own||SH.sect==='rig', nMore=G.filter(g=>g[4]&&SH.ff[g[0]]).length, open=!mine||SH.more||nMore>0;
-  const more=mine&&shared?`<button type="button" class="shp-vc shp-ffm" data-ffmore aria-expanded="${open}">${open?'Fewer filters':'More filters'}${nMore?` <span>${nMore} on</span>`:''}</button>`:'';
-  if(!own&&!shared) return '';
-  return `<div class="shp-ff">${own}${open?shared:''}${more}${on?'<button type="button" class="shp-vc shp-ffx" data-ff="clear">Clear</button>':''}</div>`;}
+// The filter line (the player, 2026-11-30: "keep the basic ones shown ... and then have a tuck-able drop down that shows the more
+// specific options ... clicking anywhere else on the page should automatically tuck them and the selected ones should be shown on
+// the filter line"). The kind chips stay on the line; every fact group, Legality, Price, Money and Book (and Travels on Drones and
+// vehicles) sit in one Filters drop-down; what's picked shows on the line as a chip that takes it off again. Popover rules
+// (handbook): it opens on a click and closes on a click anywhere outside it, Escape or its ×; on phones it's a bottom sheet.
+function ffParts(L){const G=fgroups(L), groups=[], on=[];
+  G.forEach(([g,gl,opts])=>{const base=L.filter(([k,it])=>fpass(k,it,G,g)), cs=opts.map(([v,l,f])=>[v,l,base.filter(([k,it])=>f(k,it)).length]);
+    if(SH.ff[g]){const o=opts.find(o=>o[0]===SH.ff[g]); if(o) on.push([gl+': '+o[1],'ff:'+g]);}
+    if(!SH.ff[g]&&!cs.some(c=>c[2]>0&&c[2]<base.length)) return;
+    groups.push([gl,cs.filter(c=>c[2]>0||SH.ff[g]===c[0]).map(([v,l,c])=>`<button type="button" class="shp-vc" data-ff="${g}:${v}" aria-pressed="${SH.ff[g]===v}">${H(l)} <span>${c}</span></button>`).join('')]);});
+  return {groups,on};}
+function fbarHTML(L,extra){const P=ffParts(L); if(extra){P.groups=extra.groups.concat(P.groups); P.on=extra.on.concat(P.on);}
+  if(!P.groups.length&&!P.on.length){SH.fopen=false; return '';}
+  const n=P.on.length, open=!!SH.fopen&&P.groups.length>0;
+  const btn=P.groups.length?`<button type="button" class="shp-vc shp-fbtn" data-ffopen aria-expanded="${open}" aria-controls="shpFpop">Filters${n?` <span>${n} on</span>`:''}<i aria-hidden="true">▾</i></button>`:'';
+  const chips=P.on.map(([l,id])=>`<button type="button" class="shp-vc shp-fon" data-ffoff="${H(id)}" aria-label="Take off the filter ${H(l)}">${H(l)}<i aria-hidden="true">×</i></button>`).join('');
+  const clr=n>1?`<button type="button" class="shp-vc shp-ffx" data-ff="clear">Clear all</button>`:'';
+  const pop=P.groups.length?`<div class="shp-fscrim"${open?'':' hidden'} data-ffclose></div><div class="shp-fpop" id="shpFpop" role="group" aria-label="Filters"${open?'':' hidden'}>`+
+    `<div class="shp-fph"><b>Filters</b><span class="note">${n?`${n} on`:'Pick any; the list updates as you go.'}</span><button type="button" class="x" data-ffclose aria-label="Close the filters">×</button></div>`+
+    P.groups.map(([gl,c])=>`<div class="shp-fg" role="group" aria-label="${H(gl)}"><span class="shp-fgl">${H(gl)}</span><div class="shp-fgc">${c}</div></div>`).join('')+
+    (n?`<div class="shp-fpf"><button type="button" class="shp-vc shp-ffx" data-ff="clear">Clear all</button></div>`:'')+`</div>`:'';
+  return `<div class="shp-fbar">${btn}${chips}${clr}${pop}</div>`;}
 // words search matches for gear facts ("full auto", "burst", "stun", "reach 2")
 function gearKw(k,it){const P=[]; wModes(k).forEach(m=>P.push({SS:'single shot',SA:'semi-auto semi auto',BF:'burst',FA:'full auto full-auto'}[m]));
   {const v=lgLv(k); if(v) P.push(LGN[v].toLowerCase());}
@@ -351,6 +366,8 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     (cbPlanned(k)?cbBuyHTML(k):(`<div class="shp-buy">`+
     (it.r&&!bad?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
     gradeHTML(it)+cultHTML(it)+
+    // ammo and spare clips say what they're for before Add (2026-11-30): a class of gun for rounds, a gun model for clips (core p. 241)
+    (typeof forGunItem==='function'&&forGunItem(k)&&typeof forOptsHTML==='function'?`<label for="shopFor">For<select id="shopFor" data-shopfor="${H(k)}">${forOptsHTML(k,shopForDef(k))}</select></label>`:'')+
     `<span class="shp-pr">${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
     (MODE==='B'&&build&&owned(k)?`<button type="button" class="ghost" data-shopwork="${H(k)}">Build out the one you own</button>`:'')+
     (creating()&&left()!=null&&c>left()?`<span class="sgwarn">That's ${fmtY(c-left())} more than you have left (${fmtY(Math.max(0,left()))}). You can still add it, but the Checklist will show Resources overspent until you free up the money.</span>`:'')+
@@ -371,7 +388,7 @@ function keepScroll(p){const k=viewKey(), old=SH.lastView, at={}; if(p) SCROLLER
     if(use&&sh) SCROLLERS.forEach(q=>{const e=sh.querySelector(q); if(e&&use[q]) e.scrollTop=use[q];});};}
 // the shop control that had focus, found again after a redraw (the search box looks after itself)
 function focusKey(p){const a=document.activeElement; if(!p||!a||!p.contains(a)||a.id==='shopQ'||a.closest('#b2item')) return null;
-  for(const n of ['shopsel','shopsect','shopadd','shopspare','shopspell','shoppower','shopwork','shopgo','shop','vf','kf','ff']) if(a.dataset&&a.dataset[n]!=null) return '[data-'+n+'="'+CSS.escape(a.dataset[n])+'"]';
+  for(const n of ['shopsel','shopsect','shopadd','shopspare','shopspell','shoppower','shopwork','shopgo','shop','vf','kf','ff','ffopen','ffoff']) if(a.dataset&&a.dataset[n]!=null) return '[data-'+n+'="'+CSS.escape(a.dataset[n])+'"]';
   return a.id?'#'+CSS.escape(a.id):null;}
 // building out inside the shop: a redraw of the sheet (a program or option ticked) only updates the money and the name, so the build-out stays put
 function drawLight(p){const c=S._calc||{}, pill=p.querySelector('.shp-h .pill'); if(pill&&c.resLeft!=null){pill.textContent=fmt(c.resLeft)+'¥ left'; pill.classList.toggle('bad',c.resLeft<0);}
@@ -399,13 +416,15 @@ function draw(){let p=$('b2shop');
   p.hidden=false; document.body.classList.add('b2shopon'); restore();
   if(fk){const e=p.querySelector(fk); if(e&&document.activeElement!==e) e.focus({preventScroll:true});}
   if(hadQ){const n=$('shopQ'); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){}}}
-function open(sect,q){SH.open=true; if(sect&&sect!==SH.sect) SH.ff={}; if(sect) SH.sect=sect; SH.q=q||''; SH.sel=null; SH.msg=''; if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close(); draw(); const f=$('shopQ'); if(f) f.focus();}
+function open(sect,q){SH.open=true; SH.fopen=false; if(sect&&sect!==SH.sect) SH.ff={}; if(sect) SH.sect=sect; SH.q=q||''; SH.sel=null; SH.msg=''; if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close(); draw(); const f=$('shopQ'); if(f) f.focus();}
 function close(){leaveWork(); SH.open=false; draw(); const b=$(SH.from||'shopOpen')||$('shopOpen'); if(b&&!b.hidden) b.focus();}
+function shopForDef(k){SH.forv=SH.forv||{}; if(SH.forv[k]!=null) return SH.forv[k]; const O=forOpts(k); return O.mine.length===1?O.mine[0][0]:'';}
 function add(k,o){o=o||{}; const it=GEARDB[k]; if(!it) return; const cat=k.split(':')[0];
+  if(typeof forGunItem==='function'&&forGunItem(k)){const v=shopForDef(k); window.ADDLINK=v?{[k==='ammo:Spare Clip'?'forKey':'forCls']:v}:null;}
   $('gCat').value=cat; fillGearItems(); $('gItem').value=k; gearRateReset(); gearWarn(''); gearPreview();
   const r=$('shopRate'); if(r&&$('gRate')) $('gRate').value=r.value;
   // the shop presses the Builder's own Add; that click must not count as a click outside the shop
-  const before=JSON.stringify(S.gear||[]); SH.adding=true; try{$('gAdd').click();}finally{SH.adding=false;}
+  const before=JSON.stringify(S.gear||[]); SH.adding=true; try{$('gAdd').click();}finally{SH.adding=false; window.ADDLINK=null;}
   if(JSON.stringify(S.gear||[])===before){SH.msg=($('gWarn')&&$('gWarn').textContent)||($('saveState')&&$('saveState').textContent)||'Not added.'; draw(); return;}
   let gi=-1; (S.gear||[]).forEach((g,i)=>{if(g.key===k) gi=i;});
   // a spare (rulings T-15): the same purchase under its spare key, so it has no Essence or effects
@@ -415,7 +434,11 @@ function add(k,o){o=o||{}; const it=GEARDB[k]; if(!it) return; const cat=k.split
   if(g&&window.SR2IP&&['deck','veh','gun','hb','arm','cb'].includes(kind(g))){if(MODE==='B'){work(gi);} else {close(); SR2IP.open(gi,'build');}} else draw();}
 function work(gi){SH.work=gi; SR2IP.open(gi,'build'); draw(); const t=document.querySelector('#shopWork [data-ipsec][aria-selected="true"]'); if(t) t.focus({preventScroll:true});}
 // ---------- events ----------
+// the Filters drop-down tucks itself away on any click outside it, and that click still does what it was for
+function fclose(focus){SH.fopen=false; const p=$('shpFpop'), sc=document.querySelector('#b2shop .shp-fscrim'), b=document.querySelector('#b2shop [data-ffopen]');
+  if(p) p.hidden=true; if(sc) sc.hidden=true; if(b){b.setAttribute('aria-expanded','false'); if(focus) b.focus({preventScroll:true});}}
 document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.adding) return;
+  if(SH.fopen&&!t.closest('#shpFpop')&&!t.closest('#b2shop [data-ffopen]')&&!t.closest('#b2shop [data-ffclose]')) fclose(false);
   const dq=t.closest('#b2shop [data-dk]'); if(dq&&typeof descToggle==='function'){descToggle(dq.dataset.dk); draw(); return;}
   const go=t.closest('[data-shopgo]'); if(go){SH.from=go.id||'shopOpen'; open(go.dataset.shopgo||SH.sect,go.dataset.shopq||''); return;}
   if(!SH.open) return;
@@ -431,14 +454,17 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
   const wk=t.closest('[data-shopwork]'); if(wk){let gi=-1; (S.gear||[]).forEach((g,i)=>{if(g.key===wk.dataset.shopwork) gi=i;}); if(gi>=0) work(gi); return;}
   if(SH.work!=null&&!IPS().open){draw(); return;}
   if(SH.work!=null) return;
-  const kf=t.closest('#b2shop [data-kf]'); if(kf){SH.kf[SH.sect]=kf.dataset.kf; SH.ff={}; SH.sel=null; draw(); return;}
+  const kf=t.closest('#b2shop [data-kf]'); if(kf){SH.kf[SH.sect]=kf.dataset.kf; SH.ff={}; SH.fopen=false; SH.sel=null; draw(); return;}
   // spell filters: one choice per group, tap it again to drop it; the picked spell stays open while it's still in the list
-  const fm=t.closest('#b2shop [data-ffmore]'); if(fm){SH.more=!(fm.getAttribute('aria-expanded')==='true'); if(!SH.more) ['cost','afford','book'].forEach(g=>delete SH.ff[g]); if(SH.sel&&!items().some(([k])=>k===SH.sel)) SH.sel=null; draw(); const b=document.querySelector('#b2shop [data-ffmore]'); if(b) b.focus({preventScroll:true}); return;}
+  const fo=t.closest('#b2shop [data-ffopen]'); if(fo){SH.fopen=!SH.fopen; draw(); const b=document.querySelector(SH.fopen?'#shpFpop [data-ff]':'#b2shop [data-ffopen]'); if(b) b.focus({preventScroll:true}); return;}
+  const fc=t.closest('#b2shop [data-ffclose]'); if(fc){fclose(true); return;}
+  const fx=t.closest('#b2shop [data-ffoff]'); if(fx){const id=fx.dataset.ffoff; if(id==='vwhere') SH.vwhere='all'; else delete SH.ff[id.slice(3)]; if(SH.sel&&!items().some(([k])=>k===SH.sel)) SH.sel=null; draw();
+    const b=document.querySelector('#b2shop [data-ffoff]')||document.querySelector('#b2shop [data-ffopen]'); if(b) b.focus({preventScroll:true}); return;}
   const ff=t.closest('#b2shop [data-ff]'); if(ff){const v=ff.dataset.ff; if(v==='clear') SH.ff={}; else {const [g,x]=v.split(':'); SH.ff[g]=SH.ff[g]===x?'':x;}
     if(SH.sel&&!items().some(([k])=>k===SH.sel)) SH.sel=null; draw();
     if(v==='clear'){const b=document.querySelector('#b2shop [data-kf][aria-pressed="true"]'); if(b) b.focus({preventScroll:true});} return;}
-  const vf=t.closest('#b2shop [data-vf]'); if(vf){SH.ff={}; const [a,v]=vf.dataset.vf.split(':'); SH['v'+a]=v; SH.sel=null; draw(); return;}
-  const s=t.closest('[data-shopsect]'); if(s){SH.sect=s.dataset.shopsect; SH.q=''; SH.ff={}; SH.sel=null; SH.msg=''; draw(); return;}
+  const vf=t.closest('#b2shop [data-vf]'); if(vf){const [a,v]=vf.dataset.vf.split(':'); if(a==='who'){SH.ff={}; SH.fopen=false;} SH['v'+a]=v; SH.sel=null; draw(); return;}
+  const s=t.closest('[data-shopsect]'); if(s){SH.sect=s.dataset.shopsect; SH.q=''; SH.ff={}; SH.fopen=false; SH.sel=null; SH.msg=''; draw(); return;}
   const i=t.closest('[data-shopsel]'); if(i){const k=i.dataset.shopsel; SH.sel=SH.sel===k&&MODE==='A'?null:k; SH.rate=null; SH.grade='std'; SH.cult=false; SH.msg=''; draw();
     if(e.detail===0&&SH.sel){const d=document.querySelector('#b2shop .shp-d #shopRate,#b2shop .shp-d [data-shopadd]'); if(d) d.focus();} return;}
   const ad=t.closest('[data-shopadd]'); if(ad){add(ad.dataset.shopadd); return;}
@@ -447,12 +473,13 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
 document.addEventListener('click',()=>{if(SH.open&&SH.work!=null&&!IPS().open) draw();});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='shopQ'){SH.q=e.target.value; SH.sel=null; SH.msg=''; draw();}});
 document.addEventListener('change',e=>{const t=e.target; if(!t) return;
+  if(t.dataset&&t.dataset.shopfor){SH.forv=SH.forv||{}; SH.forv[t.dataset.shopfor]=t.value; return;}
   if(t.id==='shopRate'){SH.rate=+t.value; draw(); return;}
   if(t.id==='shopGrade'){SH.grade=t.value; draw(); return;}
   if(t.id==='shopForce'){SH.force=+t.value; draw(); return;}
   if(t.id==='shopCult'){SH.cult=t.checked; draw(); return;}
   if(t.dataset&&t.dataset.shoprole){const R=roles().slice(), k=t.dataset.shoprole; S.shopRoles=t.checked?[...new Set([...R,k])]:R.filter(x=>x!==k); render(); return;}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH.open){e.preventDefault(); close();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH.open){e.preventDefault(); if(SH.fopen){fclose(true); return;} close();}});
 // a tick inside the build-out keeps that control where it was on screen: the panel redraws its contents (more or fewer items fit,
 // a level line appears), so the shop finds the same control again and scrolls by however far it moved
 let ANCH=null;
