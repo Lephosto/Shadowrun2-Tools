@@ -282,7 +282,7 @@ document.addEventListener('change',e=>{const t=e.target; if(!t||!t.dataset) retu
 
 // ---------- cyber body: cyberlimbs, cybertorso, cyberskull (2026-11-28) ----------
 // CBUI.view draws the whole plan; the summary tiles and warnings move to the side column, the limb cards fill the main one.
-function cbSplit(){const C=cbChar(), html=CBUI.view(S.cbody,C,CBENV,{dropped:CB_DROP,addList:true}); CB_DROP=[];
+function cbSplit(){const C=cbChar(), html=CBUI.view(S.cbody,C,CBENV,{dropped:CB_DROP,addList:true,focus:window.CB_FOCUS||''}); CB_DROP=[];
   const tmp=document.createElement('div'); tmp.innerHTML=html; const root=tmp.querySelector('.cb')||tmp;
   const tiles=root.querySelector('.cb-tiles'), warns=[...root.children].filter(x=>x.matches('.cb-warn,.cb-bad'));
   const side=(tiles?tiles.outerHTML:'')+warns.map(w=>w.outerHTML).join(''); if(tiles) tiles.remove(); warns.forEach(w=>w.remove());

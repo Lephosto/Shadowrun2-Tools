@@ -165,3 +165,26 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
 #b2shop .shp-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;margin:0 0 8px;border-radius:4px;background:var(--brand-soft);font-size:var(--t-sm)}
 #b2shop .shp-sugg span{flex:1 1 16rem}
 #b2shop .shp-conj{margin-top:12px}
+/* Body Augment Shop (2026-12-01): body areas down the left with the Cyberware and Bioware switches above them; on phones the
+   areas become one row that scrolls sideways, so the parts stay in view */
+#b2shop .shp-anav{gap:8px}
+#b2shop .shp-atop{display:flex;flex-direction:column;gap:8px}
+#b2shop .shp-aback{align-self:flex-start}
+#b2shop .shp-awf{display:flex;flex-wrap:wrap;gap:4px}
+#b2shop .shp-alist{display:flex;flex-direction:column;gap:4px}
+#b2shop .shp-alist .shp-c{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:4px 12px;line-height:1.25}
+#b2shop .shp-asub{font-size:var(--t-xs);opacity:.8;font-weight:400}
+#b2shop .shp-ah{margin:12px 0 0;padding:4px 8px;font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line)}
+#b2shop .shp-ah span{font-weight:400}
+#b2shop .shp-ain{padding:8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+#b2shop .shp-anote{margin-top:12px}
+#b2shop .shp-amix{margin:0;padding-left:1.2em;font-size:var(--t-xs);color:var(--muted);display:flex;flex-direction:column;gap:4px}
+@media (max-width:56.25em){
+  #b2shop.shop-B .shp-anav{flex-direction:column;flex-wrap:nowrap;width:auto;gap:4px}
+  #b2shop .shp-atop{flex-direction:row;align-items:center;flex-wrap:wrap}
+  #b2shop .shp-alist{flex-direction:row;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain;padding-bottom:4px}
+  #b2shop .shp-alist .shp-c{flex:none;white-space:nowrap;min-height:44px}
+  /* the longer title keeps the search box usable: the box drops to its own line; the empty detail pane gives its room to the list */
+  #b2shop .shp-hw{flex-wrap:wrap}#b2shop .shp-hw input{order:5;flex:1 1 100%}#b2shop .shp-hw h2{flex:1 1 0;min-width:0;font-size:var(--t-md)}
+  #b2shop .shp-dempty{display:none}
+}

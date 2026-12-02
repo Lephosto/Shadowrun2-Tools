@@ -9,7 +9,7 @@ const MODE='/*SHOPMODE*/';
 const $=id=>document.getElementById(id);
 const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SECT=[['weap','Weapons',['guns','melee','ranged','boom']],['ammo','Ammo and gun add-ons',['ammo']],['armor','Armor and clothing',['armor']],
-  ['ware','Cyberware and bioware',['head','body','bio']],['matrix','Decks and programs',['deck','prog','prog2']],['rig','Drones and vehicles',['veh','r2veh','vweap','rc']],['magic','Magic',['magic']],
+  ['ware','Body augments',['head','body','bio']],['matrix','Decks and programs',['deck','prog','prog2']],['rig','Drones and vehicles',['veh','r2veh','vweap','rc']],['magic','Magic',['magic']],
   ['every','Everyday',['elec','surv','med','chem','tools','soft','other']]];
 const ROLES=[['general','General'],['decker','Decker'],['rigger','Rigger'],['magician','Magician'],['adept','Adept'],['sam','Street samurai']];
 const RL=Object.fromEntries(ROLES);
@@ -63,8 +63,8 @@ function autoRoles(){const R=['general'], sk=n=>(S.skills||[]).some(x=>(x.name==
 const roles=()=>Array.isArray(S.shopRoles)?S.shopRoles:autoRoles();
 const creating=()=>!S.established;
 const fmtY=n=>n==null||isNaN(n)?'':fmt(Math.round(n))+'¥';
-function priceAt(it,r){const c=typeof it.c==='function'?it.c(r):it.c; return c;}
-function essAt(it,r){return typeof it.e==='function'?it.e(r):it.e;}
+function priceAt(it,r){const c=typeof it.c==='function'?it.c(r):it.c, f=typeof muscleCutF==='function'?muscleCutF(it):1; return f<1&&r?r*Math.ceil(c/r*f-1e-9):c;}
+function essAt(it,r){const e=typeof it.e==='function'?it.e(r):it.e, f=typeof muscleCutF==='function'?muscleCutF(it):1; return f<1&&r&&e>0?r*Math.ceil(e/r*f*100-1e-9)/100:e;}
 function statLine(k,it){const w=WSTAT[k],m=MSTAT[k],a=ASTAT[k],d=DSTAT[k],v=VSTAT[k],P=[];
   if(w) P.push(w[4],w[3],w[2],w[1]!=null?'Conceal '+w[1]:'');
   else if(m) P.push(m[2],'Reach '+m[1],m[0]!=null?'Conceal '+m[0]:'');
@@ -92,12 +92,12 @@ function drawTop(){const t=$('shopTop'); if(!t) return; const R=roles();
     `<div class="shoproles" role="group" aria-label="Suggest gear for">${ROLES.map(([k,l])=>`<label class="bk" for="shr_${k}"><input type="checkbox" id="shr_${k}" data-shoprole="${k}"${R.includes(k)?' checked':''}> ${l}</label>`).join('')}</div>`+
     `<div class="shopsugg">${cards}${life}</div>`;}
 // ---------- the shop ----------
-const SH={open:false,sect:'weap',q:'',sel:null,rate:null,grade:'std',cult:false,msg:'',work:null,lastView:'',vwho:'all',vwhere:'all',kf:{},ff:{},fopen:false,force:3};
+const SH={open:false,sect:'weap',area:'head',awf:{cyber:true,bio:true},prevSect:'weap',q:'',sel:null,rate:null,grade:'std',cult:false,msg:'',work:null,lastView:'',vwho:'all',vwhere:'all',kf:{},ff:{},fopen:false,force:3};
 // B builds out on the same page (the player, 2026-11-26): the item's panel moves into the shop while you work on it, and goes
 // back to the page when you leave, so it still opens beside the page from Your gear and Game night.
 const IPS=()=>window.SR2IP&&SR2IP.state||{};
 function panelHome(){const P=$('b2item'); if(P&&P.parentElement!==document.body){document.body.appendChild(P);} if(P) P.classList.remove('ip-inline'); document.body.classList.remove('b2shopwork');}
-function leaveWork(){if(SH.work==null) return; SH.work=null; if(IPS().open) SR2IP.close(); panelHome();}
+function leaveWork(){if(SH.work==null) return; SH.work=null; window.CB_FOCUS=''; if(IPS().open) SR2IP.close(); panelHome();}
 function workHTML(){const g=S.gear[SH.work]; return `<div class="shp-wh"><button type="button" class="ghost" data-shop="back">‹ Back to the list</button><span>Building out <b>${H(g?nm(g):'')}</b><span class="shp-whm">. Changes apply as you make them.</span></span><button type="button" class="primary" data-shop="done">Done</button></div><div id="shopWork"></div>`;}
 // ---------- drones and vehicles: what kind each one is (the player, 2026-11-28: "hard to decide what is a drone or a vehicle or a plane") ----------
 // Rigger 2 vehicles carry their type and a drone flag in VTYPE; the few core-list vehicles are set here from their pages;
@@ -346,6 +346,212 @@ function cbBuyHTML(k){const it=GEARDB[k], has=cbOn()&&cbGi()>=0;
     (SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`;}
 function cbStartPlan(){if(cbOn()&&cbGi()>=0) return; const v=($('shopCbStart')||{}).value||'ra.full', [w,part]=v.split('.');
   if(!cbOn()) S.cbody=CB.defPlan(); if(w==='torso'||w==='skull') S.cbody[w].on=true; else CBUI.apply(S.cbody,'limbs.'+w+'.part',part);}
+// ---------- Body Augment Shop (the player, 2026-12-01: "Left column would be the areas (Left Arm, Left Leg, Right Arm and so on) with two
+// filters, Bioware and Cyberware ... Then you have the center with all the parts you can buy. Once you select one, have it open to a screen
+// like the add-ons screen for guns") ----------
+// The books don't bar bioware and cyberware from the same limb; most bioware works through the whole body, and some of it works less well
+// with cyberlimbs (CT p. 56–57). So bioware sits where Shadowtech puts it, mostly Whole body, and each part's page says how it mixes.
+const AREAS=[['head','Head and neck'],['torso','Torso'],['la','Left arm'],['ra','Right arm'],['ll','Left leg'],['rl','Right leg'],['body','Whole body']];
+const AREAN=Object.fromEntries(AREAS), ARMS=['la','ra'], LEGS=['ll','rl'], LIMBS=['la','ra','ll','rl'];
+const isLimb=a=>LIMBS.includes(a), limbK=a=>ARMS.includes(a)?'arm':'leg';
+// bioware Shadowtech places in one organ: [area, where, page]
+var BIO_AT={'bio:Cerebral Booster':['head','brain','ST p. 23'],'bio:Mnemonic Enhancer':['head','brain','ST p. 25'],'bio:Trauma Damper':['head','brain','ST p. 29'],
+ 'bio:Suprathyroid Gland':['head','neck','ST p. 20'],'bio:Tracheal Filter':['head','windpipe','ST p. 33'],'bio:Toxin Exhaler':['head','neck','ST p. 32'],
+ 'bio:Synthacardium':['torso','heart','ST p. 16'],'bio:Adrenal Pump':['torso','abdomen','ST p. 19'],'bio:Toxin Extractor':['torso','liver','ST p. 21'],
+ 'bio:Pathogenic Defense':['torso','spleen','ST p. 22'],'bio:Nephritic Screen':['torso','kidneys','ST p. 30'],'bio:Extended Volume':['torso','lungs','ST p. 31']};
+// limb add-ons that also fit a natural arm, hand or foot as ordinary implants (core p. 261; SSC p. 89; CT p. 29, 34, 36). The other limb
+// add-ons are cyberlimb parts: cyberguns are made for cyberarms (SSC p. 86); the shock hand, taser, squirt, replacement hand and neural
+// interface are cyberarm options (CT p. 33–36).
+var NATOK=new Set(['body:Hand Razors','body:Retractable Hand Razors','body:Improved Hand Razor Blades','body:Spur','body:Retractable Spur','body:Cyberarm Hand Blade',
+ 'body:Cyberarm Hand Blade, retractable','body:Fingertip Compartment','body:Fingertip ExpertPicks','body:Fingertip Needle','body:Smartlink','body:Smartlink II','body:Foot Anchor']);
+// gear lines that need a cyber part where they go: the jack only in a cyberleg (ST p. 43); the external mount on a cyberarm, the tracking
+// mount and articulate arm on a cybertorso (CT p. 40)
+var NEEDCY={'body:Hydraulic Jack':'leg','body:Cyber Weapon Mount, external':'arm','body:Cyber Weapon Mount, tracking':'torso','body:Articulate Arm':'torso'};
+const needPg=k=>k==='body:Hydraulic Jack'?'ST p. 43':'CT p. 40';
+const PLATE=k=>/^body:Cyber Body Plating/.test(k);
+const cbAvail=()=>typeof CB!=='undefined'&&typeof cbOn==='function'&&typeof CBKEY!=='undefined'&&!!booksOn().ct;
+const plan=()=>typeof cbOn==='function'&&cbOn()?S.cbody:null;
+const limbOf=a=>{const P=plan(); return P&&P.limbs[a]?P.limbs[a]:CB.defLimb();};
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function augWhere(k){const c=k.split(':')[0], A=typeof CB!=='undefined'&&CB.ACC[k];
+  if(c==='bio') return [(BIO_AT[k]||['body'])[0]];
+  if(c==='head') return A?['head','la','ra']:['head'];
+  if(c!=='body') return [];
+  if(k==='body:Cyberskull') return ['head']; if(k==='body:Cybertorso') return ['torso'];
+  if(PLATE(k)) return ['head','torso'].concat(LIMBS);
+  if(k==='body:Cyberarm Gyromount') return ARMS;
+  if(NEEDCY[k]) return NEEDCY[k]==='leg'?LEGS:NEEDCY[k]==='arm'?ARMS:['torso'];
+  if(CBPLAN[k]||k==='body:Cyber Limb'||k==='body:Simple Replacement Limb') return LIMBS;
+  if(A) return A.at==='foot'?LEGS:ARMS;
+  return ['body'];}
+// where an owned line lives when it isn't placed in one limb
+function augHome(k){const W=augWhere(k); if(W.length===1) return W[0]; if(W.includes('head')) return 'head'; return null;}
+function augAll(){return ['head','body','bio'].flatMap(c=>magList(c).filter(it=>!it.legacy&&itemVisible(it)).map(it=>[c+':'+it.n,it])).filter(([k])=>!(typeof CBKEY!=='undefined'&&k===CBKEY));}
+const augPass=k=>k.startsWith('bio:')?!!SH.awf.bio:!!SH.awf.cyber;
+// the area a detail is about: the picked area, or with a search the one place the item goes (limb add-ons ask which limb)
+function augCtx(k){if(!SH.q) return SH.area; const W=augWhere(k); return W.length>1&&W.every(isLimb)?null:augHome(k);}
+function augItems(noFacet){const q=SH.q.trim().toLowerCase(); let L=augAll().filter(([k])=>augPass(k)&&!PLATE(k));
+  if(q){const tk=q.split(/\s+/).filter(Boolean); return L.filter(([k,it])=>{const t=(it.n+' '+(typeof it.s==='string'?it.s:'')+' '+((BIO_AT[k]||[])[1]||'')).toLowerCase(); return tk.every(w=>t.includes(w));});}
+  const a=SH.area; L=L.filter(([k])=>augWhere(k).includes(a));
+  if(isLimb(a)&&cbAvail()) L=L.filter(([k])=>!CBPLAN[k]&&k!=='body:Cyber Limb');
+  const G=noFacet?[]:fgroups(L); return G.length?L.filter(([k,it])=>fpass(k,it,G)):L;}
+// what is in an area now: the cyber body plan's parts there, and owned lines placed there or that only go there
+function augHere(a){const out=[], P=plan();
+  if(P){if(isLimb(a)){const L=P.limbs[a]; if(CB.any(L)) out.push({n:cap1(CB.word(a,L))}); (L.acc||[]).forEach(id=>{const it=GEARDB[id]; if(it) out.push({n:it.n});});}
+    if(a==='torso'&&P.torso.on) out.push({n:'Cybertorso'}); if(a==='head'&&P.skull.on) out.push({n:'Cyberskull'});}
+  (S.gear||[]).forEach((g,gi)=>{const k=g.key||''; if(!/^(head|body|bio):/.test(k)||(typeof CBKEY!=='undefined'&&k===CBKEY)) return; const W=augWhere(k);
+    if(g.loc&&W.includes(g.loc)){if(g.loc===a) out.push({n:nm(g),gi}); return;}
+    if(W.length>1&&W.every(isLimb)){if(W.includes(a)) out.push({n:nm(g),gi,unplaced:true}); return;}
+    if(augHome(k)===a) out.push({n:nm(g),gi});});
+  return out;}
+// ---------- limb parts as rows of their own: Cyberarm, Cyberhand and so on, priced by the cyber body plan ----------
+const partWord=(a,p)=>((CBUI.PARTS[limbK(a)]||[]).find(x=>x[0]===p)||['',''])[1];
+function partRow(a,p){const t=CB.defPlan(); CBUI.apply(t,'limbs.'+a+'.part',p); const lab=CB.SIDES.find(x=>x[0]===a)[1], r=CB.calc(t,cbChar(),CBENV), rows=r.rows.filter(x=>x.where===lab);
+  return {cost:rows.reduce((s,x)=>s+x.cost,0),ess:Math.round(rows.reduce((s,x)=>s+x.ess,0)*1000)/1000,pg:[...new Set(rows.map(x=>x.pg))].join(', ')};}
+// in our own words, from CT p. 30–33 and 49–51
+var PART_NOTE={full:{arm:'A whole cyberarm. It starts at Strength 3 (8 for a troll) and can take Strength, Quickness and Body enhancements, plating and the add-ons listed for this arm. Two full cyberarms add 1 Body.',
+   leg:'A whole cyberleg. It starts at Strength 3 (8 for a troll) and can take Strength, Quickness and Body enhancements, plating and the add-ons listed for this leg. Two full cyberlegs add 1 Body.'},
+ gyro:{arm:'A full cyberarm built around a gyro-stabilised weapon mount: recoil compensation 3 for weapons up to light machine guns. Counts as a full cyberarm for everything else.'},
+ fore:{arm:'Replaces the arm below the elbow. It adds grip strength only, and takes the forearm add-ons such as a cybergun.',leg:'Replaces the leg below the knee. It adds grip strength only.'},
+ hand:{arm:'A cyberhand. Every cyberhand or cyberfoot you have gives your bare-handed blows +1 Power, up to +2 in all, and this hand takes the hand add-ons.',leg:'A cyberfoot. Every cyberhand or cyberfoot you have gives your bare-handed blows +1 Power, up to +2 in all; a foot anchor needs one.'},
+ forehand:{arm:'A cyber forearm and hand together: the forearm and the hand add-ons both fit, and the hand gives bare-handed blows +1 Power (+2 at most in all).',leg:'A cyber lower leg and foot together; the foot gives bare-handed blows +1 Power (+2 at most in all).'},
+ none:{arm:'Takes the cyber part out. Add-ons that only fit a cyberlimb come off.',leg:'Takes the cyber part out. Add-ons that only fit a cyberlimb come off.'}};
+// ---------- does an add-on fit this limb as it is now? ----------
+let AUGC={};
+function accList(a){if(AUGC[a]) return AUGC[a]; const P=plan(); AUGC[a]=P?CB.accFor(P,cbChar(),CBENV,a):{yes:[],no:[]}; return AUGC[a];}
+const NEEDW={hand:{arm:'a cyberhand',leg:'a cyberfoot'},fore:{arm:'a cyber forearm or a full cyberarm',leg:'a cyber lower leg'},full:{arm:'a full cyberarm',leg:'a full cyberleg'},arm:{arm:'a cyberarm part',leg:'a cyberleg part'},foot:{arm:'a cyberfoot',leg:'a cyberfoot'}};
+function fixPart(cur,need){if(need==='hand'||need==='foot') return cur==='fore'?'forehand':cur==='full'||cur==='gyro'||cur==='forehand'?null:'hand';
+  if(need==='fore') return cur==='hand'?'forehand':cur==='none'?'fore':null; return cur==='full'||cur==='gyro'?null:'full';}
+function augFit(k,a){const kd=limbK(a), L=limbOf(a), cur=CBUI.partOf(L), cy=cbAvail()&&CB.any(L), A=CB.ACC[k];
+  if(NEEDCY[k]){if(NEEDCY[k]===kd&&L.full) return {ok:1,how:'gear'}; const w=kd==='leg'?'a cyberleg':'a full cyberarm'; return {ok:0,short:'needs '+w,why:`Goes in ${w} (${needPg(k)})`,fix:cbAvail()?'full':null};}
+  // a natural hand on a cyber forearm still takes the ordinary hand implants, and so on
+  if(cy&&A&&NATOK.has(k)&&!(A.at==='hand'||A.at==='foot'?CB.hasHand(L):A.at==='fore'?CB.hasFore(L):true)) return {ok:1,how:'gear'};
+  if(cy&&A){if((L.acc||[]).includes(k)) return {ok:1,how:'cb',in:1}; const R=accList(a), y=R.yes.find(x=>x.id===k), n=R.no.find(x=>x.id===k);
+    if(y) return {ok:1,how:'cb',row:y.row,note:A.why||''};
+    const fp=A.at?fixPart(cur,A.at):null; return {ok:0,short:n?n.why.replace(/ \(.*$/,''):'doesn\'t fit',why:n?cap1(n.why):'Doesn\'t fit this limb',fix:fp};}
+  if(NATOK.has(k)||!A) return {ok:1,how:'gear'};
+  const w=(NEEDW[A.at]||NEEDW.full)[kd]; return {ok:0,short:'needs '+w,why:`Goes in ${w}`,fix:cbAvail()?fixPart(cur,A.at):null};}
+// ---------- how a part mixes with the rest of the body (CT p. 49, 56–57; ST p. 17, 43) ----------
+function cyCount(){const P=plan(); let full=0,part=0,hands=0; if(P) LIMBS.forEach(s=>{const L=P.limbs[s]; if(L.full) full++; else {if(L.fore) part++; if(L.hand) hands++;}});
+  const core=(S.gear||[]).filter(g=>g.key==='body:Cyber Limb').reduce((n,g)=>n+(+g.qty||1),0);
+  return {full:full+core,part,hands,torso:!!(P&&P.torso.on),limbs:full+core+(P?LIMBS.filter(s=>{const L=P.limbs[s]; return !L.full&&(L.fore||L.hand);}).length:0)};}
+function pumpEff(){const c=cyCount(); return Math.max(0,100-15*c.full-10*c.part-5*c.hands-(c.torso?20:0));}
+const hasK=k=>(S.gear||[]).some(g=>g.key===k);
+const hasRe=re=>(S.gear||[]).some(g=>re.test(g.key||''));
+function augMix(k){const M=[], c=cyCount(), anyCy=c.full+c.part+c.hands>0||c.torso, isPart=/^aug\|/.test(k);
+  const eff=typeof cyEff==='function'?cyEff():pumpEff(), cuts='15% off for each cyberlimb, 10% for each partial limb, 5% for each cyberhand or foot, 20% for a cybertorso';
+  const pumpTxt=n=>`${n}: its bonuses when it triggers are cut to match how much of you is cyber (${cuts}), rounded down${anyCy?`; your cyber parts leave it at ${eff}%, and the Checklist shows the numbers`:''}. A reaction enhancer halves it, and it doesn't work with move-by-wire (CT p. 56).`;
+  const supraTxt=n=>`${n}: cyber parts cut it the same way as an adrenal pump, which leaves its +1s at 0. With a whole cyberlimb or a cybertorso the sheet takes them off; with only hands, feet or partial limbs the book is unclear (its note says only major replacements make it useless), so the sheet keeps them. No move-by-wire (CT p. 56–57).`;
+  const mine=re=>isPart&&hasRe(re);
+  if(k==='bio:Adrenal Pump'||mine(/^bio:Adrenal Pump/)) M.push(pumpTxt(isPart?'Your adrenal pump':'With cyberware'));
+  if(k==='bio:Suprathyroid Gland'||mine(/^bio:Suprathyroid/)) M.push(supraTxt(isPart?'Your suprathyroid gland':'With cyberware'));
+  if(k==='bio:Enhanced Articulation'||mine(/^bio:Enhanced Articulation/)) M.push(`${isPart?'Your enhanced articulation':'It'} works through the whole body and can't be built into a cyberlimb. Its +1 Reaction is lost once more than two limbs are partly or wholly cyber, or Quickness-enhanced cyberlimbs raise your Reaction (CT p. 56).`);
+  if(k==='bio:Damage Compensator'||mine(/^bio:Damage Compensator/)) M.push(`${isPart?'Your damage compensator':'It'} doesn't work in cyberlimbs or lower damage to them (CT p. 56).`);
+  if(k==='bio:Synthacardium'||mine(/^bio:Synthacardium/)) M.push(`${isPart?'Your synthacardium\'s':'Its'} Athletics dice don't add to bonuses from cyberlimbs (CT p. 57).`);
+  if(/^(bio:Muscle Augmentation|body:Muscle Replacement)$/.test(k)||mine(/^(bio:Muscle Augmentation|body:Muscle Replacement)/)) M.push(`Muscle work covers every muscle group. Each whole cyberlimb takes 20% off the price per point, and off the Essence for muscle replacement, rounded up; prices here already include it${c.full?` (${c.full} cyberlimb${c.full>1?'s':''}: ${Math.min(100,20*c.full)}% off)`:''}. Muscle augmentation's Body Index isn't cut: the book names Essence. Your limbs can end up at different Strengths (CT p. 50, 56–57).`);
+  if(/^body:Bone Lacing/.test(k)||mine(/^body:Bone Lacing/)) M.push(`Bone lacing can't be done in a cyberlimb, and its armor doesn't cover cyberlimbs, only the rest of the body (CT p. 49).`);
+  if(k==='bio:Orthoskin'&&(hasK('body:Dermal Plating')||hasRe(/^body:Dermal Sheath/))) M.push('Orthoskin doesn\'t mix with dermal armor you already have (ST p. 17).');
+  if(k==='body:Move-by-Wire System'&&hasRe(/^bio:(Adrenal Pump|Suprathyroid)/)) M.push('Move-by-wire doesn\'t work with an adrenal pump or suprathyroid gland (CT p. 56–57).');
+  if(/^body:Cyber Weapon Mount|^body:Articulate Arm/.test(k)) M.push(k==='body:Cyber Weapon Mount, external'?'The external mount fits a cyberarm (CT p. 40).':'This mount sits on a cybertorso, off the shoulder or the back (CT p. 40).');
+  if(k==='body:Hydraulic Jack') M.push('Hydraulic jacks only go in a cyberleg (ST p. 43).');
+  if(/^body:Fingertip (ExpertPicks|Needle)/.test(k)) M.push('Needs a fingertip compartment in the same hand (CT p. 29).');
+  return M;}
+function augMixHTML(k){const M=augMix(k); return M.length?`<ul class="shp-amix">${M.map(x=>`<li>${H(x)}</li>`).join('')}</ul>`:'';}
+// ---------- the detail pane ----------
+const aMsg=()=>SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'';
+function augPartHTML(a,p){const kd=limbK(a), L=limbOf(a), cur=CBUI.partOf(L), al=AREAN[a].toLowerCase(), R=p==='none'?null:partRow(a,p), here=cur===p;
+  const nacc=(L.acc||[]).length, lf=left();
+  const act=here?(p==='none'?'':`<button type="button" class="primary" data-augwork="${a}">Build out the ${al}</button>`)
+    :`${cur!=='none'&&nacc?`<span class="note">The ${al} has ${nacc} add-on${nacc>1?'s':''}; any that don't fit the new part come off, and the shop says which.</span>`:''}`+
+     (R&&lf!=null&&R.cost>lf?`<span class="sgwarn">That's ${fmtY(R.cost-lf)} more than you have left (${fmtY(Math.max(0,lf))}).</span>`:'')+
+     `<button type="button" class="primary" data-augpart="${a}|${p}">${p==='none'?`Make the ${al} natural again`:cur==='none'?`Make the ${al} a ${partWord(a,p).toLowerCase()} and build it out`:`Change it to a ${partWord(a,p).toLowerCase()} and build it out`}</button>`;
+  return `<div class="shp-d"><div class="shp-dh"><b>${H(p==='none'?'Natural '+kd:partWord(a,p))}</b><span class="note">${H(AREAN[a])}</span>${here?'<span class="own">Installed</span>':''}</div>`+
+    (R?`<span class="shp-st">${H(R.pg)}${R.ess?` · Essence ${R.ess}`:''}</span>`:'')+
+    `<div class="shp-buy">${R?`<span class="shp-pr">${fmtY(R.cost)}${R.ess?` · Essence ${R.ess}`:''} <span class="pg">${H(R.pg)}</span></span>`:''}${act}${aMsg()}</div>`+
+    `<p class="note">${H((PART_NOTE[p]||{})[kd]||'')}</p>`+(p==='none'?'':augMixHTML('aug|'+a+'|'+p))+`</div>`;}
+// the buy block for an add-on bought into one limb: into the cyber body plan, or why it doesn't fit and what would make it fit
+function augLimbHTML(k,a,f){const it=GEARDB[k], al=AREAN[a].toLowerCase(), lf=left();
+  if(f.in) return `<div class="shp-buy"><span class="own">In your ${H(al)}</span><button type="button" class="ghost" data-augwork="${a}">Open the ${H(al)}'s build-out</button>${aMsg()}</div>`;
+  if(f.ok){const c=f.row?f.row.cost:0; return `<div class="shp-buy"><span class="shp-pr">${fmtY(c)}${f.row&&f.row.ess?` · Essence ${f.row.ess}`:' · no Essence'} <span class="pg">${H(it.pg||'')}</span></span>`+
+    (f.note?`<span class="note">${H(f.note)}</span>`:'')+(lf!=null&&c>lf?`<span class="sgwarn">That's ${fmtY(c-lf)} more than you have left (${fmtY(Math.max(0,lf))}).</span>`:'')+
+    `<button type="button" class="primary" data-augacc="${a}|${H(k)}">Put it in the ${H(al)}</button>${aMsg()}</div>`;}
+  const cur=CBUI.partOf(limbOf(a));
+  return `<div class="shp-buy"><span class="sgwarn">${H(f.why)}. Your ${H(al)}: ${H(CB.word(a,limbOf(a)))}.</span>`+
+    (f.fix?`<button type="button" class="primary" data-augpart="${a}|${f.fix}">${cur==='none'?'Make':'Change'} it to a ${H(partWord(a,f.fix).toLowerCase())} first</button>`:'')+aMsg()+`</div>`;}
+// the cyberlimb items as rows of the shop's list, and the limb part each one is
+var CBPART={'body:Cyberarm or Cyberleg':'full','body:Cyberhand or Cyberfoot':'hand','body:Cyber Forearm or Lower Leg':'fore','body:Cyberarm Gyromount':'gyro'};
+// called from detailHTML in place of its usual buy block; '' keeps the usual one
+function augBlock(k){if(SH.sect!=='ware'||isMag(k)||!GEARDB[k]) return ''; const W=augWhere(k), a=augCtx(k);
+  if(!a&&W.length>1&&W.every(isLimb)){const both=W.some(x=>ARMS.includes(x))&&W.some(x=>LEGS.includes(x));
+    return `<div class="shp-buy"><span class="note">This goes in ${both?'an arm or a leg':ARMS.includes(W[0])?'an arm':'a leg'}. Which one?</span>${W.map(x=>`<button type="button" class="ghost" data-auggo="${x}|${H(k)}">${AREAN[x]}</button>`).join('')}</div>`;}
+  // a cyberlimb item reached from a search: its part is the limb's own row, and enhancements, plating and the magnetic system are set in
+  // the limb's build-out (CT p. 31–32, 37)
+  if(a&&isLimb(a)&&CBPLAN[k]&&cbAvail()){const pk=CBPART[k], L=limbOf(a), al=AREAN[a].toLowerCase(), kd=limbK(a);
+    if(pk) return `<div class="shp-buy"><span class="note">Cyberlimb parts are set on the ${H(al)}'s own rows.</span><button type="button" class="primary" data-shopsel="aug|${a}|${pk}">${H(partWord(a,pk))} for the ${H(al)}</button></div>`;
+    return L.full?`<div class="shp-buy"><span class="note">Set in the ${H(al)}'s build-out.</span><button type="button" class="primary" data-augwork="${a}">Build out the ${H(al)}</button>${aMsg()}</div>`
+      :`<div class="shp-buy"><span class="sgwarn">Goes on a full cyber${kd}. Your ${H(al)}: ${H(CB.word(a,L))}.</span><button type="button" class="primary" data-augpart="${a}|full">Make it a cyber${kd} first</button>${aMsg()}</div>`;}
+  if(a&&isLimb(a)){const f=augFit(k,a); if(f.how==='cb'||!f.ok) return augLimbHTML(k,a,f);}
+  {const it=GEARDB[k], h=[['eye','head:Cybereyes','cybereyes'],['ear','head:Cyberears','cyberears']].find(([f])=>it[f]), gi=h?(S.gear||[]).findIndex(g=>g.key===h[1]):-1;
+   if(gi>=0){const r=it.r?it.r[0]:undefined, e=essAt(it,r); return `<div class="shp-buy"><span class="shp-pr">${fmtY(priceAt(it,r))}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
+     `<span class="note">You have ${h[2]}: add-ons like this go inside them, where some of their Essence is covered (core p. 247).</span><button type="button" class="primary" data-shopworkgi="${gi}">Open your ${h[2]} to add it</button>`+
+     `<button type="button" class="ghost" data-shopadd="${H(k)}">Add it as a separate implant</button>${aMsg()}</div>`;}}
+  if(NEEDCY[k]==='torso'&&!(plan()&&plan().torso.on)) return `<div class="shp-buy"><span class="sgwarn">Goes on a cybertorso (CT p. 40), and you don't have one yet.</span>${cbAvail()?`<button type="button" class="primary" data-augtorso>Add a cybertorso first</button>`:''}${aMsg()}</div>`;
+  return '';}
+function augNotes(k){return SH.sect==='ware'&&!isMag(k)?augMixHTML(k):'';}
+// ---------- the list and the areas column ----------
+var HEADG=[['Skull',k=>k==='body:Cyberskull'],['Eyes',(k,it)=>!!it.eye||/^head:(Cybereyes|Eye |Optical|Electronic Magnification|Retinal Clock|Image Link|BrightLight)/.test(k)],
+  ['Ears',(k,it)=>!!it.ear||/^head:(Cyberears|Ear |.*Hearing|Select Sound)/.test(k)],['Mouth and teeth',k=>/^head:(Oral |Tooth )/.test(k)],
+  ['Data and memory',k=>/jack|Memory|Data |Datasoft|Display Link|Softlink|Encephalon|SPU|Tactical Computer/.test(k)],
+  ['Communications and rigging',k=>/Radio|Telephone|Commlink|Subvocal|Subdermal Speakers|Cybercomm|CRD|Snake-Eyes|CCSS/.test(k)],['Senses and other',()=>true]];
+var BODYG=[['Reflexes and skills',k=>/Reflex|Reaction|Move-by-Wire|Vehicle Control Rig|VCR|Skill/.test(k)],['Muscle, skin and bone',k=>/Muscle|Dermal|Bone Lacing/.test(k)],['Other cyberware',()=>true]];
+function augRowHTML(k,it,a,f){const ba=BIO_AT[k], tg=k.startsWith('bio:')?'Bioware'+(ba?' · '+ba[1]:''):'Cyberware';
+  const W=augWhere(k), at=SH.q?(W.length>1&&W.every(isLimb)?(W.some(x=>ARMS.includes(x))&&W.some(x=>LEGS.includes(x))?'Arm or leg':ARMS.includes(W[0])?'Arm':'Leg'):AREAN[augHome(k)]||''):'';
+  const cbr=f&&f.how==='cb'&&f.row, st=cbr?(f.row.ess?`In a cyberlimb: Essence ${f.row.ess}`:'In a cyberlimb: no Essence')+(it.pg?' · '+it.pg:''):statLine(k,it);
+  return `<button type="button" class="shp-i${SH.sel===k?' on':''}${f&&!f.ok?' dim':''}" data-shopsel="${H(k)}" aria-pressed="${SH.sel===k}"><span class="shp-n">${H(it.n)} <span class="vtag">${H(tg)}</span>${at?` <span class="vtag">${H(at)}</span>`:''}`+
+    `${f&&f.in?` <span class="own">in this ${limbK(a)}</span>`:owned(k)?' <span class="own">owned</span>':''}${f&&!f.ok?` <span class="gmchk">${H(f.short)}</span>`:''}${lgTag(k)}</span>`+
+    `<span class="shp-s">${H(st)}</span><span class="shp-p">${fmtY(cbr?f.row.cost:priceAt(it,it.r?it.r[0]:undefined))}</span></button>`;}
+function augPartRowHTML(a,p){const R=p==='none'?null:partRow(a,p), here=CBUI.partOf(limbOf(a))===p, k='aug|'+a+'|'+p;
+  return `<button type="button" class="shp-i${SH.sel===k?' on':''}" data-shopsel="${H(k)}" aria-pressed="${SH.sel===k}"><span class="shp-n">${H(p==='none'?'Natural '+limbK(a)+' (take the cyber part out)':partWord(a,p))}${here?' <span class="own">installed</span>':''}</span>`+
+    `<span class="shp-s">${H(R?`${R.pg}${R.ess?` · Essence ${R.ess}`:''}`:'Back to flesh and blood')}</span><span class="shp-p">${R?fmtY(R.cost):''}</span></button>`;}
+const grpH=(t,n)=>`<h4 class="shp-ah">${H(t)}${n!=null?` <span>${n}</span>`:''}</h4>`;
+function augHereHTML(a){const I=augHere(a); if(!I.length) return `<p class="note shp-ain">Nothing in your ${H(AREAN[a].toLowerCase())} yet.</p>`;
+  const placed=I.filter(x=>!x.unplaced), un=I.filter(x=>x.unplaced);
+  return `<div class="shp-ain">${placed.length?`<p class="note"><b>In your ${H(AREAN[a].toLowerCase())}:</b> ${placed.map(x=>H(x.n)).join(' · ')}</p>`:''}`+
+    (un.length?`<p class="note">Not placed in a limb yet: ${un.map(x=>`${H(x.n)} <button type="button" class="linkish" data-augloc="${x.gi}|${a}">It's in this ${limbK(a)}</button>`).join(' · ')}</p>`:'')+`</div>`;}
+function augListHTML(L){if(SH.q) return L.length?L.map(([k,it])=>augRowHTML(k,it,null,null)+(MODE==='A'&&SH.sel===k?detailHTML(k):'')).join(''):'<p class="note">No body augments in your books match.</p>';
+  const a=SH.area, row=([k,it],f)=>augRowHTML(k,it,a,f)+(MODE==='A'&&SH.sel===k?detailHTML(k):'');
+  let out=augHereHTML(a)+fbarHTML(augItems(true));
+  if(isLimb(a)){const kd=limbK(a), cur=CBUI.partOf(limbOf(a));
+    if(cbAvail()&&SH.awf.cyber){const P=(kd==='arm'?['full','gyro','fore','hand','forehand']:['full','fore','hand','forehand']).concat(cur==='none'?[]:['none']);
+      out+=grpH(`This ${kd}`)+P.map(p=>augPartRowHTML(a,p)+(MODE==='A'&&SH.sel==='aug|'+a+'|'+p?augPartHTML(a,p):'')).join('');}
+    else if(SH.awf.cyber&&!cbAvail()) out+=`<p class="note">Cyberlimbs you can build out come from Cybertechnology: turn it on under Rules. The core book's cyberlimb is in the list below.</p>`;
+    const WHOLE=new Set(['body:Simple Replacement Limb','body:Cyber Limb']), wl=L.filter(([k])=>WHOLE.has(k)); L=L.filter(([k])=>!WHOLE.has(k));
+    if(wl.length) out+=(cbAvail()&&SH.awf.cyber?'':grpH(`This ${kd}`))+wl.map(x=>row(x,{ok:1,how:'gear'})).join('');
+    const F=L.map(x=>[x,augFit(x[0],a)]), yes=F.filter(([,f])=>f.ok), no=F.filter(([,f])=>!f.ok);
+    if(yes.length) out+=grpH(`Fits your ${AREAN[a].toLowerCase()} now`,yes.length)+yes.map(([x,f])=>row(x,f)).join('');
+    if(no.length) out+=grpH('Needs a cyber part first',no.length)+no.map(([x,f])=>row(x,f)).join('');
+    if(SH.awf.bio) out+=`<p class="note shp-anote">Looking for bioware? Almost all of it works through the whole body rather than one limb, so it's under Whole body. Nothing in the books stops bioware and cyberware sharing a limb, but some bioware works less well with cyberlimbs (CT p. 56–57).</p>`;
+    return out;}
+  const G=a==='head'?HEADG:a==='body'?BODYG:[['Cyberware',()=>true]], cy=L.filter(([k])=>!k.startsWith('bio:')), bio=L.filter(([k])=>k.startsWith('bio:'));
+  const seen=new Set(); G.forEach(([t,test])=>{const g=cy.filter(([k,it])=>!seen.has(k)&&test(k,it)); g.forEach(([k])=>seen.add(k)); if(g.length) out+=grpH(t,g.length)+g.map(x=>row(x,null)).join('');});
+  if(bio.length) out+=grpH(a==='head'?'Bioware: brain and neck':a==='torso'?'Bioware: heart, lungs and organs':'Bioware',bio.length)+bio.map(x=>row(x,null)).join('');
+  if(!L.length) out+='<p class="note">Nothing here with those filters.</p>';
+  return out;}
+function augNavHTML(){const sub=a=>{const P=plan(); if(isLimb(a)&&P&&CB.any(P.limbs[a])) return CB.word(a,P.limbs[a]); const I=augHere(a), n=I.filter(x=>!x.unplaced).length, u=I.length-n; return n?n+' in it':u?u+' to place':'';};
+  return `<nav class="shp-nav shp-anav" aria-label="Body areas"><div class="shp-atop"><button type="button" class="ghost shp-aback" data-augback>‹ All gear</button>`+
+    `<div class="shp-awf" role="group" aria-label="Show">${[['cyber','Cyberware'],['bio','Bioware']].map(([v,l])=>`<button type="button" class="shp-vc" data-augwf="${v}" aria-pressed="${!!SH.awf[v]}">${l}</button>`).join('')}</div></div>`+
+    `<div class="shp-alist">${AREAS.map(([a,l])=>{const s=sub(a), on=!SH.q&&SH.area===a; return `<button type="button" class="shp-c${on?' on':''}" data-augarea="${a}" aria-pressed="${on}"><span>${H(l)}</span>${s?`<span class="shp-asub">${H(s)}</span>`:''}</button>`;}).join('')}</div></nav>`;}
+// ---------- actions ----------
+function augFocus(a){window.CB_FOCUS=a; requestAnimationFrame(()=>{const c=document.querySelector(`#shopWork .cb-card[data-cbside="${a}"]`); if(c) c.scrollIntoView({block:'start'});});}
+function augWork(a){const gi=cbGi(); if(gi<0) return; window.CB_FOCUS=a; work(gi); augFocus(a);}
+function augSetPart(a,p){if(!cbOn()) S.cbody=CB.defPlan(); const al=AREAN[a].toLowerCase(), was=(S.cbody.limbs[a].acc||[]).slice();
+  CBUI.apply(S.cbody,'limbs.'+a+'.part',p); render(); const now=cbOn()?(S.cbody.limbs[a].acc||[]):[], off=was.filter(id=>!now.includes(id)).map(id=>(GEARDB[id]||{}).n||id);
+  const lf=left(), tail=(off.length?` These no longer fit, so they came off: ${off.join(', ')}.`:'')+(lf!=null&&lf<0?` You're now ${fmtY(-lf)} over your Resources.`:'');
+  if(p==='none'){SH.msg=`Your ${al} is natural again.`+tail; SH.sel=null; draw(); return;}
+  const gi=cbGi(); if(gi<0){SH.msg='The cyber body could not be started.'; draw(); return;}
+  SH.msg=`Your ${al} is now a ${partWord(a,p).toLowerCase()}.`+tail; augWork(a);}
+function augAddAcc(a,k){if(!cbOn()) return; const L=S.cbody.limbs[a], it=GEARDB[k]; if(!L||!it) return; L.acc.push(k); render();
+  const ok=(S.cbody.limbs[a].acc||[]).includes(k), lf=left(); SH.msg=ok?`Put ${it.n} in your ${AREAN[a].toLowerCase()}.`+(lf!=null&&lf<0?` You're now ${fmtY(-lf)} over your Resources.`:''):`${it.n} doesn't fit there.`; draw();}
 // buying choices the page offers on the gear row, offered before Add instead: cyberware grade (CT p. 44) and cultured bioware
 function gradeOK(it){return typeof gradeable==='function'&&typeof CYBER_GRADES!=='undefined'&&gradeable(it)&&!!booksOn().ct&&it.bi==null;}
 function cultOK(it){return it&&it.bi!=null&&!it.neural;}
@@ -363,7 +569,7 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     `<div class="shp-dh"><b>${H(it.n)}</b>${owned(k)?'<span class="own">You own one</span>':''}</div>`+
     `<span class="shp-st">${H(statLine(k,it))}</span>`+
     // buying comes first, right under the stat line; the write-up follows, so a long description never pushes Add out of reach
-    (cbPlanned(k)?cbBuyHTML(k):(`<div class="shp-buy">`+
+    (augBlock(k)||(cbPlanned(k)?cbBuyHTML(k):(`<div class="shp-buy">`+
     (it.r&&!bad?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
     gradeHTML(it)+cultHTML(it)+
     // ammo and spare clips say what they're for before Add (2026-11-30): a class of gun for rounds, a gun model for clips (core p. 241)
@@ -375,12 +581,12 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     (bad?`<span class="sgwarn">Over rating 6, so not while you're building (p. 46).</span>`:`<button type="button" class="primary" data-shopadd="${H(k)}">${build?'Add and build it out':'Add to runner'}</button>`)+
     (typeof spareOK==='function'&&spareOK(k)&&!bad?`<button type="button" class="ghost" data-shopspare="${H(k)}">Buy a spare (not installed)</button>`:'')+
     (mpcpCheck(it)?`<span class="sgwarn">MPCP ${it.mpcp} is above 6. Check with your GM, since gear is capped at rating 6 at creation (p. 46).</span>`:'')+
-    (SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`))+
+    (SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`)))+augNotes(k)+
     ((typeof itemDescHTML==='function'&&itemDescHTML(k))||(it.s&&!DSTAT[k]?`<span class="note">${H(it.s)}</span>`:''))+`</div>`;}
 function rowHTML(k,it){if(isMag(k)) return magRowHTML(k,it); return `<button type="button" class="shp-i${SH.sel===k?' on':''}${over6(it)?' dim':''}" data-shopsel="${H(k)}" aria-pressed="${SH.sel===k}"><span class="shp-n">${H(it.n)}${(t=>t?` <span class="vtag${t.dr?' dr':''}">${H(t.tag)}</span>`:'')(tagOf(k,it))}${owned(k)?' <span class="own">owned</span>':''}${lgTag(k)}${mpcpCheck(it)?' <span class="gmchk">GM check</span>':''}${left()!=null&&priceAt(it,it.r?it.r[0]:undefined)>left()?' <span class="gmchk">more than you have</span>':''}</span><span class="shp-s">${H(statLine(k,it))}</span><span class="shp-p">${fmtY(priceAt(it,it.r?it.r[0]:undefined))}</span></button>`;}
 // what a redraw keeps: the scroll of the list, the build-out and the sections, unless the view, section or search changed
 const SCROLLERS=['.shp-l','#shopWork','.shp-nav','.shp-d'];
-function viewKey(){return SH.work!=null?'work:'+SH.work:'list:'+(SH.q?'q:'+SH.q:SH.sect);}
+function viewKey(){return SH.work!=null?'work:'+SH.work:'list:'+(SH.q?'q:'+SH.q:SH.sect==='ware'?'ware:'+SH.area:SH.sect);}
 // going into a build-out remembers where the list was, so Back to the list returns there
 function keepScroll(p){const k=viewKey(), old=SH.lastView, at={}; if(p) SCROLLERS.forEach(q=>{const e=p.querySelector(q); if(e) at[q]=e.scrollTop;});
   if(p&&/^list:/.test(old)&&/^work:/.test(k)) SH.listMem={key:old,at};
@@ -389,7 +595,7 @@ function keepScroll(p){const k=viewKey(), old=SH.lastView, at={}; if(p) SCROLLER
     if(use&&sh) SCROLLERS.forEach(q=>{const e=sh.querySelector(q); if(e&&use[q]) e.scrollTop=use[q];});};}
 // the shop control that had focus, found again after a redraw (the search box looks after itself)
 function focusKey(p){const a=document.activeElement; if(!p||!a||!p.contains(a)||a.id==='shopQ'||a.closest('#b2item')) return null;
-  for(const n of ['shopsel','shopsect','shopadd','shopspare','shopspell','shoppower','shopwork','shopgo','shop','vf','kf','ff','ffopen','ffoff']) if(a.dataset&&a.dataset[n]!=null) return '[data-'+n+'="'+CSS.escape(a.dataset[n])+'"]';
+  for(const n of ['shopworkgi','augarea','augwf','augpart','augacc','augwork','auggo','augback','augloc','augtorso','shopsel','shopsect','shopadd','shopspare','shopspell','shoppower','shopwork','shopgo','shop','vf','kf','ff','ffopen','ffoff']) if(a.dataset&&a.dataset[n]!=null) return '[data-'+n+'="'+CSS.escape(a.dataset[n])+'"]';
   return a.id?'#'+CSS.escape(a.id):null;}
 // building out inside the shop: a redraw of the sheet (a program or option ticked) only updates the money and the name, so the build-out stays put
 function drawLight(p){const c=S._calc||{}, pill=p.querySelector('.shp-h .pill'); if(pill&&c.resLeft!=null){pill.textContent=fmt(c.resLeft)+'¥ left'; pill.classList.toggle('bad',c.resLeft<0);}
@@ -401,27 +607,28 @@ function draw(){let p=$('b2shop');
   if(SH.work!=null&&!(IPS().open&&IPS().gi===SH.work)){SH.work=null; panelHome();}
   if(!SH.open){if(p) p.hidden=true; document.body.classList.remove('b2shopon'); panelHome(); SH.lastView=''; SH.listMem=null; return;}
   if(!p){p=document.createElement('div'); p.id='b2shop'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','Shop'); p.className='shop-'+MODE; document.body.appendChild(p);}
-  const L=items(), shown=L.slice(0,120), c=S._calc||{};
-  if(!sects().some(x=>x[0]===SH.sect)) SH.sect='weap';
-  const nav=sects().map(([k,l])=>`<button type="button" class="shp-c${!SH.q&&SH.sect===k?' on':''}" data-shopsect="${k}">${l}</button>`).join('');
-  const list=shown.map(([k,it])=>rowHTML(k,it)+(MODE==='A'&&SH.sel===k?detailHTML(k):'')).join('')||(!SH.q&&(SH.sect==='rig'||(SH.kf[SH.sect]||'all')!=='all')?'<p class="note">Nothing of that kind in your books. Try another filter.</p>':'<p class="note">Nothing in your books matches.</p>');
+  AUGC={}; if(!sects().some(x=>x[0]===SH.sect)) SH.sect='weap';
+  const aug=SH.sect==='ware', L=aug?augItems():items(), shown=L.slice(0,120), c=S._calc||{};
+  const nav=aug?augNavHTML():sects().map(([k,l])=>`<button type="button" class="shp-c${!SH.q&&SH.sect===k?' on':''}" data-shopsect="${k}">${l}</button>`).join('');
+  const list=aug?augListHTML(L):shown.map(([k,it])=>rowHTML(k,it)+(MODE==='A'&&SH.sel===k?detailHTML(k):'')).join('')||(!SH.q&&(SH.sect==='rig'||(SH.kf[SH.sect]||'all')!=='all')?'<p class="note">Nothing of that kind in your books. Try another filter.</p>':'<p class="note">Nothing in your books matches.</p>');
   const magS=!SH.q&&(SH.sect==='spells'||SH.sect==='powers'), bp=budgetPill();
   const res=magS?(bp?`<span class="pill">${H(bp)} ${SH.sect==='powers'?'Power Points':(S.established&&!S.entering?'':'Force Points')}</span>`:''):c.resLeft!=null?`<span class="pill${c.resLeft<0?' bad':''}">${fmt(c.resLeft)}¥ left</span>`:'';
   const qv=$('shopQ'), hadQ=qv&&document.activeElement===qv, pos=hadQ?qv.selectionStart:0;
-  p.innerHTML=`<div class="shp-h"><h2>${magS?(SH.sect==='powers'?'Adept powers':'Spells'):'Shop'}</h2><input id="shopQ" type="search" aria-label="Search every item in your books" placeholder="Search every item in your books" value="${H(SH.q)}">${res}<button type="button" class="ghost shp-x" data-shop="close" aria-label="Close the shop">×</button></div>`+
+  const qph=aug?'Search body augments':'Search every item in your books';
+  p.innerHTML=`<div class="shp-h${aug?' shp-hw':''}"><h2>${aug?'Body Augment Shop':magS?(SH.sect==='powers'?'Adept powers':'Spells'):'Shop'}</h2><input id="shopQ" type="search" aria-label="${qph}" placeholder="${qph}" value="${H(SH.q)}">${res}<button type="button" class="ghost shp-x" data-shop="close" aria-label="Close the shop">×</button></div>`+
     `<p class="note shp-f">Books in play${magS?(creating()&&SH.sect==='spells'?' · Force 6 at most while you build':''):(creating()?' · ratings 6 at most · list prices while you build':'')}</p>`+
-    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l">${suggHTML(L)}${vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])}${kfHTML()}${list}${SH.sect==='spells'?`<p class="note shp-conj">Looking for summoning? In SR2 spirits aren't called with a spell: a magician summons them with the Conjuring skill (shamans nature spirits, mages elementals; core p. 139–144). Add Conjuring on the Skills step; Game night's Magic tab has Spirits.</p>`:''}${L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?detailHTML(SH.sel):'<div class="shp-d"><span class="note">Pick an item to see its numbers and add it.</span></div>'):''}</div>`;
+    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l${aug?' shp-augl':''}">${suggHTML(L)}${aug?'':vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])+kfHTML()}${list}${SH.sect==='spells'?`<p class="note shp-conj">Looking for summoning? In SR2 spirits aren't called with a spell: a magician summons them with the Conjuring skill (shamans nature spirits, mages elementals; core p. 139–144). Add Conjuring on the Skills step; Game night's Magic tab has Spirits.</p>`:''}${!aug&&L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?(/^aug\|/.test(SH.sel)?augPartHTML(...SH.sel.split('|').slice(1)):detailHTML(SH.sel)):`<div class="shp-d${aug?' shp-dempty':''}"><span class="note">${aug?'Pick a part to see what it costs, where it goes and how it mixes with the rest of the body.':'Pick an item to see its numbers and add it.'}</span></div>`):''}</div>`;
   // game terms in the item's write-up are tappable, as in the build-outs (glossApply, b2item.js)
   if(window.SR2IP&&SR2IP.gloss) SR2IP.gloss(p);
   if(SH.work!=null){const body=p.querySelector('.shp-b'); if(body) body.outerHTML=workHTML(); const P=$('b2item'), w=$('shopWork'); if(P&&w){w.appendChild(P); P.classList.add('ip-inline'); document.body.classList.add('b2shopwork');}}
   p.hidden=false; document.body.classList.add('b2shopon'); restore();
   if(fk){const e=p.querySelector(fk); if(e&&document.activeElement!==e) e.focus({preventScroll:true});}
   if(hadQ){const n=$('shopQ'); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){}}}
-function open(sect,q){SH.open=true; SH.fopen=false; if(sect&&sect!==SH.sect) SH.ff={}; if(sect) SH.sect=sect; SH.q=q||''; SH.sel=null; SH.msg=''; if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close(); draw(); const f=$('shopQ'); if(f) f.focus();}
+function open(sect,q){SH.open=true; SH.fopen=false; if(sect&&sect!==SH.sect){SH.ff={}; if(sect==='ware') SH.prevSect=SH.sect;} if(sect) SH.sect=sect; SH.q=q||''; SH.sel=null; SH.msg=''; if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close(); draw(); const f=$('shopQ'); if(f) f.focus();}
 function close(){leaveWork(); SH.open=false; draw(); const b=$(SH.from||'shopOpen')||$('shopOpen'); if(b&&!b.hidden) b.focus();}
 // opened from a Suggested gear card: say it's a suggestion and offer everything in the section (the player, 2026-12-01)
 function suggHTML(L){if(!SH.sugg) return ''; const narrowed=!!SH.q||(SH.kf[SH.sect]&&SH.kf[SH.sect]!=='all'); if(!narrowed) return '';
-  const tot=SH.sect==='rig'&&typeof rigAll==='function'?rigAll().length:secAll(SH.sect).length, sn=(sects().find(x=>x[0]===SH.sect)||['',''])[1];
+  const tot=SH.sect==='ware'?augAll().length:SH.sect==='rig'&&typeof rigAll==='function'?rigAll().length:secAll(SH.sect).length, sn=(sects().find(x=>x[0]===SH.sect)||['',''])[1];
   return `<div class="shp-sugg" role="note"><span>Suggested for <b>${H(SH.sugg)}</b>: ${L.length} of ${tot} in ${H(sn)}. There's more to choose from.</span><button type="button" class="ghost" data-shopsuggall>Show everything in ${H(sn)}</button></div>`;}
 function shopForDef(k){SH.forv=SH.forv||{}; if(SH.forv[k]!=null) return SH.forv[k]; const O=forOpts(k); return O.mine.length===1?O.mine[0][0]:'';}
 function add(k,o){o=o||{}; const it=GEARDB[k]; if(!it) return; const cat=k.split(':')[0];
@@ -435,6 +642,7 @@ function add(k,o){o=o||{}; const it=GEARDB[k]; if(!it) return; const cat=k.split
   let gi=-1; (S.gear||[]).forEach((g,i)=>{if(g.key===k) gi=i;});
   // a spare (rulings T-15): the same purchase under its spare key, so it has no Essence or effects
   if(gi>=0&&o.spare&&typeof spareKey==='function'){S.gear[gi].key=spareKey(k); render(); const lf2=left(); SH.msg=`Added a spare ${it.n}, not installed: no Essence or effects until it is.`+(lf2!=null&&lf2<0?` You're now ${fmtY(-lf2)} over your Resources.`:''); draw(); return;}
+  if(gi>=0&&SH.sect==='ware'){const a=augCtx(k), W=augWhere(k); if(a&&isLimb(a)&&W.length>1&&W.includes(a)){S.gear[gi].loc=a; render();}}
   if(gi>=0){const g1=S.gear[gi]; let ch=false; if(gradeOK(it)&&SH.grade&&SH.grade!=='std'){g1.grade=SH.grade; ch=true;} if(cultOK(it)&&SH.cult){g1.cultured=true; ch=true;} if(ch) render();}
   const g=S.gear[gi], lf=left(); SH.msg=`Added ${it.n} to Your gear.`+(lf!=null&&lf<0?` You're now ${fmtY(-lf)} over your Resources.`:'');
   if(g&&window.SR2IP&&['deck','veh','gun','hb','arm','cb'].includes(kind(g))){if(MODE==='B'){work(gi);} else {close(); SR2IP.open(gi,'build');}} else draw();}
@@ -458,6 +666,16 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
     if(gi<0){SH.msg='The cyber body could not be started.'; draw(); return;}
     const lf=left(); SH.msg='Your cyber body is ready to build out.'+(lf!=null&&lf<0?` You're now ${fmtY(-lf)} over your Resources.`:'');
     if(MODE==='B') work(gi); else {close(); SR2IP.open(gi,'build');} return;}
+  const ab=t.closest('#b2shop [data-augback]'); if(ab){SH.sect=SH.prevSect&&SH.prevSect!=='ware'?SH.prevSect:'weap'; SH.q=''; SH.sel=null; SH.msg=''; SH.ff={}; SH.sugg=''; draw(); const f=document.querySelector('#b2shop .shp-c.on'); if(f) f.focus({preventScroll:true}); return;}
+  const awf=t.closest('#b2shop [data-augwf]'); if(awf){const v=awf.dataset.augwf, o=v==='bio'?'cyber':'bio'; SH.awf[v]=!SH.awf[v]; if(!SH.awf[v]&&!SH.awf[o]) SH.awf[o]=true; if(SH.sel&&!/^aug\|/.test(SH.sel)&&!augItems().some(([k])=>k===SH.sel)) SH.sel=null; draw(); return;}
+  const aa=t.closest('#b2shop [data-augarea]'); if(aa){SH.area=aa.dataset.augarea; SH.q=''; SH.sel=null; SH.msg=''; SH.ff={}; SH.fopen=false; SH.sugg=''; draw(); return;}
+  const ag=t.closest('#b2shop [data-auggo]'); if(ag){const i=ag.dataset.auggo.indexOf('|'), k=ag.dataset.auggo.slice(i+1); SH.area=ag.dataset.auggo.slice(0,i); SH.sel=CBPART[k]&&cbAvail()?'aug|'+SH.area+'|'+CBPART[k]:k; SH.q=''; SH.ff={}; SH.sugg=''; SH.msg=''; draw(); return;}
+  const ap=t.closest('#b2shop [data-augpart]'); if(ap){const [a,pt]=ap.dataset.augpart.split('|'); augSetPart(a,pt); return;}
+  const aw=t.closest('#b2shop [data-augwork]'); if(aw){augWork(aw.dataset.augwork); return;}
+  const ac=t.closest('#b2shop [data-augacc]'); if(ac){const i=ac.dataset.augacc.indexOf('|'); augAddAcc(ac.dataset.augacc.slice(0,i),ac.dataset.augacc.slice(i+1)); return;}
+  const al=t.closest('#b2shop [data-augloc]'); if(al){const [gi,a]=al.dataset.augloc.split('|'); if(S.gear[+gi]){S.gear[+gi].loc=a; render(); SH.msg=`${nm(S.gear[+gi])}: placed in your ${AREAN[a].toLowerCase()}.`;} draw(); return;}
+  if(t.closest('#b2shop [data-augtorso]')){if(!cbOn()) S.cbody=CB.defPlan(); S.cbody.torso.on=true; render(); const lf=left(); SH.msg='Added a cybertorso.'+(lf!=null&&lf<0?` You're now ${fmtY(-lf)} over your Resources.`:''); draw(); return;}
+  const wg=t.closest('#b2shop [data-shopworkgi]'); if(wg){const gi=+wg.dataset.shopworkgi; if(S.gear[gi]) work(gi); return;}
   const wk=t.closest('[data-shopwork]'); if(wk){let gi=-1; (S.gear||[]).forEach((g,i)=>{if(g.key===wk.dataset.shopwork) gi=i;}); if(gi>=0) work(gi); return;}
   if(SH.work!=null&&!IPS().open){draw(); return;}
   if(SH.work!=null) return;
@@ -465,13 +683,13 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
   // spell filters: one choice per group, tap it again to drop it; the picked spell stays open while it's still in the list
   const fo=t.closest('#b2shop [data-ffopen]'); if(fo){SH.fopen=!SH.fopen; draw(); const b=document.querySelector(SH.fopen?'#shpFpop [data-ff]':'#b2shop [data-ffopen]'); if(b) b.focus({preventScroll:true}); return;}
   const fc=t.closest('#b2shop [data-ffclose]'); if(fc){fclose(true); return;}
-  const fx=t.closest('#b2shop [data-ffoff]'); if(fx){const id=fx.dataset.ffoff; if(id==='vwhere') SH.vwhere='all'; else delete SH.ff[id.slice(3)]; if(SH.sel&&!items().some(([k])=>k===SH.sel)) SH.sel=null; draw();
+  const fx=t.closest('#b2shop [data-ffoff]'); if(fx){const id=fx.dataset.ffoff; if(id==='vwhere') SH.vwhere='all'; else delete SH.ff[id.slice(3)]; if(SH.sel&&!/^aug\|/.test(SH.sel)&&!(SH.sect==='ware'?augItems():items()).some(([k])=>k===SH.sel)) SH.sel=null; draw();
     const b=document.querySelector('#b2shop [data-ffoff]')||document.querySelector('#b2shop [data-ffopen]'); if(b) b.focus({preventScroll:true}); return;}
   const ff=t.closest('#b2shop [data-ff]'); if(ff){const v=ff.dataset.ff; if(v==='clear') SH.ff={}; else {const [g,x]=v.split(':'); SH.ff[g]=SH.ff[g]===x?'':x;}
-    if(SH.sel&&!items().some(([k])=>k===SH.sel)) SH.sel=null; draw();
+    if(SH.sel&&!/^aug\|/.test(SH.sel)&&!(SH.sect==='ware'?augItems():items()).some(([k])=>k===SH.sel)) SH.sel=null; draw();
     if(v==='clear'){const b=document.querySelector('#b2shop [data-kf][aria-pressed="true"]'); if(b) b.focus({preventScroll:true});} return;}
   const vf=t.closest('#b2shop [data-vf]'); if(vf){const [a,v]=vf.dataset.vf.split(':'); if(a==='who'){SH.ff={}; SH.fopen=false;} SH['v'+a]=v; SH.sel=null; draw(); return;}
-  const s=t.closest('[data-shopsect]'); if(s){SH.sect=s.dataset.shopsect; SH.q=''; SH.ff={}; SH.fopen=false; SH.sugg=''; SH.sel=null; SH.msg=''; draw(); return;}
+  const s=t.closest('[data-shopsect]'); if(s){if(s.dataset.shopsect==='ware'&&SH.sect!=='ware') SH.prevSect=SH.sect; SH.sect=s.dataset.shopsect; SH.q=''; SH.ff={}; SH.fopen=false; SH.sugg=''; SH.sel=null; SH.msg=''; draw(); return;}
   const i=t.closest('[data-shopsel]'); if(i){const k=i.dataset.shopsel; SH.sel=SH.sel===k&&MODE==='A'?null:k; SH.rate=null; SH.grade='std'; SH.cult=false; SH.msg=''; draw();
     if(e.detail===0&&SH.sel){const d=document.querySelector('#b2shop .shp-d #shopRate,#b2shop .shp-d [data-shopadd]'); if(d) d.focus();} return;}
   const ad=t.closest('[data-shopadd]'); if(ad){add(ad.dataset.shopadd); return;}
@@ -519,8 +737,9 @@ function mount(){const bi=$('biLine'); if(!bi||$('shopTop')) return; const t=doc
 // the browse buttons show only for runners who can use them
 function magButtons(){const a=$('spellShop'), b=$('powerShop'); if(a) a.hidden=!canCast(); if(b) b.hidden=!isAdept(); const r=$('spellShopRow'); if(r) r.hidden=!canCast()&&!isAdept();}
 const R0=render; render=function(){R0.apply(this,arguments); try{mount(); drawTop(); magButtons(); if(SH.open) draw();}catch(e){console.error(e);}};
+// set before the first render, so the Gear step's Body Augment Shop button shows from the start. refresh(): for checks that change the
+// sheet through window.__sr2.render, which skips the wrapped render
+window.SR2SHOP={open,close,SH,fxLine,workOn:gi=>{open('ware'); work(gi);},openArea:a=>{SH.area=a; open('ware');},augWhere,augFit:(k,a)=>{AUGC={}; return augFit(k,a);},augHere,pumpEff,cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 mount(); render();
-// refresh(): for checks that change the sheet through window.__sr2.render, which skips the wrapped render
 window.SR2IP_GUNS=true;
-window.SR2SHOP={open,close,SH,fxLine,workOn:gi=>{open('ware'); work(gi);},cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 })();

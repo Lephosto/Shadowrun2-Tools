@@ -661,7 +661,7 @@ function whyReactRows(T){const qb=bioAug('quick'), q=attrEff('quick')+qb, ib=bio
   let sum=base; const add=(k,s,n)=>{if(n){L.push([k,s,SIGN(n)]); sum+=n;}};
   add('Lasting injury','core p. 113–114',-Math.max(0,Math.floor(+((S.inj||{}).rea)||0)));
   add('Asceticism ordeal','initiation',-ascLoss('rea'));
-  add('Suprathyroid Gland',gpg('bio:Suprathyroid Gland'),has('bio:Suprathyroid Gland')?1:0);
+  add('Suprathyroid Gland',gpg('bio:Suprathyroid Gland'),(typeof supraBonus==='function'?supraBonus():(has('bio:Suprathyroid Gland')?1:0)));
   if(adeptOn()) add('Increased Reaction','adept power · '+powPg('incReaction'),S.powers.filter(p=>p.type==='incReaction').reduce((a,p)=>a+(+p.n||0),0));
   const wr=whyWired(), bo=gearLevel('body:Boosted Reflexes'), re=gearLevel('body:Reaction Enhancer');
   add('Wired Reflexes '+wr,gpg('body:Wired Reflexes'),2*wr); add('Boosted Reflexes '+bo,gpg('body:Boosted Reflexes'),[0,0,1,2][bo]||0); add('Reaction Enhancer '+re,gpg('body:Reaction Enhancer'),re);
@@ -698,7 +698,7 @@ function whyBody(){const n=attrNow('body'), rm=(R().mod||{}).body||0, inj=Math.m
   const ti=has('body:Bone Lacing, Titanium'), al=has('body:Bone Lacing, Aluminum'), pl=has('body:Bone Lacing, Plastic');
   if(ti||al||pl) add('Bone Lacing, '+(ti?'Titanium':al?'Aluminum':'Plastic'),gpg('body:Bone Lacing, Titanium'),ti?2:1);
   const ds=gearLevel('body:Dermal Sheath'); add('Dermal Sheath '+ds,gpg('body:Dermal Sheath'),ds?ds+1:0);
-  add('Suprathyroid Gland',gpg('bio:Suprathyroid Gland'),has('bio:Suprathyroid Gland')?1:0);
+  add('Suprathyroid Gland',gpg('bio:Suprathyroid Gland'),(typeof supraBonus==='function'?supraBonus():(has('bio:Suprathyroid Gland')?1:0)));
   const dp=gearLevel('body:Dermal Plating'); add('Dermal Plating '+dp,gpg('body:Dermal Plating'),dp);
   const ab=augAttr('body'); if(sum!==ab) L.push([typeof cbOn==='function'&&cbOn()?'Cyberlimbs':'Other','',SIGN(ab-sum)]);
   L.push(['Body','',String(ab),'t']);

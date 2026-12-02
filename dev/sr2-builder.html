@@ -1260,6 +1260,7 @@ function spareKey(k){const sk='spare:'+k, it=GEARDB[k]; if(!GEARDB[sk]&&it) GEAR
 function gelOK(it){return !!it&&it.cat==='armor'&&/^\+?\d+\/\+?\d+/.test(it.s||'')&&!/Hardened/.test(it.s||'');}
 const KEYFIX={'elec:BattleTac Master Unit':'elec:Tacticom Master Unit','elec:BattleTac Portable Master Unit':'elec:Tacticom Portable Master Unit','elec:BattleTac Personal Comm Unit':'elec:Tacticom Personal Comm Unit'}; // FoF p. 58 units are the Phillips Tacticom, not BattleTac
 function syncGear(){S.gear.forEach(g=>{if(g&&KEYFIX[g.key]) g.key=KEYFIX[g.key]; if(g&&/^spare:/.test(g.key||'')) spareKey(g.key.slice(6));}); vehSync(); gunSplit(); if(typeof cbSync==='function') cbSync(); deckEnforce(); S.gear.forEach(g=>{const it=g.key&&GEARDB[g.key]; if(!it) return; if(WSTAT[g.key]) migrateAcc(g); const r=it.r?Math.min(it.r[1],Math.max(it.r[0],+g.r||it.r[0])):0; g.r=it.r?r:undefined; g.cat=it.cat; g.name=it.n+(it.r?` (${it.r[2]} ${r})`:''); g.cost=gv(it.c,r); g.ess=+gv(it.e,r)||0;
+  if(MUSCLE_CY[g.key]&&r){const n=muscleN(g); g.cyN=n; if(n>0){const f=Math.max(0,1-.2*n); g.cost=r*Math.ceil(gv(it.c,r)/r*f-1e-9); if(g.ess>0) g.ess=r*Math.ceil(g.ess/r*f*100-1e-9)/100;}}
   if(it.bi!=null){g.bi=+gv(it.bi,r)||0; if(g.cultured&&!it.neural){g.bi=Math.round(g.bi*.75*1000)/1000; g.cost*=4;} g.ess=0;}
   else if(g.grade&&g.grade!=='std'&&CYBER_GRADES[g.grade]&&gradeable(it)){const G=CYBER_GRADES[g.grade]; g.cost=g.cost*G[2]; if(g.ess>0) g.ess=Math.max(.05,Math.ceil(g.ess*G[1]*100-1e-9)/100); g.name+=' · '+G[0];}
   else if(g.grade) g.grade='std';
@@ -3107,7 +3108,7 @@ return {SIDES,ACC,defPlan,defLimb,calc,clamp,options,accFor,word,hasHand,hasFore
 /*@end:cyberbody*/
 /*@shared:cyberbody_ui*/
 // ---------- Cyber body planner view (shared by both tools) ----------
-// cbView(P,C,E,opts) returns HTML. Controls carry data-cb="path.to.field" (select/checkbox), data-cbadd="side" (select), data-cbdel="side|index" (button).
+// cbView(P,C,E,opts) returns HTML; opts.focus ('la', 'torso'...) rings that card, which carries data-cbside. Controls carry data-cb="path.to.field" (select/checkbox), data-cbadd="side" (select), data-cbdel="side|index" (button).
 const CBUI=(()=>{
 const h=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const yen=n=>Math.round(n).toLocaleString('en-US')+'¥';
@@ -3137,10 +3138,10 @@ function view(P,C,E,o){o=o||{}; const R=CB.calc(P,C,E);
    extra+=(L.acc.length?`<ul class="cb-acc">${L.acc.map((id,i)=>{const it=E.item(id), a=CB.ACC[id]; const row=R.rows.filter(x=>x.where===label&&x.n===it.n).pop()||{};
       return `<li><div><b>${h(it.n)}</b> <span class="cb-n">${yen(row.cost||0)}${row.ess?` · ${row.ess} Ess`:' · no Essence'} · ${h(it.pg||'')}</span>${a.why?`<span class="cb-w">${h(a.why)}</span>`:''}</div><button type="button" class="cb-x" data-cbdel="${s}|${i}" aria-label="Remove ${h(it.n)}">×</button></li>`;}).join('')}</ul>`:'')
      +(o.addList?cbAddList(s,k,A):(A.yes.length?`<label class="cb-f"><span>Add to this ${k}</span><select data-cbadd="${s}"><option value="">Choose…</option>${A.yes.map(y=>`<option value="${h(y.id)}">${h(y.it.n)} · ${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Ess`:''}</option>`).join('')}</select></label>`:''));}
-  return `<article class="cb-card${CB.any(L)?' on':''}"><header><b>${h(label)}</b><span class="cb-n">${h(CB.word(s,L))}</span></header><div class="cb-grid">${body}</div>${extra}</article>`;};
+  return `<article class="cb-card${CB.any(L)?' on':''}${o.focus===s?' focus':''}" data-cbside="${s}"><header><b>${h(label)}</b><span class="cb-n">${h(CB.word(s,L))}</span></header><div class="cb-grid">${body}</div>${extra}</article>`;};
  const arms=CB.SIDES.filter(x=>x[2]==='arm').map(card).join(''), legs=CB.SIDES.filter(x=>x[2]==='leg').map(card).join('');
  const pairSel=(k,f,lab)=>{const [a,b]=k==='arm'?['la','ra']:['ll','rl']; if(!(P.limbs[a].full&&P.limbs[b].full)) return `<p class="cb-note">${h(lab)}: needs a full cyber${k} on both sides (CT p. 51).</p>`; return `<div class="cb-grid">${sel(f,lab+' (per pair, both limbs)',CB.options(P,C,E,[f],0,3),P[f],v=>v?`+${v} Body`:'None')}</div>`;};
- const ts=(k,n,p)=>{const T=P[k]; return `<article class="cb-card${T.on?' on':''}"><header><b>${n}</b><span class="cb-n">${p}</span></header><div class="cb-chks">${chk(`${k}.on`,`${n} (+1 Body)`,T.on)}</div>${T.on?`<div class="cb-grid">${sel(`${k}.plate`,'Body plating',[0,1,2,3,4,5,6],T.plate,v=>v?`Level ${v}`:'None')}${+T.plate?sel(`${k}.hard`,'Plating type',[['false','Soft'],['true','Hard (hardened)']],String(!!T.hard)):''}</div>`:''}</article>`;};
+ const ts=(k,n,p)=>{const T=P[k]; return `<article class="cb-card${T.on?' on':''}${o.focus===k?' focus':''}" data-cbside="${k}"><header><b>${n}</b><span class="cb-n">${p}</span></header><div class="cb-chks">${chk(`${k}.on`,`${n} (+1 Body)`,T.on)}</div>${T.on?`<div class="cb-grid">${sel(`${k}.plate`,'Body plating',[0,1,2,3,4,5,6],T.plate,v=>v?`Level ${v}`:'None')}${+T.plate?sel(`${k}.hard`,'Plating type',[['false','Soft'],['true','Hard (hardened)']],String(!!T.hard)):''}</div>`:''}</article>`;};
  const stat=(k,v,sub,on)=>`<div class="cb-t${on?' chg':''}"><span>${h(k)}</span><b>${v}</b>${sub?`<em>${sub}</em>`:''}</div>`;
  const tiles=[stat('Strength (average)',R.avgStr,`natural ${C.str}${R.highStr!==R.avgStr?` · best limb ${R.highStr}`:''} · cap ${R.strCap}`,R.avgStr!==C.str),
    stat('Quickness (average)',R.avgQui,`natural ${C.quick} · cap ${R.quiCap}`,R.avgQui!==C.quick),stat('Body',`+${R.bodyBonus}`,'pairs, enhancements, torso, skull',R.bodyBonus>0),
@@ -3162,13 +3163,13 @@ function apply(P,path,val){const parts=path.split('.'); if(parts[2]==='part'){co
  let o=P; for(let i=0;i<parts.length-1;i++) o=o[parts[i]]; const f=parts[parts.length-1]; o[f]=typeof val==='boolean'?val:(val==='true'?true:val==='false'?false:+val);}
 const CSS=`.cb-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px;margin:8px 0}.cb-t{border:1px solid var(--line);border-radius:var(--radius);padding:8px 8px;min-width:0}.cb-t span{display:block;font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.cb-t b{font-size:var(--t-md);font-variant-numeric:tabular-nums}.cb-t em{display:block;font-style:normal;font-size:var(--t-xs);color:var(--muted);line-height:1.3}.cb-t.chg{border-color:var(--accent)}.cb-t.chg b{color:var(--accent)}
 .cb-h{margin:12px 0 4px;font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.cb-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px}
-.cb-card{border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;min-width:0}.cb-card.on{border-left:3px solid var(--accent)}.cb-card header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}.cb-n{font-size:var(--t-xs);color:var(--muted)}
+.cb-card{border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;min-width:0;scroll-margin-top:8px}.cb-card.on{border-left:3px solid var(--accent)}.cb-card.focus{box-shadow:0 0 0 2px var(--accent)}.cb-card header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}.cb-n{font-size:var(--t-xs);color:var(--muted)}
 .cb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:4px 8px}.cb-f{display:flex;flex-direction:column;gap:0;font-size:var(--t-xs);color:var(--muted);min-width:0;text-transform:none;letter-spacing:0}.cb-f select{font:inherit;font-size:var(--t-sm);padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:transparent;color:inherit;max-width:100%}
 .cb-chks{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0;font-size:var(--t-sm)}.cb-c{display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0;font-size:var(--t-sm);flex-direction:row}
 .cb-acc{list-style:none;margin:4px 0;padding:0;display:grid;gap:4px}.cb-acc li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;border-top:1px solid var(--line);padding-top:4px;font-size:var(--t-sm)}.cb-w{display:block;font-size:var(--t-xs);color:var(--muted)}.cb-x{border:0;background:none;color:var(--muted);font-size:var(--t-md);cursor:pointer;padding:0 4px}
 .cb-warn,.cb-bad{margin:4px 0;padding:8px 12px;border-left:3px solid var(--accent);font-size:var(--t-sm);border-radius:4px}.cb-bad{border-color:var(--bad,#b3261e)}.cb-note{font-size:var(--t-xs);color:var(--muted);margin:8px 0}
 .cb-det{margin-top:8px;font-size:var(--t-sm)}.cb-det summary{cursor:pointer;font-weight:600}.cb-det table{width:100%;border-collapse:collapse;margin-top:4px;font-size:var(--t-xs)}.cb-det td,.cb-det th{text-align:left;padding:4px 8px;border-top:1px solid var(--line);vertical-align:top}`;
-return {view,apply,CSS,partOf};
+return {view,apply,CSS,partOf,PARTS};
 })();
 /*@end:cyberbody_ui*/
 // ---------- Cyber body in the builder (Cybertechnology p. 30–37, 49–52) ----------
@@ -3184,13 +3185,44 @@ function cbSync(){ // one managed gear row carries the whole cyber body's price 
   if(!R||!R.rows.length){ if(ix>=0) S.gear.splice(ix,1); return; }
   if(ix<0) S.gear.push({key:CBKEY,qty:1});}
 function cbRowFix(g){const R=cbCalc(); if(!R) return; g.qty=1; g.cost=R.cost; g.ess=R.ess; g.cat='body'; const parts=CB.SIDES.filter(([sd])=>CB.any(S.cbody.limbs[sd])).map(([sd,lab])=>lab.toLowerCase()+' '+CB.word(sd,S.cbody.limbs[sd]).replace(/^cyber(arm|leg)$/,'cyber$1')).concat(S.cbody.torso.on?['cybertorso']:[],S.cbody.skull.on?['cyberskull']:[]); g.name='Cyber body: '+parts.join(', ');}
-function cbCard(){const el=$('cbBuild'); if(!el) return; const show=cbOn()||booksOn().ct; if(!show){el.innerHTML='';return;}
+function cbCard(){const el=$('cbBuild'); if(!el) return; const shop=!!(window.SR2SHOP&&SR2SHOP.openArea), show=cbOn()||booksOn().ct||shop; if(!show){el.innerHTML='';return;}
+  // the Body Augment Shop (2026-12-01): cyberware and bioware by body area; the cyber body plan is built out from it
+  const augBtn=shop?`<div class="vbuild"><p class="note" style="margin:0 0 8px"><b>Body augments</b>: cyberware and bioware by where it goes in the body. Pick an arm, a leg, the head, the torso or the whole body, then a part${booksOn().ct?'; cyberlimbs open their own build-out, like a gun’s add-ons':''}.</p><button type="button" class="primary" id="augShop" data-shopgo="ware">Body Augment Shop</button></div>`:'';
   // while the item panel shows the plan, the page holds only a line, so no control exists twice
-  if(window.SR2IP_GUNS&&window.SR2IP&&SR2IP.state&&SR2IP.state.open&&S.gear[SR2IP.state.gi]&&S.gear[SR2IP.state.gi].key===CBKEY){el.innerHTML='<p class="note">Your cyber body is open in the item panel.</p>'; return;}
+  if(window.SR2IP_GUNS&&window.SR2IP&&SR2IP.state&&SR2IP.state.open&&S.gear[SR2IP.state.gi]&&S.gear[SR2IP.state.gi].key===CBKEY){el.innerHTML=augBtn+'<p class="note">Your cyber body is open in the item panel.</p>'; return;}
+  if(!cbOn()&&shop){el.innerHTML=augBtn; return;}
   if(!cbOn()){el.innerHTML=`<div class="vbuild"><p class="note" style="margin:0 0 8px"><b>Cyberlimbs, cybertorso and cyberskull</b> (Cybertechnology p. 30–37, 49–52) are planned as a whole body: pairs, Strength and Quickness averages, Body bonuses and plating armor.</p><button type="button" id="cbStart">Plan a cyber body</button></div>`; return;}
   const html=CBUI.view(S.cbody,cbChar(),CBENV,{dropped:CB_DROP,addList:true}); CB_DROP=[];
-  el.innerHTML=`<details class="wb vbuild" id="cbDet" ${CB_OPEN?'open':''}><summary>Cyber body: ${fmt(cbCalc().cost)}¥ · ${cbCalc().ess} Essence</summary><p class="note">Uses this character’s natural Body ${cbChar().body}, Strength ${cbChar().str} and Quickness ${cbChar().quick}${cbChar().troll?' (troll: cyberlimbs start at Strength 8)':''}. The averages below replace Strength and Quickness on the sheet; Body bonus and plating armor are added.</p>${html}<button type="button" class="ghost" id="cbClear">Remove the cyber body plan</button></details>`;}
+  el.innerHTML=augBtn+`<details class="wb vbuild" id="cbDet" ${CB_OPEN?'open':''}><summary>Cyber body: ${fmt(cbCalc().cost)}¥ · ${cbCalc().ess} Essence</summary><p class="note">Uses this character’s natural Body ${cbChar().body}, Strength ${cbChar().str} and Quickness ${cbChar().quick}${cbChar().troll?' (troll: cyberlimbs start at Strength 8)':''}. The averages below replace Strength and Quickness on the sheet; Body bonus and plating armor are added.</p>${html}<button type="button" class="ghost" id="cbClear">Remove the cyber body plan</button></details>`;}
 let CB_OPEN=false;
+// how many cyber parts the runner has, for the bioware that works less well with them (CT p. 56–57). The core book's Cyber Limb line
+// counts as a full cyberlimb in an unknown limb.
+function cyParts(){const core=(S.gear||[]).filter(g=>g.key==='body:Cyber Limb').reduce((n,g)=>n+(+g.qty||1),0), P=cbOn()?S.cbody:null; let full=core,part=0,hands=0,any=core;
+  if(P) CB.SIDES.forEach(([sd])=>{const L=P.limbs[sd]; if(CB.any(L)) any++; if(L.full) full++; else {if(L.fore) part++; if(L.hand) hands++;}});
+  return {full,part,hands,any,torso:!!(P&&P.torso.on),fullArm:core>0||!!P&&['la','ra'].some(sd=>P.limbs[sd].full),fullLeg:core>0||!!P&&['ll','rl'].some(sd=>P.limbs[sd].full)};}
+// enhanced articulation's +1 Reaction goes once more than two limbs are partly or wholly cyber, or once Quickness-enhanced cyberlimbs
+// raise Reaction (CT p. 56)
+function eaLost(i){const c=cyParts(); if(c.any>2) return true; if(!cbOn()||!CB.SIDES.some(([sd])=>S.cbody.limbs[sd].full&&+S.cbody.limbs[sd].qui>0)) return false;
+  const R=cbCalc(), q0=cbChar().quick; i=i==null?attrNow('int'):i; return !!R&&Math.floor((R.avgQui+i)/2)>Math.floor((q0+i)/2);}
+// The player's answers to G-14 and G-15 (2026-12-01): apply these rules where the books are clear, flag them where not.
+// How well bioware that feeds on muscle still works: 15% off for each cyberlimb, 10% for each partial limb, 5% for each cyberhand or foot,
+// 20% for a cybertorso, all added up (CT p. 56).
+function cyEff(){const c=cyParts(); return Math.max(0,100-15*c.full-10*c.part-5*c.hands-(c.torso?20:0));}
+// Suprathyroid (+1 Body, Quickness, Strength and Reaction, ST p. 20): cut the same way as the adrenal pump, bonus × efficiency rounded
+// down, so any cut leaves +0 (CT p. 56–57). The gland's own note says only major replacements make it useless, so the sheet applies the
+// cut for a whole cyberlimb or a cybertorso and keeps the +1s for hands, feet and partial limbs alone (book conflict B-22).
+function supraBonus(){if(!S.gear.some(g=>g.key==='bio:Suprathyroid Gland')) return 0; const c=cyParts(); return c.full||c.torso?0:1;}
+// Adrenal pump when triggered (table, ST p. 19; CT p. 56 agrees): Level 1 +1 Quickness, Strength, Willpower and +2 Reaction; Level 2
+// double. At less than full efficiency each bonus is multiplied and rounded down (CT p. 56); a reaction enhancer halves them (CT p. 56).
+function pumpBonus(){const lv=gearLevel('bio:Adrenal Pump'); if(!lv) return null; const eff=cyEff(), re=gearLevel('body:Reaction Enhancer')>0, f=v=>Math.floor(v*lv*eff/100+1e-9);
+  return {lv,eff,re,q:f(1),s:f(1),w:f(1),r:f(2),half:{q:Math.floor(lv/2),s:Math.floor(lv/2),w:Math.floor(lv/2),r:Math.floor(lv*2/2)},mbw:gearLevel('body:Move-by-Wire System')>0};}
+// Muscle work with cyberlimbs (CT p. 57): each whole cyberlimb takes 20% off the price and the Essence per point of muscle replacement or
+// augmentation, rounded up. "Cyberlimb" is read as a whole limb, since the same section names partial limbs and hands apart (M-25). The book
+// says Essence Cost; bioware pays Body Index instead, so augmentation's Body Index stays as it is (unclear, flagged). An established runner
+// keeps what the work cost when it was bought (g.cyN).
+const MUSCLE_CY={'body:Muscle Replacement':1,'bio:Muscle Augmentation':1};
+function muscleN(g){const live=cyParts().full; if(!g) return live; if(S.established&&!S.entering&&g.cyN!=null) return g.cyN; return live;}
+function muscleCutF(it){if(!it||!MUSCLE_CY[(it.cat||'')+':'+it.n]) return 1; return Math.max(0,1-.2*cyParts().full);}
 // ---------- Vehicle build-out (Runner Builder rigger card) ----------
 const R2OBJ=(()=>{const o={}; R2VEH.forEach(([n,c,pg,ref,H,Sp,Ac,B,A,Si,Au,P,Se,C,L])=>{o['r2veh:'+n]={n,c,pg:'R2 p. '+pg,r:{H,Sp,Ac,B,A,Si,Au,P,Se,C,L}};}); return o;})();
 const VB_OPEN=new Set(); const VB_DROP=new WeakMap();
@@ -3696,7 +3728,7 @@ function sessionSet(on,save){document.body.classList.toggle('session',on); const
 function reactionVal(){const q=attrEff('quick')+bioAug('quick'),i=attrNow('int')+bioAug('int'); const ad=adeptOn();
   const incR=ad?S.powers.filter(p=>p.type==='incReaction').reduce((a,p)=>a+(+p.n||0),0):0;
   const wired=S.gear.filter(g=>g.key==='body:Wired Reflexes').reduce((m,g)=>Math.max(m,+g.r||0),0), boosted=gearLevel('body:Boosted Reflexes');
-  return Math.floor((q+i)/2)-injLoss('rea')+(has('bio:Suprathyroid Gland')?1:0)+incR+2*wired+[0,0,1,2][boosted]+gearLevel('body:Reaction Enhancer')+(S.gear.some(g=>g.key==='bio:Enhanced Articulation')?1:0);}
+  return Math.floor((q+i)/2)-injLoss('rea')+supraBonus()+incR+2*wired+[0,0,1,2][boosted]+gearLevel('body:Reaction Enhancer')+(S.gear.some(g=>g.key==='bio:Enhanced Articulation')&&!eaLost(i)?1:0);}
 // ---------- Defaulting on the Skill Web (core p. 66, 68–70; adepts p. 125) ----------
 // Related skill: roll its general rating (never a concentration or specialization), +2 TN per circle passed.
 // Attribute: roll the attribute, +2 TN per circle. Arrows block. Improved Ability dice drop by 1 per circle.
@@ -3740,7 +3772,7 @@ function bioAug(k){let n=0;
   if(k==='body'){n+=Math.max(has('body:Bone Lacing, Titanium')?2:0,has('body:Bone Lacing, Aluminum')||has('body:Bone Lacing, Plastic')?1:0); const ds=gearLevel('body:Dermal Sheath'); if(ds) n+=ds+1;}
   if(k==='str'||k==='quick') n+=gearLevel('bio:Muscle Augmentation');
   if(k==='int') n+=gearLevel('bio:Cerebral Booster');
-  if(['body','str','quick'].includes(k)&&has('bio:Suprathyroid Gland')) n+=1;
+  if(['body','str','quick'].includes(k)) n+=supraBonus();
   return n;}
 function augAttr(k){const base=attrEff(k)+bioAug(k)+(k==='str'||k==='quick'?gearLevel('body:Muscle Replacement'):0)+(k==='body'?gearLevel('body:Dermal Plating'):0);
   if(typeof cbOn==='function'&&cbOn()){const R=cbCalc(); if(R&&R.anyCyber){ if(k==='body') return base+R.bodyBonus; const anyFull=CB.SIDES.some(([sd])=>S.cbody.limbs[sd].full); if(anyFull&&k==='str') return R.avgStr+boost('str'); if(anyFull&&k==='quick') return R.avgQui+boost('quick'); }}
@@ -4168,6 +4200,23 @@ function summary(magicRating,rSpent,rBudget){
    if(gearLevel('bio:Orthoskin')&&(gearLevel('body:Dermal Plating')||hasDerm())) iss.push(['bad','Orthoskin isn’t compatible with dermal armor (ST p. 17).']);
    if(['body:Bone Lacing, Plastic','body:Bone Lacing, Aluminum','body:Bone Lacing, Titanium'].filter(has).length>1) iss.push(['bad','Only one kind of bone lacing: they replace each other (ST p. 42).']);
    if(gearLevel('bio:Muscle Augmentation')&&gearLevel('body:Muscle Replacement')) iss.push(['bad','Muscle augmentation and muscle replacement don’t stack; pick one (ST p. 35).']);
+   // body augments that need a cyber part, or work less well with one (2026-12-01; ST p. 43, CT p. 40, 49, 56–57)
+   {const c=cyParts(), eff=Math.max(0,100-15*c.full-10*c.part-5*c.hands-(c.torso?20:0)), art=n=>(/^[aeiou]/.test(n)?'an ':'a ')+n;
+    if(has('body:Hydraulic Jack')&&!c.fullLeg) iss.push(['bad','Hydraulic jacks only go in a cyberleg (ST p. 43).']);
+    if(has('body:Cyber Weapon Mount, external')&&!c.fullArm) iss.push(['bad','The external weapon mount goes on a cyberarm (CT p. 40).']);
+    if((has('body:Cyber Weapon Mount, tracking')||has('body:Articulate Arm'))&&!c.torso) iss.push(['bad','The tracking mount and the articulate arm go on a cybertorso (CT p. 40).']);
+    const pumps=['bio:Adrenal Pump','bio:Suprathyroid Gland'].filter(has).map(k=>GEARDB[k].n.toLowerCase());
+    if(pumps.length&&gearLevel('body:Move-by-Wire System')) iss.push(['bad',`Move-by-wire doesn’t work with ${pumps.map(art).join(' or ')} (CT p. 56–57).`]);
+    {const P=pumpBonus(); if(P&&!P.mbw&&(P.eff<100||P.re)){const t=b=>`+${b.q} Quickness, +${b.s} Strength, +${b.w} Willpower and +${b.r} Reaction`;
+      if(P.eff<100&&P.re) iss.push(['warn',`Adrenal pump (Level ${P.lv}): your cyber parts leave it at ${P.eff}% (${t(P)} when it triggers) and the reaction enhancer halves it (${t(P.half)}). The book doesn't say how the two cuts combine: ask your GM (CT p. 56).`]);
+      else iss.push(['info',`Adrenal pump (Level ${P.lv}) ${P.re?'with a reaction enhancer: halved':`at ${P.eff}% with your cyber parts`}: when it triggers, ${t(P.re?P.half:P)} (CT p. 56; ST p. 19).`]);}}
+    if(has('bio:Suprathyroid Gland')&&eff<100){if(c.full||c.torso) iss.push(['info',`Suprathyroid gland: with a ${c.torso?'cybertorso':'whole cyberlimb'} its +1 Body, Quickness, Strength and Reaction round down to 0 (CT p. 56–57). The sheet leaves them off.`]);
+      else iss.push(['warn',`Suprathyroid gland with only cyberhands, feet or partial limbs: the cut rounds its +1s down to 0, but the gland's note says only major replacements make it useless (CT p. 57). The sheet keeps the +1s: ask your GM.`]);}
+    if(has('bio:Suprathyroid Gland')&&gearLevel('body:Reaction Enhancer')) iss.push(['warn','Suprathyroid gland and a reaction enhancer: the enhancer halves an adrenal pump (CT p. 56) and cyberware cuts the gland the same way (CT p. 57), which would leave its +1s at 0, but its note says only major replacements make it useless. The sheet keeps the +1s: ask your GM.']);
+    if(has('bio:Enhanced Articulation')&&eaLost()) iss.push(['warn','Enhanced articulation loses its +1 Reaction: more than two limbs are partly or wholly cyber, or Quickness-enhanced cyberlimbs raise your Reaction (CT p. 56). The sheet leaves it off.']);
+    if(c.any&&['body:Bone Lacing, Plastic','body:Bone Lacing, Aluminum','body:Bone Lacing, Titanium'].some(has)) iss.push(['warn','Bone lacing’s armor doesn’t cover cyberlimbs, only the rest of the body (CT p. 49).']);
+    S.gear.filter(g=>MUSCLE_CY[g.key]&&+g.cyN>0).forEach(g=>{const n=+g.cyN, aug=g.key==='bio:Muscle Augmentation';
+      iss.push(['info',`${GEARDB[g.key].n}: ${Math.min(100,20*n)}% off the price per point${aug?'':' and the Essence'} for ${n} whole cyberlimb${n>1?'s':''} (CT p. 57)${S.established&&!S.entering?', as when it was bought':''}.`+(aug?' Its Body Index stays as it is: the book cuts the Essence Cost, and bioware has a Body Index instead. Ask your GM.':'')]);});}
    if(gearLevel('bio:Synaptic Accelerator')&&(gearLevel('body:Wired Reflexes')||gearLevel('body:Boosted Reflexes'))) iss.push(['bad','A synaptic accelerator can’t be combined with boosted or wired reflexes (ST p. 28).']);
    if(gearLevel('bio:Synaptic Accelerator')&&adeptOn()&&S.powers.some(p=>p.type==='incReflexes')) iss.push(['warn','Synaptic accelerator plus Increased Reflexes: Shadowtech only bars boosted and wired reflexes (p. 28). Most GMs treat it like wired reflexes and don’t stack them.']);
    if(S.gear.some(g=>g.grade==='delta')) iss.push(['warn','Deltaware needs a delta clinic; the GM decides if you can get it at all (CT p. 44).']);}
@@ -4741,6 +4790,6 @@ $('skillList').innerHTML=SKILLS.map(s=>`<option value="${s}">`).join('');
 render();
 {const st2=document.createElement('style'); st2.textContent=CBUI.CSS; document.head.appendChild(st2);}
 xferCheck(); {const h=lockerHref(), a=$('lockerTop'); if(h&&a){a.href=h; a.hidden=false;}}
-window.__sr2={get S(){return S;},mountPlan,ammoAct,amTypes,amLines,amPool,ammoSummary,gunStacks,gunSig,KEYFIX,VB_OPEN,HB_OPEN,CB,CBENV,cbCalc,cbChar,augAttr,HB,HBENV,hbFixG,essenceUsed,armorTotals,gearImport,xferCheck,VB,R2OBJ,vbFixG,VTYPE,deckEnforce,deckRowMax,deckPickOk,vr2Clamp,syncGear,DESC,EDGES,FLAWS,RACES,EF_DESC,CAT,GCATS,GEARDB,WSTAT,VSTAT,MSTAT,ASTAT,DSTAT,RANGES,RT_SKILL,vr2DeckCost,vr2Default,itemVisible,render,sheetFile,deckInfo,matrixInfo,builderFile,SPELLS,POWERS,XPOWERS,IA_COST};
+window.__sr2={get S(){return S;},mountPlan,ammoAct,amTypes,amLines,amPool,ammoSummary,gunStacks,gunSig,KEYFIX,VB_OPEN,HB_OPEN,CB,CBENV,cbCalc,cbChar,augAttr,reactionVal,bioAug,supraBonus,pumpBonus,cyEff,cyParts,HB,HBENV,hbFixG,essenceUsed,armorTotals,gearImport,xferCheck,VB,R2OBJ,vbFixG,VTYPE,deckEnforce,deckRowMax,deckPickOk,vr2Clamp,syncGear,DESC,EDGES,FLAWS,RACES,EF_DESC,CAT,GCATS,GEARDB,WSTAT,VSTAT,MSTAT,ASTAT,DSTAT,RANGES,RT_SKILL,vr2DeckCost,vr2Default,itemVisible,render,sheetFile,deckInfo,matrixInfo,builderFile,SPELLS,POWERS,XPOWERS,IA_COST};
 })();
 </script>
