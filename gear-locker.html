@@ -537,7 +537,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='60a3f93'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='87b3ac7'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -1335,6 +1335,12 @@ const PARTS={arm:[['none','Natural arm'],['full','Cyberarm'],['gyro','Gyromount 
 function partOf(L){return L.full?(L.gyro?'gyro':'full'):L.fore&&L.hand?'forehand':L.fore?'fore':L.hand?'hand':'none';}
 function sel(path,lab,opts,cur,fmt){return `<label class="cb-f"><span>${h(lab)}</span><select data-cb="${path}">${opts.map(v=>{const [val,t]=Array.isArray(v)?v:[v,fmt?fmt(v):v];return `<option value="${h(val)}" ${String(val)===String(cur)?'selected':''}>${h(t)}</option>`;}).join('')}</select></label>`;}
 function chk(path,lab,cur){return `<label class="cb-c"><input type="checkbox" data-cb="${path}" ${cur?'checked':''}> ${h(lab)}</label>`;}
+// the add-ons a limb can take, as a list like a gun's mounts (the player, 2026-12-01: "when you pick a part, it should show you the add
+// ons like a gun would"): what fits with its price, Essence and page and an Add button; what doesn't, greyed with the reason
+function cbAddList(s,k,A){const it=y=>`<li class="vck off"><div class="vck-h"><b>${h(y.it.n)}</b><span class="vck-p">${h(y.it.pg||'')}</span><button type="button" class="ghost" data-cbaddb="${s}|${h(y.id)}">Add</button></div><div class="vck-c"><span class="vck-n">${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Essence`:' · no Essence'}</span></div></li>`;
+  const no=y=>`<li class="vck no"><div class="vck-h"><b>${h(y.it.n)}</b><span class="vck-p">${h(y.it.pg||'')}</span></div><div class="vck-c"><span class="vck-w">${h(y.why||'Doesn\'t fit')}</span></div></li>`;
+  if(!A.yes.length&&!A.no.length) return '';
+  return `<details class="vgrp cb-addl" data-cbaddl="${s}" open><summary>Add-ons for this ${k} · ${A.yes.length} fit${A.no.length?` · ${A.no.length} don't`:''}</summary><ul class="vcl">${A.yes.map(it).join('')}${A.no.map(no).join('')}</ul></details>`;}
 function view(P,C,E,o){o=o||{}; const R=CB.calc(P,C,E);
  const card=([s,label,k])=>{const L=P.limbs[s], part=partOf(L);
   const opt=(f,hi,fmt)=>CB.options(P,C,E,['limbs',s,f],0,hi);
@@ -1349,7 +1355,7 @@ function view(P,C,E,o){o=o||{}; const R=CB.calc(P,C,E);
    const A=CB.accFor(P,C,E,s);
    extra+=(L.acc.length?`<ul class="cb-acc">${L.acc.map((id,i)=>{const it=E.item(id), a=CB.ACC[id]; const row=R.rows.filter(x=>x.where===label&&x.n===it.n).pop()||{};
       return `<li><div><b>${h(it.n)}</b> <span class="cb-n">${yen(row.cost||0)}${row.ess?` · ${row.ess} Ess`:' · no Essence'} · ${h(it.pg||'')}</span>${a.why?`<span class="cb-w">${h(a.why)}</span>`:''}</div><button type="button" class="cb-x" data-cbdel="${s}|${i}" aria-label="Remove ${h(it.n)}">×</button></li>`;}).join('')}</ul>`:'')
-     +(A.yes.length?`<label class="cb-f"><span>Add to this ${k}</span><select data-cbadd="${s}"><option value="">Choose…</option>${A.yes.map(y=>`<option value="${h(y.id)}">${h(y.it.n)} · ${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Ess`:''}</option>`).join('')}</select></label>`:'');}
+     +(o.addList?cbAddList(s,k,A):(A.yes.length?`<label class="cb-f"><span>Add to this ${k}</span><select data-cbadd="${s}"><option value="">Choose…</option>${A.yes.map(y=>`<option value="${h(y.id)}">${h(y.it.n)} · ${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Ess`:''}</option>`).join('')}</select></label>`:''));}
   return `<article class="cb-card${CB.any(L)?' on':''}"><header><b>${h(label)}</b><span class="cb-n">${h(CB.word(s,L))}</span></header><div class="cb-grid">${body}</div>${extra}</article>`;};
  const arms=CB.SIDES.filter(x=>x[2]==='arm').map(card).join(''), legs=CB.SIDES.filter(x=>x[2]==='leg').map(card).join('');
  const pairSel=(k,f,lab)=>{const [a,b]=k==='arm'?['la','ra']:['ll','rl']; if(!(P.limbs[a].full&&P.limbs[b].full)) return `<p class="cb-note">${h(lab)}: needs a full cyber${k} on both sides (CT p. 51).</p>`; return `<div class="cb-grid">${sel(f,lab+' (per pair, both limbs)',CB.options(P,C,E,[f],0,3),P[f],v=>v?`+${v} Body`:'None')}</div>`;};

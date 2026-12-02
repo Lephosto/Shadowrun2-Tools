@@ -1108,6 +1108,11 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
   #b2shop .shp-fg{grid-template-columns:1fr;gap:4px}}
 
 
+/* opened from a Suggested gear card (2026-12-01): say so, and offer everything in the section */
+#b2shop .shp-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;margin:0 0 8px;border-radius:4px;background:var(--brand-soft);font-size:var(--t-sm)}
+#b2shop .shp-sugg span{flex:1 1 16rem}
+#b2shop .shp-conj{margin-top:12px}
+
 /*@end:b2css*/
 </style></head><body>
 <div class="wrap" id="appRoot">
@@ -1363,7 +1368,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1796130978541","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmx4q0cqp","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796130978461}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1796181042663","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmx5jtegi","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796181042574}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1495,7 +1500,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='60a3f93'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='87b3ac7'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -2175,7 +2180,15 @@ function ammoSummary(gid){const at=(S.ammoT||{})[gid]; const fg=feedGuns().find(
   return `In gun ${at.in.n}${sp.cap!=null?'/'+sp.cap:''}${at.in.n&&at.in.t?' '+AMSHORT(at.in.t).toLowerCase():''}${at.clips.length?(at.clips.every(c=>!c.n)?` · ${at.clips.length} empty spare clip${at.clips.length>1?'s':''}`:` · spare clips ${at.clips.map(c=>c.n).join(', ')}`):''}${p.length?` · pool ${p.map(([t,n])=>n+' '+AMSHORT(t).toLowerCase()).join(', ')}`:''}`;}
 // quick buy from a gun's card: ammo boxes of 10 and spare clips (core p. 256). The GM still has to OK it.
 const AMQ={};
-function quickAmmoTypes(g){const gn=GEARDB[g.key]?GEARDB[g.key].n:''; return Object.keys(GEARDB).filter(k=>forGunItem(k)&&k!=='ammo:Spare Clip'&&itemVisible(GEARDB[k])).filter(k=>{const n=GEARDB[k].n; if(/Assault Cannon/.test(n)) return /Assault Cannon/i.test(gn); if(/^Barret/.test(n)) return /Barret/i.test(gn); return true;});}
+// What rounds a gun can load (the player asked, 2026-12-01: does regular ammo fit launchers? No): grenade launchers, missile launchers,
+// the Ballista and mortars fire grenades, missiles or shells, not cartridge rounds; an assault cannon fires only assault cannon rounds;
+// a taser fires only taser darts, and darts fit only tasers; Barret 121 rounds only fit the Barret.
+const LAUNCHER_CLS=new Set(['gl','missile','latgm','ballista','mortar']);
+function quickAmmoTypes(g){const gn=GEARDB[g.key]?GEARDB[g.key].n:'', c=WSTAT[g.key]?String(WSTAT[g.key][0]):''; if(LAUNCHER_CLS.has(c)) return [];
+  return Object.keys(GEARDB).filter(k=>forGunItem(k)&&k!=='ammo:Spare Clip'&&itemVisible(GEARDB[k])).filter(k=>{const n=GEARDB[k].n;
+    if(/Assault Cannon/i.test(gn)) return /Assault Cannon/.test(n); if(/Assault Cannon/.test(n)) return false;
+    if(c==='taser') return /Taser/i.test(n); if(/Taser/i.test(n)) return false;
+    if(/^Barret/.test(n)) return /Barret/i.test(gn); return true;});}
 function quickBuy(gid,what){const fg=feedGuns().find(x=>x.gid===gid); if(!fg) return; const q=AMQ[gid]||{}; const types=quickAmmoTypes(fg.g);
   const key=what==='clip'?'ammo:Spare Clip':(types.includes(q.t)?q.t:(amTypes(gid)[0]&&types.includes(amTypes(gid)[0])?amTypes(gid)[0]:types[0])); const it=GEARDB[key]; if(!it) return;
   const n=what==='clip'?1:Math.max(1,Math.min(50,Math.floor(+q.n||1)));
@@ -2450,9 +2463,15 @@ function magicNow(){if(S.magic==='none') return 0; return Math.max(0,Math.max(0,
 // magician names it when bonding (core p. 137). g.bondTo holds it. Spirit kinds: the four elementals and the nature spirits (core p. 140–144).
 const FOCUS_TO={'magic:Specific Spell Focus':'spell','magic:Spell Type Focus':'cat','magic:Spirit Focus':'spirit'};
 const SPIRIT_KINDS=['Air elemental','Earth elemental','Fire elemental','Water elemental','City spirit','Desert spirit','Field spirit','Forest spirit','Hearth spirit','Lake spirit','Mist spirit','Mountain spirit','Prairie spirit','River spirit','Sea spirit','Storm spirit','Swamp spirit'];
+// every spell in the books in play, the runner's own first: a focus can be bonded to a spell its owner doesn't know (the player, 2026-12-01)
+function focusSpellOpts(cur){const o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`, mine=[...new Set((S.powers||[]).map(p=>p.name).filter(n=>n&&SPELLDB[n]))].sort();
+  return (mine.length?`<optgroup label="Your spells">${mine.map(o).join('')}</optgroup>`:'')+Object.keys(SPELLS).map(c=>{const L=SPELLS[c].filter(x=>bookOn(x[4]||'core')&&!mine.includes(x[0])).map(x=>x[0]).sort(); return L.length?`<optgroup label="${esc(c)}">${L.map(o).join('')}</optgroup>`:'';}).join('');}
+function focusToOptsHTML(key,cur){const k=FOCUS_TO[key], o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`; if(!k) return '';
+  if(k==='spell') return focusSpellOpts(cur); if(k==='cat') return ['Combat','Detection','Health','Illusion','Manipulation'].map(o).join('');
+  return `<optgroup label="Elementals (hermetic)">${SPIRIT_KINDS.slice(0,4).map(o).join('')}</optgroup><optgroup label="Nature spirits (shamanic)">${SPIRIT_KINDS.slice(4).map(o).join('')}</optgroup>`;}
 function focusToHTML(g,i){const k=FOCUS_TO[g.key]; if(!k) return ''; const cur=g.bondTo||'', o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`;
   let opts='', lab='';
-  if(k==='spell'){const mine=[...new Set((S.powers||[]).map(p=>p.name).filter(n=>n&&SPELLDB[n]))].sort(); lab='Bonded to the spell'; opts=mine.map(o).join('')+(cur&&!mine.includes(cur)?o(cur):''); if(!mine.length&&!cur) return `<div class="gstat forgun">Bonded to one spell, named when it's bonded (p. 137). Learn the spell first, then pick it here.</div>`;}
+  if(k==='spell'){lab='Bonded to the spell'; opts=focusSpellOpts(cur);}
   else if(k==='cat'){lab='Bonded to the category'; opts=['Combat','Detection','Health','Illusion','Manipulation'].map(o).join('');}
   else {lab='Bonded to'; const el=SPIRIT_KINDS.slice(0,4), na=SPIRIT_KINDS.slice(4); opts=`<optgroup label="Elementals (hermetic)">${el.map(o).join('')}</optgroup><optgroup label="Nature spirits (shamanic)">${na.map(o).join('')}</optgroup>`;}
   return `<div class="gstat forgun"><label for="g_fb_${i}">${lab}</label> <select id="g_fb_${i}" data-fbond="${i}"><option value="">Not named yet</option>${opts}</select> Named when it's bonded (p. 137).</div>`;}
@@ -2618,6 +2637,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   let r=0; for(let v=1;v<=top;v++) if(!have.has(v)&&it.sz(v)<=free){r=v; break;} if(!r) r=1;
   S.gear.push({key,qty:1,r,loaded:false}); render();
   const f=document.querySelector(`[data-pgr="D"][data-pgid="${CSS.escape(key+'#'+(own.length+1))}"]`); if(f) f.focus({preventScroll:true});});
+// the cyber body's add-on list: Add puts it on that limb (the same as the old menu); the plan's line on the Gear card opens the shop's
+// workshop instead of folding open in the page (the player, 2026-12-01)
+document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;
+  const a=t.closest('[data-cbaddb]'); if(a&&cbOn()){const [s,id]=a.dataset.cbaddb.split('|'); const L=S.cbody.limbs[s]; if(!L) return; L.acc.push(id); CB_OPEN=true; render(); if(window.SR2IP&&SR2IP.state.open) SR2IP.redraw();
+    const f=document.querySelector(`[data-cbaddl="${s}"] summary`); if(f) f.focus({preventScroll:true}); return;}
+  const sm=t.closest('#cbDet > summary'); if(sm&&window.SR2SHOP&&SR2SHOP.workOn&&SR2SHOP.cbGi&&SR2SHOP.cbGi()>=0){e.preventDefault(); SR2SHOP.workOn(SR2SHOP.cbGi());}});
 // a spell's write-up on the Spells and foci card: one open at a time; its rules-key ? buttons open their entry under the number
 var SPOPEN=null;
 document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;
@@ -3869,6 +3894,12 @@ const PARTS={arm:[['none','Natural arm'],['full','Cyberarm'],['gyro','Gyromount 
 function partOf(L){return L.full?(L.gyro?'gyro':'full'):L.fore&&L.hand?'forehand':L.fore?'fore':L.hand?'hand':'none';}
 function sel(path,lab,opts,cur,fmt){return `<label class="cb-f"><span>${h(lab)}</span><select data-cb="${path}">${opts.map(v=>{const [val,t]=Array.isArray(v)?v:[v,fmt?fmt(v):v];return `<option value="${h(val)}" ${String(val)===String(cur)?'selected':''}>${h(t)}</option>`;}).join('')}</select></label>`;}
 function chk(path,lab,cur){return `<label class="cb-c"><input type="checkbox" data-cb="${path}" ${cur?'checked':''}> ${h(lab)}</label>`;}
+// the add-ons a limb can take, as a list like a gun's mounts (the player, 2026-12-01: "when you pick a part, it should show you the add
+// ons like a gun would"): what fits with its price, Essence and page and an Add button; what doesn't, greyed with the reason
+function cbAddList(s,k,A){const it=y=>`<li class="vck off"><div class="vck-h"><b>${h(y.it.n)}</b><span class="vck-p">${h(y.it.pg||'')}</span><button type="button" class="ghost" data-cbaddb="${s}|${h(y.id)}">Add</button></div><div class="vck-c"><span class="vck-n">${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Essence`:' · no Essence'}</span></div></li>`;
+  const no=y=>`<li class="vck no"><div class="vck-h"><b>${h(y.it.n)}</b><span class="vck-p">${h(y.it.pg||'')}</span></div><div class="vck-c"><span class="vck-w">${h(y.why||'Doesn\'t fit')}</span></div></li>`;
+  if(!A.yes.length&&!A.no.length) return '';
+  return `<details class="vgrp cb-addl" data-cbaddl="${s}" open><summary>Add-ons for this ${k} · ${A.yes.length} fit${A.no.length?` · ${A.no.length} don't`:''}</summary><ul class="vcl">${A.yes.map(it).join('')}${A.no.map(no).join('')}</ul></details>`;}
 function view(P,C,E,o){o=o||{}; const R=CB.calc(P,C,E);
  const card=([s,label,k])=>{const L=P.limbs[s], part=partOf(L);
   const opt=(f,hi,fmt)=>CB.options(P,C,E,['limbs',s,f],0,hi);
@@ -3883,7 +3914,7 @@ function view(P,C,E,o){o=o||{}; const R=CB.calc(P,C,E);
    const A=CB.accFor(P,C,E,s);
    extra+=(L.acc.length?`<ul class="cb-acc">${L.acc.map((id,i)=>{const it=E.item(id), a=CB.ACC[id]; const row=R.rows.filter(x=>x.where===label&&x.n===it.n).pop()||{};
       return `<li><div><b>${h(it.n)}</b> <span class="cb-n">${yen(row.cost||0)}${row.ess?` · ${row.ess} Ess`:' · no Essence'} · ${h(it.pg||'')}</span>${a.why?`<span class="cb-w">${h(a.why)}</span>`:''}</div><button type="button" class="cb-x" data-cbdel="${s}|${i}" aria-label="Remove ${h(it.n)}">×</button></li>`;}).join('')}</ul>`:'')
-     +(A.yes.length?`<label class="cb-f"><span>Add to this ${k}</span><select data-cbadd="${s}"><option value="">Choose…</option>${A.yes.map(y=>`<option value="${h(y.id)}">${h(y.it.n)} · ${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Ess`:''}</option>`).join('')}</select></label>`:'');}
+     +(o.addList?cbAddList(s,k,A):(A.yes.length?`<label class="cb-f"><span>Add to this ${k}</span><select data-cbadd="${s}"><option value="">Choose…</option>${A.yes.map(y=>`<option value="${h(y.id)}">${h(y.it.n)} · ${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Ess`:''}</option>`).join('')}</select></label>`:''));}
   return `<article class="cb-card${CB.any(L)?' on':''}"><header><b>${h(label)}</b><span class="cb-n">${h(CB.word(s,L))}</span></header><div class="cb-grid">${body}</div>${extra}</article>`;};
  const arms=CB.SIDES.filter(x=>x[2]==='arm').map(card).join(''), legs=CB.SIDES.filter(x=>x[2]==='leg').map(card).join('');
  const pairSel=(k,f,lab)=>{const [a,b]=k==='arm'?['la','ra']:['ll','rl']; if(!(P.limbs[a].full&&P.limbs[b].full)) return `<p class="cb-note">${h(lab)}: needs a full cyber${k} on both sides (CT p. 51).</p>`; return `<div class="cb-grid">${sel(f,lab+' (per pair, both limbs)',CB.options(P,C,E,[f],0,3),P[f],v=>v?`+${v} Body`:'None')}</div>`;};
@@ -3935,7 +3966,7 @@ function cbCard(){const el=$('cbBuild'); if(!el) return; const show=cbOn()||book
   // while the item panel shows the plan, the page holds only a line, so no control exists twice
   if(window.SR2IP_GUNS&&window.SR2IP&&SR2IP.state&&SR2IP.state.open&&S.gear[SR2IP.state.gi]&&S.gear[SR2IP.state.gi].key===CBKEY){el.innerHTML='<p class="note">Your cyber body is open in the item panel.</p>'; return;}
   if(!cbOn()){el.innerHTML=`<div class="vbuild"><p class="note" style="margin:0 0 8px"><b>Cyberlimbs, cybertorso and cyberskull</b> (Cybertechnology p. 30–37, 49–52) are planned as a whole body: pairs, Strength and Quickness averages, Body bonuses and plating armor.</p><button type="button" id="cbStart">Plan a cyber body</button></div>`; return;}
-  const html=CBUI.view(S.cbody,cbChar(),CBENV,{dropped:CB_DROP}); CB_DROP=[];
+  const html=CBUI.view(S.cbody,cbChar(),CBENV,{dropped:CB_DROP,addList:true}); CB_DROP=[];
   el.innerHTML=`<details class="wb vbuild" id="cbDet" ${CB_OPEN?'open':''}><summary>Cyber body: ${fmt(cbCalc().cost)}¥ · ${cbCalc().ess} Essence</summary><p class="note">Uses this character’s natural Body ${cbChar().body}, Strength ${cbChar().str} and Quickness ${cbChar().quick}${cbChar().troll?' (troll: cyberlimbs start at Strength 8)':''}. The averages below replace Strength and Quickness on the sheet; Body bonus and plating armor are added.</p>${html}<button type="button" class="ghost" id="cbClear">Remove the cyber body plan</button></details>`;}
 let CB_OPEN=false;
 // ---------- Vehicle build-out (Runner Builder rigger card) ----------
@@ -7452,7 +7483,7 @@ document.addEventListener('change',e=>{const t=e.target; if(!t||!t.dataset) retu
 
 // ---------- cyber body: cyberlimbs, cybertorso, cyberskull (2026-11-28) ----------
 // CBUI.view draws the whole plan; the summary tiles and warnings move to the side column, the limb cards fill the main one.
-function cbSplit(){const C=cbChar(), html=CBUI.view(S.cbody,C,CBENV,{dropped:CB_DROP}); CB_DROP=[];
+function cbSplit(){const C=cbChar(), html=CBUI.view(S.cbody,C,CBENV,{dropped:CB_DROP,addList:true}); CB_DROP=[];
   const tmp=document.createElement('div'); tmp.innerHTML=html; const root=tmp.querySelector('.cb')||tmp;
   const tiles=root.querySelector('.cb-tiles'), warns=[...root.children].filter(x=>x.matches('.cb-warn,.cb-bad'));
   const side=(tiles?tiles.outerHTML:'')+warns.map(w=>w.outerHTML).join(''); if(tiles) tiles.remove(); warns.forEach(w=>w.remove());
@@ -7538,7 +7569,9 @@ function stub(){const s=$i('ipDeckHome'); if(!s) return; const gi=deckGi(), dk=g
   document.body.classList.toggle('b2ipdk',!!dk); s.hidden=!dk; if(!dk){s.innerHTML=''; return;}
   const n=dk.utils.length, ld=dk.utils.filter(u=>u.g.loaded).length;
   s.innerHTML=`<div class="ipstub"><button type="button" class="iplink" data-ipopen="${gi}">${esc(dk.name)}</button><small>Cyberdeck · MPCP ${dk.mpcp}</small><span class="ipchip">${ld} of ${n} loaded · ${fmt(dk.used)}/${fmt(dk.am)} Mp</span></div>`;}
-function open(gi,sec,from){if(gi<0||!kindOf(S.gear[gi])) return; IP.open=true; IP.gi=gi; IP.g=S.gear[gi]; IP.child=null; IP.cg=null; IP.sec=sec||(document.body.classList.contains('b2gn')?'play':'build'); IP.from=from||null;
+function open(gi,sec,from){if(gi<0||!kindOf(S.gear[gi])) return;
+  // the cyber body plan opens in the shop's full-width workshop, like the Marketplace, wherever it's opened from (the player, 2026-12-01)
+  if(kindOf(S.gear[gi])==='cb'&&window.SR2SHOP&&SR2SHOP.workOn&&!(SR2SHOP.SH.open&&SR2SHOP.SH.work===gi)){SR2SHOP.workOn(gi); return;} IP.open=true; IP.gi=gi; IP.g=S.gear[gi]; IP.child=null; IP.cg=null; IP.sec=sec||(document.body.classList.contains('b2gn')?'play':'build'); IP.from=from||null;
   let P=$i('b2item'); document.body.classList.add('b2ip');
   if(!P){P=document.createElement('aside'); P.id='b2item'; P.className='b2item'; P.setAttribute('aria-label','Item'); P.innerHTML='<div id="ipHead"></div><div id="ipBody"></div><div id="ipHost" hidden></div><div id="ipFoot" hidden></div>'; document.body.appendChild(P);
     const sc=document.createElement('button'); sc.type='button'; sc.id='b2ipscrim'; sc.className='b2ipscrim'; sc.tabIndex=-1; sc.setAttribute('aria-label','Close'); sc.dataset.ipx='1'; document.body.appendChild(sc);}
@@ -7734,7 +7767,7 @@ const herm=()=>typeof tradOf==='function'&&tradOf()==='hermetic';
 const SUGG=[
   ['general','Armor',()=>find(g=>ASTAT[g.key]),'armor',''],
   ['general','A weapon',()=>find(g=>WSTAT[g.key]||MSTAT[g.key]),'weap',''],
-  ['general','Ammo and spare clips',()=>find(key(/^ammo:(.*Ammo|Spare Clip)/)),'ammo','Ammo'],
+  ['general','Ammo and spare clips',()=>find(key(/^ammo:(.*Ammo|.*Rounds|Spare Clip)/)),'ammo','','ammo'],
   ['general','Medkit',()=>find(key(/^med:Medkit/)),'every','Medkit'],
   ['decker','Cyberdeck',()=>find(g=>DSTAT[g.key]),'matrix',''],
   ['decker','Datajack',()=>find(key(/^head:Datajack/)),'ware','Datajack'],
@@ -7778,7 +7811,7 @@ function mpcpCheck(it){return creating()&&(it.mpcp||0)>6;}
 // ---------- the suggested gear row and the shop button, at the top of the Gear card ----------
 function drawTop(){const t=$('shopTop'); if(!t) return; const R=roles();
   const cards=SUGG.filter(s=>R.includes(s[0])&&val(s[1])).map(s=>{const g=s[2](), lab=val(s[1]);
-    return `<div class="sgc${g?' ok':''}"><span class="sgt sgt-${s[0]}">${RL[s[0]]}</span><b>${H(lab)}</b>${g?`<span class="sgok">✓ ${H(nm(g))}</span>`:`<button type="button" class="linkish" data-shopgo="${s[3]}" data-shopq="${H(val(s[4])||'')}">Shop</button>`}</div>`;}).join('');
+    return `<div class="sgc${g?' ok':''}"><span class="sgt sgt-${s[0]}">${RL[s[0]]}</span><b>${H(lab)}</b>${g?`<span class="sgok">✓ ${H(nm(g))}</span>`:`<button type="button" class="linkish" data-shopgo="${s[3]}" data-shopq="${H(val(s[4])||'')}" data-shopkf="${H(s[5]||'')}" data-shopsugg="${H(lab)}">Shop</button>`}</div>`;}).join('');
   // lifestyle (2026-11-30): picked on the Gear step under Resources; the card says what's picked or sends you there
   const life=!S.lifestyleOff&&R.includes('general')?(()=>{const L=typeof lifeOf==='function'?lifeOf():null, m=L&&typeof lifeMonths==='function'?lifeMonths():1;
     return `<div class="sgc${L?' ok':' warn'}"><span class="sgt sgt-general">General</span><b>Lifestyle</b>${L?`<span class="sgok">✓ ${H(L[1])}${L[2]?` · ${m} month${m>1?'s':''} paid`:''}</span>`:`<span class="sgwarn">Not picked yet (p. 46)</span>`}<button type="button" class="linkish" data-lifego>${L?'Change':'Pick one'}</button></div>`;})():'';
@@ -8062,6 +8095,7 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     (it.r&&!bad?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
     gradeHTML(it)+cultHTML(it)+
     // ammo and spare clips say what they're for before Add (2026-11-30): a class of gun for rounds, a gun model for clips (core p. 241)
+    (typeof FOCUS_TO!=='undefined'&&FOCUS_TO[k]?`<label for="shopBond">Bonded to<select id="shopBond" data-shopbond="${H(k)}"><option value="">Name it later</option>${focusToOptsHTML(k,(SH.bondv||{})[k]||'')}</select></label>`:'')+
     (typeof forGunItem==='function'&&forGunItem(k)&&typeof forOptsHTML==='function'?`<label for="shopFor">For<select id="shopFor" data-shopfor="${H(k)}">${forOptsHTML(k,shopForDef(k))}</select></label>`:'')+
     `<span class="shp-pr">${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
     (MODE==='B'&&build&&owned(k)?`<button type="button" class="ghost" data-shopwork="${H(k)}">Build out the one you own</button>`:'')+
@@ -8104,7 +8138,7 @@ function draw(){let p=$('b2shop');
   const qv=$('shopQ'), hadQ=qv&&document.activeElement===qv, pos=hadQ?qv.selectionStart:0;
   p.innerHTML=`<div class="shp-h"><h2>${magS?(SH.sect==='powers'?'Adept powers':'Spells'):'Shop'}</h2><input id="shopQ" type="search" aria-label="Search every item in your books" placeholder="Search every item in your books" value="${H(SH.q)}">${res}<button type="button" class="ghost shp-x" data-shop="close" aria-label="Close the shop">×</button></div>`+
     `<p class="note shp-f">Books in play${magS?(creating()&&SH.sect==='spells'?' · Force 6 at most while you build':''):(creating()?' · ratings 6 at most · list prices while you build':'')}</p>`+
-    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l">${vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])}${kfHTML()}${list}${L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?detailHTML(SH.sel):'<div class="shp-d"><span class="note">Pick an item to see its numbers and add it.</span></div>'):''}</div>`;
+    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l">${suggHTML(L)}${vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])}${kfHTML()}${list}${SH.sect==='spells'?`<p class="note shp-conj">Looking for summoning? In SR2 spirits aren't called with a spell: a magician summons them with the Conjuring skill (shamans nature spirits, mages elementals; core p. 139–144). Add Conjuring on the Skills step; Game night's Magic tab has Spirits.</p>`:''}${L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?detailHTML(SH.sel):'<div class="shp-d"><span class="note">Pick an item to see its numbers and add it.</span></div>'):''}</div>`;
   // game terms in the item's write-up are tappable, as in the build-outs (glossApply, b2item.js)
   if(window.SR2IP&&SR2IP.gloss) SR2IP.gloss(p);
   if(SH.work!=null){const body=p.querySelector('.shp-b'); if(body) body.outerHTML=workHTML(); const P=$('b2item'), w=$('shopWork'); if(P&&w){w.appendChild(P); P.classList.add('ip-inline'); document.body.classList.add('b2shopwork');}}
@@ -8113,9 +8147,14 @@ function draw(){let p=$('b2shop');
   if(hadQ){const n=$('shopQ'); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){}}}
 function open(sect,q){SH.open=true; SH.fopen=false; if(sect&&sect!==SH.sect) SH.ff={}; if(sect) SH.sect=sect; SH.q=q||''; SH.sel=null; SH.msg=''; if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close(); draw(); const f=$('shopQ'); if(f) f.focus();}
 function close(){leaveWork(); SH.open=false; draw(); const b=$(SH.from||'shopOpen')||$('shopOpen'); if(b&&!b.hidden) b.focus();}
+// opened from a Suggested gear card: say it's a suggestion and offer everything in the section (the player, 2026-12-01)
+function suggHTML(L){if(!SH.sugg) return ''; const narrowed=!!SH.q||(SH.kf[SH.sect]&&SH.kf[SH.sect]!=='all'); if(!narrowed) return '';
+  const tot=SH.sect==='rig'&&typeof rigAll==='function'?rigAll().length:secAll(SH.sect).length, sn=(sects().find(x=>x[0]===SH.sect)||['',''])[1];
+  return `<div class="shp-sugg" role="note"><span>Suggested for <b>${H(SH.sugg)}</b>: ${L.length} of ${tot} in ${H(sn)}. There's more to choose from.</span><button type="button" class="ghost" data-shopsuggall>Show everything in ${H(sn)}</button></div>`;}
 function shopForDef(k){SH.forv=SH.forv||{}; if(SH.forv[k]!=null) return SH.forv[k]; const O=forOpts(k); return O.mine.length===1?O.mine[0][0]:'';}
 function add(k,o){o=o||{}; const it=GEARDB[k]; if(!it) return; const cat=k.split(':')[0];
   if(typeof forGunItem==='function'&&forGunItem(k)){const v=shopForDef(k); window.ADDLINK=v?{[k==='ammo:Spare Clip'?'forKey':'forCls']:v}:null;}
+  if(typeof FOCUS_TO!=='undefined'&&FOCUS_TO[k]&&(SH.bondv||{})[k]) window.ADDLINK={bondTo:SH.bondv[k]};
   $('gCat').value=cat; fillGearItems(); $('gItem').value=k; gearRateReset(); gearWarn(''); gearPreview();
   const r=$('shopRate'); if(r&&$('gRate')) $('gRate').value=r.value;
   // the shop presses the Builder's own Add; that click must not count as a click outside the shop
@@ -8135,7 +8174,8 @@ function fclose(focus){SH.fopen=false; const p=$('shpFpop'), sc=document.querySe
 document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.adding) return;
   if(SH.fopen&&!t.closest('#shpFpop')&&!t.closest('#b2shop [data-ffopen]')&&!t.closest('#b2shop [data-ffclose]')) fclose(false);
   const dq=t.closest('#b2shop [data-dk]'); if(dq&&typeof descToggle==='function'){descToggle(dq.dataset.dk); draw(); return;}
-  const go=t.closest('[data-shopgo]'); if(go){SH.from=go.id||'shopOpen'; open(go.dataset.shopgo||SH.sect,go.dataset.shopq||''); return;}
+  const go=t.closest('[data-shopgo]'); if(go){SH.from=go.id||'shopOpen'; open(go.dataset.shopgo||SH.sect,go.dataset.shopq||''); SH.sugg=go.dataset.shopsugg||''; if(go.dataset.shopkf){SH.kf[SH.sect]=go.dataset.shopkf;} if(SH.sugg) draw(); return;}
+  if(t.closest('#b2shop [data-shopsuggall]')){SH.sugg=''; SH.q=''; SH.kf[SH.sect]='all'; SH.ff={}; const q=$('shopQ'); if(q) q.value=''; draw(); const f=document.querySelector('#b2shop .shp-l .shp-i'); if(f) f.focus({preventScroll:true}); return;}
   if(!SH.open) return;
   const a=t.closest('[data-shop]'); if(a&&a.dataset.shop==='close'){close(); return;}
   if(a&&(a.dataset.shop==='back'||a.dataset.shop==='done')){leaveWork(); if(a.dataset.shop==='done'){close(); return;} draw(); const f=document.querySelector('#b2shop .shp-i.on')||$('shopQ'); if(f) f.focus(); return;}
@@ -8149,7 +8189,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
   const wk=t.closest('[data-shopwork]'); if(wk){let gi=-1; (S.gear||[]).forEach((g,i)=>{if(g.key===wk.dataset.shopwork) gi=i;}); if(gi>=0) work(gi); return;}
   if(SH.work!=null&&!IPS().open){draw(); return;}
   if(SH.work!=null) return;
-  const kf=t.closest('#b2shop [data-kf]'); if(kf){SH.kf[SH.sect]=kf.dataset.kf; SH.ff={}; SH.fopen=false; SH.sel=null; draw(); return;}
+  const kf=t.closest('#b2shop [data-kf]'); if(kf){SH.kf[SH.sect]=kf.dataset.kf; SH.ff={}; SH.fopen=false; SH.sugg=''; SH.sel=null; draw(); return;}
   // spell filters: one choice per group, tap it again to drop it; the picked spell stays open while it's still in the list
   const fo=t.closest('#b2shop [data-ffopen]'); if(fo){SH.fopen=!SH.fopen; draw(); const b=document.querySelector(SH.fopen?'#shpFpop [data-ff]':'#b2shop [data-ffopen]'); if(b) b.focus({preventScroll:true}); return;}
   const fc=t.closest('#b2shop [data-ffclose]'); if(fc){fclose(true); return;}
@@ -8159,16 +8199,17 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
     if(SH.sel&&!items().some(([k])=>k===SH.sel)) SH.sel=null; draw();
     if(v==='clear'){const b=document.querySelector('#b2shop [data-kf][aria-pressed="true"]'); if(b) b.focus({preventScroll:true});} return;}
   const vf=t.closest('#b2shop [data-vf]'); if(vf){const [a,v]=vf.dataset.vf.split(':'); if(a==='who'){SH.ff={}; SH.fopen=false;} SH['v'+a]=v; SH.sel=null; draw(); return;}
-  const s=t.closest('[data-shopsect]'); if(s){SH.sect=s.dataset.shopsect; SH.q=''; SH.ff={}; SH.fopen=false; SH.sel=null; SH.msg=''; draw(); return;}
+  const s=t.closest('[data-shopsect]'); if(s){SH.sect=s.dataset.shopsect; SH.q=''; SH.ff={}; SH.fopen=false; SH.sugg=''; SH.sel=null; SH.msg=''; draw(); return;}
   const i=t.closest('[data-shopsel]'); if(i){const k=i.dataset.shopsel; SH.sel=SH.sel===k&&MODE==='A'?null:k; SH.rate=null; SH.grade='std'; SH.cult=false; SH.msg=''; draw();
     if(e.detail===0&&SH.sel){const d=document.querySelector('#b2shop .shp-d #shopRate,#b2shop .shp-d [data-shopadd]'); if(d) d.focus();} return;}
   const ad=t.closest('[data-shopadd]'); if(ad){add(ad.dataset.shopadd); return;}
   if(MODE==='B'&&!t.closest('#b2shop')) close();});
 // the panel's own close (×) or a click outside it ends the build-out view
 document.addEventListener('click',()=>{if(SH.open&&SH.work!=null&&!IPS().open) draw();});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='shopQ'){SH.q=e.target.value; SH.sel=null; SH.msg=''; draw();}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='shopQ'){SH.q=e.target.value; SH.sel=null; SH.msg=''; SH.sugg=''; draw();}});
 document.addEventListener('change',e=>{const t=e.target; if(!t) return;
   if(t.dataset&&t.dataset.shopfor){SH.forv=SH.forv||{}; SH.forv[t.dataset.shopfor]=t.value; return;}
+  if(t.dataset&&t.dataset.shopbond){SH.bondv=SH.bondv||{}; SH.bondv[t.dataset.shopbond]=t.value; return;}
   if(t.id==='shopRate'){SH.rate=+t.value; draw(); return;}
   if(t.id==='shopGrade'){SH.grade=t.value; draw(); return;}
   if(t.id==='shopForce'){SH.force=+t.value; draw(); return;}
@@ -8209,7 +8250,7 @@ const R0=render; render=function(){R0.apply(this,arguments); try{mount(); drawTo
 mount(); render();
 // refresh(): for checks that change the sheet through window.__sr2.render, which skips the wrapped render
 window.SR2IP_GUNS=true;
-window.SR2SHOP={open,close,SH,fxLine,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
+window.SR2SHOP={open,close,SH,fxLine,workOn:gi=>{open('ware'); work(gi);},cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 })();
 
 /*@end:b2*/

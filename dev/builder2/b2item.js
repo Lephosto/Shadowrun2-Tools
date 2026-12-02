@@ -282,7 +282,7 @@ document.addEventListener('change',e=>{const t=e.target; if(!t||!t.dataset) retu
 
 // ---------- cyber body: cyberlimbs, cybertorso, cyberskull (2026-11-28) ----------
 // CBUI.view draws the whole plan; the summary tiles and warnings move to the side column, the limb cards fill the main one.
-function cbSplit(){const C=cbChar(), html=CBUI.view(S.cbody,C,CBENV,{dropped:CB_DROP}); CB_DROP=[];
+function cbSplit(){const C=cbChar(), html=CBUI.view(S.cbody,C,CBENV,{dropped:CB_DROP,addList:true}); CB_DROP=[];
   const tmp=document.createElement('div'); tmp.innerHTML=html; const root=tmp.querySelector('.cb')||tmp;
   const tiles=root.querySelector('.cb-tiles'), warns=[...root.children].filter(x=>x.matches('.cb-warn,.cb-bad'));
   const side=(tiles?tiles.outerHTML:'')+warns.map(w=>w.outerHTML).join(''); if(tiles) tiles.remove(); warns.forEach(w=>w.remove());
@@ -368,7 +368,9 @@ function stub(){const s=$i('ipDeckHome'); if(!s) return; const gi=deckGi(), dk=g
   document.body.classList.toggle('b2ipdk',!!dk); s.hidden=!dk; if(!dk){s.innerHTML=''; return;}
   const n=dk.utils.length, ld=dk.utils.filter(u=>u.g.loaded).length;
   s.innerHTML=`<div class="ipstub"><button type="button" class="iplink" data-ipopen="${gi}">${esc(dk.name)}</button><small>Cyberdeck · MPCP ${dk.mpcp}</small><span class="ipchip">${ld} of ${n} loaded · ${fmt(dk.used)}/${fmt(dk.am)} Mp</span></div>`;}
-function open(gi,sec,from){if(gi<0||!kindOf(S.gear[gi])) return; IP.open=true; IP.gi=gi; IP.g=S.gear[gi]; IP.child=null; IP.cg=null; IP.sec=sec||(document.body.classList.contains('b2gn')?'play':'build'); IP.from=from||null;
+function open(gi,sec,from){if(gi<0||!kindOf(S.gear[gi])) return;
+  // the cyber body plan opens in the shop's full-width workshop, like the Marketplace, wherever it's opened from (the player, 2026-12-01)
+  if(kindOf(S.gear[gi])==='cb'&&window.SR2SHOP&&SR2SHOP.workOn&&!(SR2SHOP.SH.open&&SR2SHOP.SH.work===gi)){SR2SHOP.workOn(gi); return;} IP.open=true; IP.gi=gi; IP.g=S.gear[gi]; IP.child=null; IP.cg=null; IP.sec=sec||(document.body.classList.contains('b2gn')?'play':'build'); IP.from=from||null;
   let P=$i('b2item'); document.body.classList.add('b2ip');
   if(!P){P=document.createElement('aside'); P.id='b2item'; P.className='b2item'; P.setAttribute('aria-label','Item'); P.innerHTML='<div id="ipHead"></div><div id="ipBody"></div><div id="ipHost" hidden></div><div id="ipFoot" hidden></div>'; document.body.appendChild(P);
     const sc=document.createElement('button'); sc.type='button'; sc.id='b2ipscrim'; sc.className='b2ipscrim'; sc.tabIndex=-1; sc.setAttribute('aria-label','Close'); sc.dataset.ipx='1'; document.body.appendChild(sc);}

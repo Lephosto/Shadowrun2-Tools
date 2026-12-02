@@ -39,7 +39,7 @@ const herm=()=>typeof tradOf==='function'&&tradOf()==='hermetic';
 const SUGG=[
   ['general','Armor',()=>find(g=>ASTAT[g.key]),'armor',''],
   ['general','A weapon',()=>find(g=>WSTAT[g.key]||MSTAT[g.key]),'weap',''],
-  ['general','Ammo and spare clips',()=>find(key(/^ammo:(.*Ammo|Spare Clip)/)),'ammo','Ammo'],
+  ['general','Ammo and spare clips',()=>find(key(/^ammo:(.*Ammo|.*Rounds|Spare Clip)/)),'ammo','','ammo'],
   ['general','Medkit',()=>find(key(/^med:Medkit/)),'every','Medkit'],
   ['decker','Cyberdeck',()=>find(g=>DSTAT[g.key]),'matrix',''],
   ['decker','Datajack',()=>find(key(/^head:Datajack/)),'ware','Datajack'],
@@ -83,7 +83,7 @@ function mpcpCheck(it){return creating()&&(it.mpcp||0)>6;}
 // ---------- the suggested gear row and the shop button, at the top of the Gear card ----------
 function drawTop(){const t=$('shopTop'); if(!t) return; const R=roles();
   const cards=SUGG.filter(s=>R.includes(s[0])&&val(s[1])).map(s=>{const g=s[2](), lab=val(s[1]);
-    return `<div class="sgc${g?' ok':''}"><span class="sgt sgt-${s[0]}">${RL[s[0]]}</span><b>${H(lab)}</b>${g?`<span class="sgok">✓ ${H(nm(g))}</span>`:`<button type="button" class="linkish" data-shopgo="${s[3]}" data-shopq="${H(val(s[4])||'')}">Shop</button>`}</div>`;}).join('');
+    return `<div class="sgc${g?' ok':''}"><span class="sgt sgt-${s[0]}">${RL[s[0]]}</span><b>${H(lab)}</b>${g?`<span class="sgok">✓ ${H(nm(g))}</span>`:`<button type="button" class="linkish" data-shopgo="${s[3]}" data-shopq="${H(val(s[4])||'')}" data-shopkf="${H(s[5]||'')}" data-shopsugg="${H(lab)}">Shop</button>`}</div>`;}).join('');
   // lifestyle (2026-11-30): picked on the Gear step under Resources; the card says what's picked or sends you there
   const life=!S.lifestyleOff&&R.includes('general')?(()=>{const L=typeof lifeOf==='function'?lifeOf():null, m=L&&typeof lifeMonths==='function'?lifeMonths():1;
     return `<div class="sgc${L?' ok':' warn'}"><span class="sgt sgt-general">General</span><b>Lifestyle</b>${L?`<span class="sgok">✓ ${H(L[1])}${L[2]?` · ${m} month${m>1?'s':''} paid`:''}</span>`:`<span class="sgwarn">Not picked yet (p. 46)</span>`}<button type="button" class="linkish" data-lifego>${L?'Change':'Pick one'}</button></div>`;})():'';
@@ -367,6 +367,7 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     (it.r&&!bad?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
     gradeHTML(it)+cultHTML(it)+
     // ammo and spare clips say what they're for before Add (2026-11-30): a class of gun for rounds, a gun model for clips (core p. 241)
+    (typeof FOCUS_TO!=='undefined'&&FOCUS_TO[k]?`<label for="shopBond">Bonded to<select id="shopBond" data-shopbond="${H(k)}"><option value="">Name it later</option>${focusToOptsHTML(k,(SH.bondv||{})[k]||'')}</select></label>`:'')+
     (typeof forGunItem==='function'&&forGunItem(k)&&typeof forOptsHTML==='function'?`<label for="shopFor">For<select id="shopFor" data-shopfor="${H(k)}">${forOptsHTML(k,shopForDef(k))}</select></label>`:'')+
     `<span class="shp-pr">${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
     (MODE==='B'&&build&&owned(k)?`<button type="button" class="ghost" data-shopwork="${H(k)}">Build out the one you own</button>`:'')+
@@ -409,7 +410,7 @@ function draw(){let p=$('b2shop');
   const qv=$('shopQ'), hadQ=qv&&document.activeElement===qv, pos=hadQ?qv.selectionStart:0;
   p.innerHTML=`<div class="shp-h"><h2>${magS?(SH.sect==='powers'?'Adept powers':'Spells'):'Shop'}</h2><input id="shopQ" type="search" aria-label="Search every item in your books" placeholder="Search every item in your books" value="${H(SH.q)}">${res}<button type="button" class="ghost shp-x" data-shop="close" aria-label="Close the shop">×</button></div>`+
     `<p class="note shp-f">Books in play${magS?(creating()&&SH.sect==='spells'?' · Force 6 at most while you build':''):(creating()?' · ratings 6 at most · list prices while you build':'')}</p>`+
-    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l">${vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])}${kfHTML()}${list}${L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?detailHTML(SH.sel):'<div class="shp-d"><span class="note">Pick an item to see its numbers and add it.</span></div>'):''}</div>`;
+    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l">${suggHTML(L)}${vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])}${kfHTML()}${list}${SH.sect==='spells'?`<p class="note shp-conj">Looking for summoning? In SR2 spirits aren't called with a spell: a magician summons them with the Conjuring skill (shamans nature spirits, mages elementals; core p. 139–144). Add Conjuring on the Skills step; Game night's Magic tab has Spirits.</p>`:''}${L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?detailHTML(SH.sel):'<div class="shp-d"><span class="note">Pick an item to see its numbers and add it.</span></div>'):''}</div>`;
   // game terms in the item's write-up are tappable, as in the build-outs (glossApply, b2item.js)
   if(window.SR2IP&&SR2IP.gloss) SR2IP.gloss(p);
   if(SH.work!=null){const body=p.querySelector('.shp-b'); if(body) body.outerHTML=workHTML(); const P=$('b2item'), w=$('shopWork'); if(P&&w){w.appendChild(P); P.classList.add('ip-inline'); document.body.classList.add('b2shopwork');}}
@@ -418,9 +419,14 @@ function draw(){let p=$('b2shop');
   if(hadQ){const n=$('shopQ'); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){}}}
 function open(sect,q){SH.open=true; SH.fopen=false; if(sect&&sect!==SH.sect) SH.ff={}; if(sect) SH.sect=sect; SH.q=q||''; SH.sel=null; SH.msg=''; if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close(); draw(); const f=$('shopQ'); if(f) f.focus();}
 function close(){leaveWork(); SH.open=false; draw(); const b=$(SH.from||'shopOpen')||$('shopOpen'); if(b&&!b.hidden) b.focus();}
+// opened from a Suggested gear card: say it's a suggestion and offer everything in the section (the player, 2026-12-01)
+function suggHTML(L){if(!SH.sugg) return ''; const narrowed=!!SH.q||(SH.kf[SH.sect]&&SH.kf[SH.sect]!=='all'); if(!narrowed) return '';
+  const tot=SH.sect==='rig'&&typeof rigAll==='function'?rigAll().length:secAll(SH.sect).length, sn=(sects().find(x=>x[0]===SH.sect)||['',''])[1];
+  return `<div class="shp-sugg" role="note"><span>Suggested for <b>${H(SH.sugg)}</b>: ${L.length} of ${tot} in ${H(sn)}. There's more to choose from.</span><button type="button" class="ghost" data-shopsuggall>Show everything in ${H(sn)}</button></div>`;}
 function shopForDef(k){SH.forv=SH.forv||{}; if(SH.forv[k]!=null) return SH.forv[k]; const O=forOpts(k); return O.mine.length===1?O.mine[0][0]:'';}
 function add(k,o){o=o||{}; const it=GEARDB[k]; if(!it) return; const cat=k.split(':')[0];
   if(typeof forGunItem==='function'&&forGunItem(k)){const v=shopForDef(k); window.ADDLINK=v?{[k==='ammo:Spare Clip'?'forKey':'forCls']:v}:null;}
+  if(typeof FOCUS_TO!=='undefined'&&FOCUS_TO[k]&&(SH.bondv||{})[k]) window.ADDLINK={bondTo:SH.bondv[k]};
   $('gCat').value=cat; fillGearItems(); $('gItem').value=k; gearRateReset(); gearWarn(''); gearPreview();
   const r=$('shopRate'); if(r&&$('gRate')) $('gRate').value=r.value;
   // the shop presses the Builder's own Add; that click must not count as a click outside the shop
@@ -440,7 +446,8 @@ function fclose(focus){SH.fopen=false; const p=$('shpFpop'), sc=document.querySe
 document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.adding) return;
   if(SH.fopen&&!t.closest('#shpFpop')&&!t.closest('#b2shop [data-ffopen]')&&!t.closest('#b2shop [data-ffclose]')) fclose(false);
   const dq=t.closest('#b2shop [data-dk]'); if(dq&&typeof descToggle==='function'){descToggle(dq.dataset.dk); draw(); return;}
-  const go=t.closest('[data-shopgo]'); if(go){SH.from=go.id||'shopOpen'; open(go.dataset.shopgo||SH.sect,go.dataset.shopq||''); return;}
+  const go=t.closest('[data-shopgo]'); if(go){SH.from=go.id||'shopOpen'; open(go.dataset.shopgo||SH.sect,go.dataset.shopq||''); SH.sugg=go.dataset.shopsugg||''; if(go.dataset.shopkf){SH.kf[SH.sect]=go.dataset.shopkf;} if(SH.sugg) draw(); return;}
+  if(t.closest('#b2shop [data-shopsuggall]')){SH.sugg=''; SH.q=''; SH.kf[SH.sect]='all'; SH.ff={}; const q=$('shopQ'); if(q) q.value=''; draw(); const f=document.querySelector('#b2shop .shp-l .shp-i'); if(f) f.focus({preventScroll:true}); return;}
   if(!SH.open) return;
   const a=t.closest('[data-shop]'); if(a&&a.dataset.shop==='close'){close(); return;}
   if(a&&(a.dataset.shop==='back'||a.dataset.shop==='done')){leaveWork(); if(a.dataset.shop==='done'){close(); return;} draw(); const f=document.querySelector('#b2shop .shp-i.on')||$('shopQ'); if(f) f.focus(); return;}
@@ -454,7 +461,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
   const wk=t.closest('[data-shopwork]'); if(wk){let gi=-1; (S.gear||[]).forEach((g,i)=>{if(g.key===wk.dataset.shopwork) gi=i;}); if(gi>=0) work(gi); return;}
   if(SH.work!=null&&!IPS().open){draw(); return;}
   if(SH.work!=null) return;
-  const kf=t.closest('#b2shop [data-kf]'); if(kf){SH.kf[SH.sect]=kf.dataset.kf; SH.ff={}; SH.fopen=false; SH.sel=null; draw(); return;}
+  const kf=t.closest('#b2shop [data-kf]'); if(kf){SH.kf[SH.sect]=kf.dataset.kf; SH.ff={}; SH.fopen=false; SH.sugg=''; SH.sel=null; draw(); return;}
   // spell filters: one choice per group, tap it again to drop it; the picked spell stays open while it's still in the list
   const fo=t.closest('#b2shop [data-ffopen]'); if(fo){SH.fopen=!SH.fopen; draw(); const b=document.querySelector(SH.fopen?'#shpFpop [data-ff]':'#b2shop [data-ffopen]'); if(b) b.focus({preventScroll:true}); return;}
   const fc=t.closest('#b2shop [data-ffclose]'); if(fc){fclose(true); return;}
@@ -464,16 +471,17 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
     if(SH.sel&&!items().some(([k])=>k===SH.sel)) SH.sel=null; draw();
     if(v==='clear'){const b=document.querySelector('#b2shop [data-kf][aria-pressed="true"]'); if(b) b.focus({preventScroll:true});} return;}
   const vf=t.closest('#b2shop [data-vf]'); if(vf){const [a,v]=vf.dataset.vf.split(':'); if(a==='who'){SH.ff={}; SH.fopen=false;} SH['v'+a]=v; SH.sel=null; draw(); return;}
-  const s=t.closest('[data-shopsect]'); if(s){SH.sect=s.dataset.shopsect; SH.q=''; SH.ff={}; SH.fopen=false; SH.sel=null; SH.msg=''; draw(); return;}
+  const s=t.closest('[data-shopsect]'); if(s){SH.sect=s.dataset.shopsect; SH.q=''; SH.ff={}; SH.fopen=false; SH.sugg=''; SH.sel=null; SH.msg=''; draw(); return;}
   const i=t.closest('[data-shopsel]'); if(i){const k=i.dataset.shopsel; SH.sel=SH.sel===k&&MODE==='A'?null:k; SH.rate=null; SH.grade='std'; SH.cult=false; SH.msg=''; draw();
     if(e.detail===0&&SH.sel){const d=document.querySelector('#b2shop .shp-d #shopRate,#b2shop .shp-d [data-shopadd]'); if(d) d.focus();} return;}
   const ad=t.closest('[data-shopadd]'); if(ad){add(ad.dataset.shopadd); return;}
   if(MODE==='B'&&!t.closest('#b2shop')) close();});
 // the panel's own close (×) or a click outside it ends the build-out view
 document.addEventListener('click',()=>{if(SH.open&&SH.work!=null&&!IPS().open) draw();});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='shopQ'){SH.q=e.target.value; SH.sel=null; SH.msg=''; draw();}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='shopQ'){SH.q=e.target.value; SH.sel=null; SH.msg=''; SH.sugg=''; draw();}});
 document.addEventListener('change',e=>{const t=e.target; if(!t) return;
   if(t.dataset&&t.dataset.shopfor){SH.forv=SH.forv||{}; SH.forv[t.dataset.shopfor]=t.value; return;}
+  if(t.dataset&&t.dataset.shopbond){SH.bondv=SH.bondv||{}; SH.bondv[t.dataset.shopbond]=t.value; return;}
   if(t.id==='shopRate'){SH.rate=+t.value; draw(); return;}
   if(t.id==='shopGrade'){SH.grade=t.value; draw(); return;}
   if(t.id==='shopForce'){SH.force=+t.value; draw(); return;}
@@ -514,5 +522,5 @@ const R0=render; render=function(){R0.apply(this,arguments); try{mount(); drawTo
 mount(); render();
 // refresh(): for checks that change the sheet through window.__sr2.render, which skips the wrapped render
 window.SR2IP_GUNS=true;
-window.SR2SHOP={open,close,SH,fxLine,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
+window.SR2SHOP={open,close,SH,fxLine,workOn:gi=>{open('ware'); work(gi);},cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 })();

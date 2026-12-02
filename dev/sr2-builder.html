@@ -1402,7 +1402,15 @@ function ammoSummary(gid){const at=(S.ammoT||{})[gid]; const fg=feedGuns().find(
   return `In gun ${at.in.n}${sp.cap!=null?'/'+sp.cap:''}${at.in.n&&at.in.t?' '+AMSHORT(at.in.t).toLowerCase():''}${at.clips.length?(at.clips.every(c=>!c.n)?` · ${at.clips.length} empty spare clip${at.clips.length>1?'s':''}`:` · spare clips ${at.clips.map(c=>c.n).join(', ')}`):''}${p.length?` · pool ${p.map(([t,n])=>n+' '+AMSHORT(t).toLowerCase()).join(', ')}`:''}`;}
 // quick buy from a gun's card: ammo boxes of 10 and spare clips (core p. 256). The GM still has to OK it.
 const AMQ={};
-function quickAmmoTypes(g){const gn=GEARDB[g.key]?GEARDB[g.key].n:''; return Object.keys(GEARDB).filter(k=>forGunItem(k)&&k!=='ammo:Spare Clip'&&itemVisible(GEARDB[k])).filter(k=>{const n=GEARDB[k].n; if(/Assault Cannon/.test(n)) return /Assault Cannon/i.test(gn); if(/^Barret/.test(n)) return /Barret/i.test(gn); return true;});}
+// What rounds a gun can load (the player asked, 2026-12-01: does regular ammo fit launchers? No): grenade launchers, missile launchers,
+// the Ballista and mortars fire grenades, missiles or shells, not cartridge rounds; an assault cannon fires only assault cannon rounds;
+// a taser fires only taser darts, and darts fit only tasers; Barret 121 rounds only fit the Barret.
+const LAUNCHER_CLS=new Set(['gl','missile','latgm','ballista','mortar']);
+function quickAmmoTypes(g){const gn=GEARDB[g.key]?GEARDB[g.key].n:'', c=WSTAT[g.key]?String(WSTAT[g.key][0]):''; if(LAUNCHER_CLS.has(c)) return [];
+  return Object.keys(GEARDB).filter(k=>forGunItem(k)&&k!=='ammo:Spare Clip'&&itemVisible(GEARDB[k])).filter(k=>{const n=GEARDB[k].n;
+    if(/Assault Cannon/i.test(gn)) return /Assault Cannon/.test(n); if(/Assault Cannon/.test(n)) return false;
+    if(c==='taser') return /Taser/i.test(n); if(/Taser/i.test(n)) return false;
+    if(/^Barret/.test(n)) return /Barret/i.test(gn); return true;});}
 function quickBuy(gid,what){const fg=feedGuns().find(x=>x.gid===gid); if(!fg) return; const q=AMQ[gid]||{}; const types=quickAmmoTypes(fg.g);
   const key=what==='clip'?'ammo:Spare Clip':(types.includes(q.t)?q.t:(amTypes(gid)[0]&&types.includes(amTypes(gid)[0])?amTypes(gid)[0]:types[0])); const it=GEARDB[key]; if(!it) return;
   const n=what==='clip'?1:Math.max(1,Math.min(50,Math.floor(+q.n||1)));
@@ -1677,9 +1685,15 @@ function magicNow(){if(S.magic==='none') return 0; return Math.max(0,Math.max(0,
 // magician names it when bonding (core p. 137). g.bondTo holds it. Spirit kinds: the four elementals and the nature spirits (core p. 140–144).
 const FOCUS_TO={'magic:Specific Spell Focus':'spell','magic:Spell Type Focus':'cat','magic:Spirit Focus':'spirit'};
 const SPIRIT_KINDS=['Air elemental','Earth elemental','Fire elemental','Water elemental','City spirit','Desert spirit','Field spirit','Forest spirit','Hearth spirit','Lake spirit','Mist spirit','Mountain spirit','Prairie spirit','River spirit','Sea spirit','Storm spirit','Swamp spirit'];
+// every spell in the books in play, the runner's own first: a focus can be bonded to a spell its owner doesn't know (the player, 2026-12-01)
+function focusSpellOpts(cur){const o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`, mine=[...new Set((S.powers||[]).map(p=>p.name).filter(n=>n&&SPELLDB[n]))].sort();
+  return (mine.length?`<optgroup label="Your spells">${mine.map(o).join('')}</optgroup>`:'')+Object.keys(SPELLS).map(c=>{const L=SPELLS[c].filter(x=>bookOn(x[4]||'core')&&!mine.includes(x[0])).map(x=>x[0]).sort(); return L.length?`<optgroup label="${esc(c)}">${L.map(o).join('')}</optgroup>`:'';}).join('');}
+function focusToOptsHTML(key,cur){const k=FOCUS_TO[key], o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`; if(!k) return '';
+  if(k==='spell') return focusSpellOpts(cur); if(k==='cat') return ['Combat','Detection','Health','Illusion','Manipulation'].map(o).join('');
+  return `<optgroup label="Elementals (hermetic)">${SPIRIT_KINDS.slice(0,4).map(o).join('')}</optgroup><optgroup label="Nature spirits (shamanic)">${SPIRIT_KINDS.slice(4).map(o).join('')}</optgroup>`;}
 function focusToHTML(g,i){const k=FOCUS_TO[g.key]; if(!k) return ''; const cur=g.bondTo||'', o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`;
   let opts='', lab='';
-  if(k==='spell'){const mine=[...new Set((S.powers||[]).map(p=>p.name).filter(n=>n&&SPELLDB[n]))].sort(); lab='Bonded to the spell'; opts=mine.map(o).join('')+(cur&&!mine.includes(cur)?o(cur):''); if(!mine.length&&!cur) return `<div class="gstat forgun">Bonded to one spell, named when it's bonded (p. 137). Learn the spell first, then pick it here.</div>`;}
+  if(k==='spell'){lab='Bonded to the spell'; opts=focusSpellOpts(cur);}
   else if(k==='cat'){lab='Bonded to the category'; opts=['Combat','Detection','Health','Illusion','Manipulation'].map(o).join('');}
   else {lab='Bonded to'; const el=SPIRIT_KINDS.slice(0,4), na=SPIRIT_KINDS.slice(4); opts=`<optgroup label="Elementals (hermetic)">${el.map(o).join('')}</optgroup><optgroup label="Nature spirits (shamanic)">${na.map(o).join('')}</optgroup>`;}
   return `<div class="gstat forgun"><label for="g_fb_${i}">${lab}</label> <select id="g_fb_${i}" data-fbond="${i}"><option value="">Not named yet</option>${opts}</select> Named when it's bonded (p. 137).</div>`;}
@@ -1845,6 +1859,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   let r=0; for(let v=1;v<=top;v++) if(!have.has(v)&&it.sz(v)<=free){r=v; break;} if(!r) r=1;
   S.gear.push({key,qty:1,r,loaded:false}); render();
   const f=document.querySelector(`[data-pgr="D"][data-pgid="${CSS.escape(key+'#'+(own.length+1))}"]`); if(f) f.focus({preventScroll:true});});
+// the cyber body's add-on list: Add puts it on that limb (the same as the old menu); the plan's line on the Gear card opens the shop's
+// workshop instead of folding open in the page (the player, 2026-12-01)
+document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;
+  const a=t.closest('[data-cbaddb]'); if(a&&cbOn()){const [s,id]=a.dataset.cbaddb.split('|'); const L=S.cbody.limbs[s]; if(!L) return; L.acc.push(id); CB_OPEN=true; render(); if(window.SR2IP&&SR2IP.state.open) SR2IP.redraw();
+    const f=document.querySelector(`[data-cbaddl="${s}"] summary`); if(f) f.focus({preventScroll:true}); return;}
+  const sm=t.closest('#cbDet > summary'); if(sm&&window.SR2SHOP&&SR2SHOP.workOn&&SR2SHOP.cbGi&&SR2SHOP.cbGi()>=0){e.preventDefault(); SR2SHOP.workOn(SR2SHOP.cbGi());}});
 // a spell's write-up on the Spells and foci card: one open at a time; its rules-key ? buttons open their entry under the number
 var SPOPEN=null;
 document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;
@@ -3096,6 +3116,12 @@ const PARTS={arm:[['none','Natural arm'],['full','Cyberarm'],['gyro','Gyromount 
 function partOf(L){return L.full?(L.gyro?'gyro':'full'):L.fore&&L.hand?'forehand':L.fore?'fore':L.hand?'hand':'none';}
 function sel(path,lab,opts,cur,fmt){return `<label class="cb-f"><span>${h(lab)}</span><select data-cb="${path}">${opts.map(v=>{const [val,t]=Array.isArray(v)?v:[v,fmt?fmt(v):v];return `<option value="${h(val)}" ${String(val)===String(cur)?'selected':''}>${h(t)}</option>`;}).join('')}</select></label>`;}
 function chk(path,lab,cur){return `<label class="cb-c"><input type="checkbox" data-cb="${path}" ${cur?'checked':''}> ${h(lab)}</label>`;}
+// the add-ons a limb can take, as a list like a gun's mounts (the player, 2026-12-01: "when you pick a part, it should show you the add
+// ons like a gun would"): what fits with its price, Essence and page and an Add button; what doesn't, greyed with the reason
+function cbAddList(s,k,A){const it=y=>`<li class="vck off"><div class="vck-h"><b>${h(y.it.n)}</b><span class="vck-p">${h(y.it.pg||'')}</span><button type="button" class="ghost" data-cbaddb="${s}|${h(y.id)}">Add</button></div><div class="vck-c"><span class="vck-n">${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Essence`:' · no Essence'}</span></div></li>`;
+  const no=y=>`<li class="vck no"><div class="vck-h"><b>${h(y.it.n)}</b><span class="vck-p">${h(y.it.pg||'')}</span></div><div class="vck-c"><span class="vck-w">${h(y.why||'Doesn\'t fit')}</span></div></li>`;
+  if(!A.yes.length&&!A.no.length) return '';
+  return `<details class="vgrp cb-addl" data-cbaddl="${s}" open><summary>Add-ons for this ${k} · ${A.yes.length} fit${A.no.length?` · ${A.no.length} don't`:''}</summary><ul class="vcl">${A.yes.map(it).join('')}${A.no.map(no).join('')}</ul></details>`;}
 function view(P,C,E,o){o=o||{}; const R=CB.calc(P,C,E);
  const card=([s,label,k])=>{const L=P.limbs[s], part=partOf(L);
   const opt=(f,hi,fmt)=>CB.options(P,C,E,['limbs',s,f],0,hi);
@@ -3110,7 +3136,7 @@ function view(P,C,E,o){o=o||{}; const R=CB.calc(P,C,E);
    const A=CB.accFor(P,C,E,s);
    extra+=(L.acc.length?`<ul class="cb-acc">${L.acc.map((id,i)=>{const it=E.item(id), a=CB.ACC[id]; const row=R.rows.filter(x=>x.where===label&&x.n===it.n).pop()||{};
       return `<li><div><b>${h(it.n)}</b> <span class="cb-n">${yen(row.cost||0)}${row.ess?` · ${row.ess} Ess`:' · no Essence'} · ${h(it.pg||'')}</span>${a.why?`<span class="cb-w">${h(a.why)}</span>`:''}</div><button type="button" class="cb-x" data-cbdel="${s}|${i}" aria-label="Remove ${h(it.n)}">×</button></li>`;}).join('')}</ul>`:'')
-     +(A.yes.length?`<label class="cb-f"><span>Add to this ${k}</span><select data-cbadd="${s}"><option value="">Choose…</option>${A.yes.map(y=>`<option value="${h(y.id)}">${h(y.it.n)} · ${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Ess`:''}</option>`).join('')}</select></label>`:'');}
+     +(o.addList?cbAddList(s,k,A):(A.yes.length?`<label class="cb-f"><span>Add to this ${k}</span><select data-cbadd="${s}"><option value="">Choose…</option>${A.yes.map(y=>`<option value="${h(y.id)}">${h(y.it.n)} · ${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Ess`:''}</option>`).join('')}</select></label>`:''));}
   return `<article class="cb-card${CB.any(L)?' on':''}"><header><b>${h(label)}</b><span class="cb-n">${h(CB.word(s,L))}</span></header><div class="cb-grid">${body}</div>${extra}</article>`;};
  const arms=CB.SIDES.filter(x=>x[2]==='arm').map(card).join(''), legs=CB.SIDES.filter(x=>x[2]==='leg').map(card).join('');
  const pairSel=(k,f,lab)=>{const [a,b]=k==='arm'?['la','ra']:['ll','rl']; if(!(P.limbs[a].full&&P.limbs[b].full)) return `<p class="cb-note">${h(lab)}: needs a full cyber${k} on both sides (CT p. 51).</p>`; return `<div class="cb-grid">${sel(f,lab+' (per pair, both limbs)',CB.options(P,C,E,[f],0,3),P[f],v=>v?`+${v} Body`:'None')}</div>`;};
@@ -3162,7 +3188,7 @@ function cbCard(){const el=$('cbBuild'); if(!el) return; const show=cbOn()||book
   // while the item panel shows the plan, the page holds only a line, so no control exists twice
   if(window.SR2IP_GUNS&&window.SR2IP&&SR2IP.state&&SR2IP.state.open&&S.gear[SR2IP.state.gi]&&S.gear[SR2IP.state.gi].key===CBKEY){el.innerHTML='<p class="note">Your cyber body is open in the item panel.</p>'; return;}
   if(!cbOn()){el.innerHTML=`<div class="vbuild"><p class="note" style="margin:0 0 8px"><b>Cyberlimbs, cybertorso and cyberskull</b> (Cybertechnology p. 30–37, 49–52) are planned as a whole body: pairs, Strength and Quickness averages, Body bonuses and plating armor.</p><button type="button" id="cbStart">Plan a cyber body</button></div>`; return;}
-  const html=CBUI.view(S.cbody,cbChar(),CBENV,{dropped:CB_DROP}); CB_DROP=[];
+  const html=CBUI.view(S.cbody,cbChar(),CBENV,{dropped:CB_DROP,addList:true}); CB_DROP=[];
   el.innerHTML=`<details class="wb vbuild" id="cbDet" ${CB_OPEN?'open':''}><summary>Cyber body: ${fmt(cbCalc().cost)}¥ · ${cbCalc().ess} Essence</summary><p class="note">Uses this character’s natural Body ${cbChar().body}, Strength ${cbChar().str} and Quickness ${cbChar().quick}${cbChar().troll?' (troll: cyberlimbs start at Strength 8)':''}. The averages below replace Strength and Quickness on the sheet; Body bonus and plating armor are added.</p>${html}<button type="button" class="ghost" id="cbClear">Remove the cyber body plan</button></details>`;}
 let CB_OPEN=false;
 // ---------- Vehicle build-out (Runner Builder rigger card) ----------

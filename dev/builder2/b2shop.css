@@ -160,3 +160,8 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
   #b2shop .shp-fpop{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:41;width:auto;max-height:80vh;overflow-y:auto;border-radius:var(--radius) var(--radius) 0 0;padding-bottom:24px}
   #b2shop .shp-fg{grid-template-columns:1fr;gap:4px}}
 
+
+/* opened from a Suggested gear card (2026-12-01): say so, and offer everything in the section */
+#b2shop .shp-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;margin:0 0 8px;border-radius:4px;background:var(--brand-soft);font-size:var(--t-sm)}
+#b2shop .shp-sugg span{flex:1 1 16rem}
+#b2shop .shp-conj{margin-top:12px}
