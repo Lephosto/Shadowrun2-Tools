@@ -1,20 +1,34 @@
 /* Marketplace tab (2026-11-23); approved mockup: Phase 4 design board, row 3 */
 body.b2mk #b2market{display:block}
 body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2mk #b2gv{display:none!important}
+/* the Marketplace window beside the open part, as the Runner tab's (2026-12-03); a row of buttons on phones and tablets */
+.mkwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.mknav{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
+.mknav .b2st[aria-current="page"]{background:var(--brand-soft);border-color:var(--brand);font-weight:600}
+.mknav .b2st[aria-current="page"] .b2st-n{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+@media (min-width:56.3125em){.mkwrap{grid-template-columns:15rem minmax(0,1fr)}.mknav{position:sticky;top:calc(var(--jumpH,0px) + 12px)}}
+@media (max-width:56.25em){.mknav{padding:8px}.mknav .b2st-head{display:none}.mknav .b2st-list{flex-direction:row;flex-wrap:wrap}.mknav li{flex:1 1 7rem}.mknav .b2st{min-height:var(--tap)}}
+.mkview{min-width:0}
 .mkgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-@media (min-width:62em){.mkgrid{grid-template-columns:minmax(0,1fr) minmax(18rem,24rem)}.mkside{position:sticky;top:calc(var(--jumpH,0px) + 16px)}}
+@media (min-width:75em){.mkgrid{grid-template-columns:minmax(0,1fr) minmax(18rem,22rem)}.mkside{position:sticky;top:calc(var(--jumpH,0px) + 12px)}}
+#b2market .b2pan>.b2h h2{margin:0}
+.mkhd{align-items:center}.mkhd .primary{min-height:var(--tap)}
+.mkhow{margin:0}.mkhow a{display:inline-flex;align-items:center;min-height:24px}
 .mkmain,.mkside{display:flex;flex-direction:column;gap:16px;min-width:0}
 .mkadd{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:12px;background:var(--panel-2);border-radius:var(--radius)}
 .mkgrow{flex:1 1 14rem}.mkadd input{width:100%;min-height:var(--tap)}.mkadd button{min-height:var(--tap)}
 .mklist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.mkline{display:grid;grid-template-columns:auto minmax(10rem,1.4fr) auto minmax(14rem,1.6fr) minmax(10rem,1.4fr) auto;gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.mkline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:start;padding:12px;border-bottom:1px solid var(--line)}
+.mkline>.mksel{grid-row:1;grid-column:1}.mkline>.mkx{grid-row:1;grid-column:3}
+.mkrest{grid-row:2;grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end}
+.mkdesc{font-size:var(--t-sm);color:var(--muted);line-height:1.4}
 .mkline:last-child{border-bottom:0}
 .mkline.ok{background:var(--ok-soft)}.mkline.no{background:var(--bad-soft)}
-.mkname{display:flex;flex-direction:column;min-width:0}.mkname b{font-weight:600}.mkname small,.mkstat small{color:var(--muted);font-size:var(--t-xs)}
+.mkname{display:flex;flex-direction:column;gap:4px;min-width:0}.mkname b{font-weight:600}.mkname small,.mkstat small{color:var(--muted);font-size:var(--t-xs)}
 .mkctl{display:flex;gap:8px}.mkq{display:flex;flex-direction:column;gap:4px}.mkq input{width:4.5rem;min-height:var(--tap);font-family:var(--f-mono)}
 .mknums{display:flex;flex-wrap:wrap;gap:4px 12px}.mknums span{display:flex;flex-direction:column}.mknums small{font-size:var(--t-xs);color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}.mknums b{font-family:var(--f-mono);font-weight:500}
 .mkprice{color:var(--price)}
-.mkstat{display:flex;flex-direction:column;gap:4px;min-width:0}.mkstat button{align-self:flex-start;min-height:var(--tap)}
+.mkstat{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 14rem}.mkstat button{align-self:flex-start;min-height:var(--tap)}
 .mkx{width:var(--tap);min-height:var(--tap);padding:0;justify-self:end}
 .mkwho,.mkpay{gap:12px}.mkwho select{min-height:var(--tap);width:100%}
 .mkchips{display:flex;flex-wrap:wrap;gap:8px}.mkchips span{padding:4px 12px;border-radius:999px;background:var(--panel-2)}.mkchips b{font-family:var(--f-mono)}
@@ -31,8 +45,7 @@ body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2m
 .mkpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:var(--tap)}.mkpick span{flex:1 1 10rem}.mkpick small{color:var(--muted);font-family:var(--f-mono)}.mkpick input[type=number]{width:4.5rem;min-height:var(--tap)}
 .mkul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px}
 .mkhist details summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center}
-@media (max-width:62em){.mkline{grid-template-columns:auto minmax(0,1fr) auto}.mkctl,.mknums,.mkstat{grid-column:2 / -1}.mksel{grid-row:1;grid-column:1}.mkx{grid-row:1;grid-column:3}}
-@media (max-width:62em){.mkgrid{display:flex;flex-direction:column}.mkmain{display:contents}.mkcart{order:1}.mkside{order:2}.mkfence{order:3}.mkhist{order:4}}
+@media (max-width:74.9375em){.mkgrid{display:flex;flex-direction:column}.mkmain{display:contents}.mkcart{order:1}.mkside{order:2}}
 .mkbar{display:none}
 @media (max-width:40em){.mkbar{display:flex;flex-direction:column;gap:8px;position:sticky;bottom:0;z-index:12;margin:16px -16px 0;padding:12px 16px;background:var(--panel);border-top:1px solid var(--line)}.mkbar>div{display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--muted)}.mkbar b{font-family:var(--f-mono);font-size:var(--t-sm);color:var(--ink)}.mkbar button{min-height:48px}}
 #b2market label.mkpick{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:var(--t-sm);font-weight:400;color:var(--ink);min-height:var(--tap)}
@@ -40,5 +53,4 @@ body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2m
 #b2market a{color:var(--brand);font-weight:600}
 #b2market .mksel{display:flex;align-items:center;min-width:24px;margin:0}#b2market .mksel input{width:24px;height:24px;margin:0}
 .mkline.off{opacity:.65}.mkown{color:var(--muted);font-size:var(--t-xs)}.mkover{color:var(--bad)}
-.mktabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.mktabs button{min-height:var(--tap);padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}.mktabs button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .mkitems{margin:4px 0 0;padding-left:16px;font-size:var(--t-sm);color:var(--muted)}

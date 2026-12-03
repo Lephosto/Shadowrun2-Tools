@@ -122,6 +122,7 @@ tr.gcat td .gfold::before{content:"▾";display:inline-block;width:0.75em}
 tr.gcat.folded td .gfold::before{content:"▸"}
 tr.gcat td .gfold:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tbl table tr[hidden]{display:none!important}
+.advt td.advb button{white-space:nowrap}
 body.session .card:not(.ses){display:none}
 body.session #sec-play{order:-1}
 body.session .mbar{display:none!important}
@@ -183,7 +184,7 @@ tr.gcat td .sub{float:right;font-family:var(--f-mono);letter-spacing:0;text-tran
 .quick{display:none}body.session .quick{display:block}
 body.session #sec-skills>*:not(h2):not(.quick),body.session #magicCard>*:not(h2):not(.quick){display:none!important}
 .qrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--t-sm)}.qrow .mono{white-space:nowrap}.qrow small{display:block;color:var(--muted);font-size:var(--t-xs)}
-.amcard{border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px;margin-bottom:8px;display:grid;gap:8px}.amhead{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.amrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.amk{font-size:var(--t-xs);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:5.5rem}.amv{font-size:var(--t-lg);font-weight:700}.amv small{font-size:var(--t-xs);color:var(--muted);font-weight:500}.ambtn{display:flex;gap:4px;flex-wrap:wrap}.amempty{opacity:.55}.amsel{flex-direction:row;align-items:center;gap:4px}.amsel select{width:auto;font-size:var(--t-sm)}.amact button{font-size:var(--t-sm)}.forgun{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}.forgun label{display:inline;text-transform:none;letter-spacing:0;font-weight:600}.forgun select{font-size:var(--t-xs);width:auto;max-width:14rem;min-height:var(--tap);padding:4px 8px}
+.amcard{border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px;margin-bottom:8px;display:grid;gap:8px}.amhead{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.amrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.amk{font-size:var(--t-xs);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:5.5rem}.amk small{display:block;font-weight:500;text-transform:none;letter-spacing:0}.amv{font-size:var(--t-lg);font-weight:700}.amv small{font-size:var(--t-xs);color:var(--muted);font-weight:500}.ambtn{display:flex;gap:4px;flex-wrap:wrap}.amempty{opacity:.55}.amsel{flex-direction:row;align-items:center;gap:4px}.amsel select{width:auto;font-size:var(--t-sm)}.amact button{font-size:var(--t-sm)}.forgun{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}.forgun label{display:inline;text-transform:none;letter-spacing:0;font-weight:600}.forgun select{font-size:var(--t-xs);width:auto;max-width:14rem;min-height:var(--tap);padding:4px 8px}
 .gdesc{max-width:30rem;font-style:italic}
 .armrules{margin-top:8px}.armrules>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:var(--t-sm)}.armrules[open]>summary{margin-bottom:4px}.desc{font-style:normal}
 .mbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;align-items:baseline;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:3px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--t-sm);box-shadow:0 -4px 12px rgba(0,0,0,.08)}
@@ -212,6 +213,9 @@ body.session #sec-skills>*:not(h2):not(.quick),body.session #magicCard>*:not(h2)
   #attrBody td:nth-child(4)::before{content:"Rating";display:block;color:var(--muted);font-size:var(--t-xs)}
   #attrBody td:nth-child(5)::before{content:"Max";display:block;color:var(--muted);font-size:var(--t-xs)}
   #attrBody input{max-width:4rem}
+  .ovt td:nth-child(2)::before,.advt td.advr::before{content:"Rating";display:block;color:var(--muted);font-size:var(--t-xs)}
+  .ovt td:nth-child(3)::before,.advt td.advm::before{content:"Racial max";display:block;color:var(--muted);font-size:var(--t-xs)}
+  .advt td.advb{grid-column:1/-1}
   #swTbl tr{grid-template-columns:repeat(3,minmax(0,1fr))}#swTbl td:nth-child(2)::before{content:"Use ";color:var(--muted);font-size:var(--t-xs)}#swTbl td:nth-child(3)::before{content:"Dice ";color:var(--muted);font-size:var(--t-xs)}#swTbl td:nth-child(4)::before{content:"TN ";color:var(--muted);font-size:var(--t-xs)}
   #skillBody td:nth-child(2)::before{content:"Bought ";color:var(--muted);font-size:var(--t-xs)}
   #gearBody td.na{display:none}
@@ -470,10 +474,10 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
         <div id="hostBuild"></div>
         <div id="cbBuild"></div>
         <div class="row"><button id="addGear" class="ghost">Add your own item</button><span class="note">Gear sorts itself by category. Prices are list prices. Each item shows its book and printed page. Turn books on or off under Rules.</span></div>
-        <h3>Starting cash <span class="pg">p. 47</span></h3>
+        <div id="cashBox"><h3>Starting cash <span class="pg">p. 47</span></h3>
         <div class="stat"><span class="k">Starting cash: unspent ÷ 10 <span class="pg">p. 47</span></span><span class="v" id="cashFromLeft"></span></div>
         <div class="stat" id="cashStat"><span class="k">Plus 3D6 × 1,000¥ <button id="rollCash" class="ghost">Roll</button></span><span class="v" id="cashRoll"></span></div>
-        <div class="stat"><span class="k"><b>Starting cash</b></span><span class="v big" id="cashTotal"></span></div>
+        <div class="stat"><span class="k"><b>Starting cash</b></span><span class="v big" id="cashTotal"></span></div></div>
       </section>
 
       <section class="card ses" id="deckCard" data-step="gear" data-jump="Deck" hidden>
@@ -525,6 +529,7 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
 
       <section class="card ses" id="sec-play" data-step="between" data-jump="In play">
         <h2>In play</h2>
+        <div class="budget" id="kaBudget" hidden></div>
         <div class="grid2">
           <div><h3>Physical</h3><div class="track" id="trkPhys"></div></div>
           <div><h3>Stun</h3><div class="track" id="trkStun"></div></div>
@@ -550,7 +555,8 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
         <div id="ammoTrack"></div>
         <h3>Spend Good Karma <span class="pg">p. 190</span></h3>
         <p class="note">Attributes cost the new rating (double above racial max). Skills cost 2 × new rating, concentrations 1.5 ×, specializations and languages 1 ×. Bought raises update the sheet.</p>
-        <div class="picker"><label for="advPick" class="grow">Raise<select id="advPick"></select></label><button id="advBuy" class="primary">Buy</button><span class="pill" id="advAvail"></span></div><p class="note bad-text" id="advNote" role="status" hidden></p><details class="racial" id="racialBox"><summary>Racial maximums <span class="pg">p. 43, 190</span></summary><div id="racialBody"></div></details>
+        <div id="advTable"></div>
+        <div class="picker"><label for="advPick" class="grow">Or pick anything to raise: languages, spell Force, bonding<select id="advPick"></select></label><button id="advBuy" class="primary">Buy</button><span class="pill" id="advAvail"></span></div><p class="note bad-text" id="advNote" role="status" hidden></p><details class="racial" id="racialBox"><summary>Racial maximums <span class="pg">p. 43, 190</span></summary><div id="racialBody"></div></details>
         <div class="picker"><label for="advNewPick" class="grow">Or learn a new skill <span class="pg">p. 191</span><select id="advNewPick"></select></label><label for="advNewName" class="grow" id="advNewNameWrap" hidden><span id="advNewNameLab">Name it</span><input id="advNewName" placeholder="Skill name"></label><button class="primary" id="advNew">Learn at rating 1 (1 Karma)</button></div>
         <div id="initBox" hidden><div class="picker"><label for="initHow" class="grow">Initiation <span class="pg">GR p. 38</span><select id="initHow"></select></label><label for="initOrd" id="initOrdWrap">Ordeal <span class="pg">GR p. 39–41</span><select id="initOrd"></select></label><label for="initAsc" id="initAscWrap" hidden>Attribute given up <span class="pg">GR p. 40</span><select id="initAsc"><option value="">Choose…</option><option value="body">Body</option><option value="quick">Quickness</option><option value="str">Strength</option></select></label><button id="initBuy">Initiate</button></div><p class="note" id="initNote"></p><div class="picker"><label for="initGroup" class="grow">Magical group <span class="pg">GR p. 54</span><input id="initGroup" placeholder="Name, if the runner belongs to one"></label><label for="initCenter" class="grow">Centering Skill <span class="pg">GR p. 42</span><input id="initCenter" placeholder="e.g. Singing 3"></label></div><details class="grpd" id="grpWrap"><summary>The group: joining, founding, astral contact, strictures <span class="pg">GR p. 54–58</span></summary><div id="grpBox"></div></details><div id="initHist"></div></div>
         <div class="tbl"><table><thead><tr><th>Bought</th><th class="n">Karma</th><th></th></tr></thead><tbody id="advLog"></tbody></table></div>
@@ -1705,6 +1711,20 @@ function establish(on){S.established=!!on; if(on&&(S.nuyenNow===''||S.nuyenNow==
 function focusBonded(g){return !S.established||S.entering||g.bondPaid==='fp'||(S.adv||[]).some(a=>a.kind==='bond'&&a.fid===g.fid);}
 let STARTCASH=0;
 function karmaAvail(){return (+S.kEarned||0)-(+S.kSpent||0)-karmaSpentLog();}
+// raising from a table (the runner tab, 2026-12-03): each attribute and skill part on its own row with the next step's cost, as the
+// build's Attributes and Skills tables; the button buys through the same Buy as the menu (advPick, advBuy), so the log and the sheet match
+function advTableHTML(tg,avail){const A=tg.filter(x=>/^attr:/.test(x.id)), K=tg.filter(x=>/^(sk|ns):/.test(x.id));
+  const btn=x=>{const to=(x.label.match(/→ (\d+)/)||[])[1]; return `<button type="button" class="${x.cost>avail?'ghost':'primary'}" data-advraise="${esc(x.id)}"${x.cost>avail?' aria-disabled="true"':''}>Raise to ${to} · ${x.cost} Karma</button>`;};
+  const note=x=>{const m=x.label.match(/(⚠ .*|\(above racial max, GM approval\))$/); return m?`<small class="afx">${esc(m[1].replace(/^⚠ /,''))}</small>`:'';};
+  const nm=x=>esc(x.label.replace(/ \d+ → \d+.*$/,''));
+  const row=(x,now,mx)=>`<tr><td>${nm(x)}${note(x)}</td><td class="n big advr">${now}</td>${mx!==undefined?`<td class="n advm">${mx}</td>`:''}<td class="n advb">${btn(x)}</td></tr>`;
+  const aT=A.length?`<h3>Attributes</h3><div class="tbl"><table class="advt"><thead><tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th><th class="n">Raise</th></tr></thead><tbody>${A.map(x=>{const k=x.id.slice(5); return row(x,attrNow(k),attrMax(k));}).join('')}</tbody></table></div>`:'';
+  const kT=K.length?`<h3>Skills</h3><div class="tbl"><table class="advt"><thead><tr><th>Skill</th><th class="n">Rating</th><th class="n">Raise</th></tr></thead><tbody>${K.map(x=>row(x,(x.label.match(/ (\d+) → /)||[])[1])).join('')}</tbody></table></div>`:'';
+  return aT+kT;}
+function nyBudgetHTML(){const n=S.nuyenNow===''||S.nuyenNow==null?null:+S.nuyenNow;
+  return `<div class="row" style="justify-content:space-between"><span class="small"><b>Nuyen on hand</b></span><span class="pill${n!=null&&n<0?' bad':''}">${n==null?'not set':fmt(n)+'¥'}</span></div><span class="note">Gear added here is paid at list price. The Marketplace rolls availability and street prices.</span>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-advraise]'); if(!b) return; const p=$('advPick'); if(!p) return; p.value=b.dataset.advraise; if(p.value!==b.dataset.advraise) return; $('advBuy').click();
+  const f=document.querySelector(`[data-advraise="${CSS.escape(b.dataset.advraise)}"]`); if(f) f.focus({preventScroll:true});});
 function karmaShort(c){const a=karmaAvail(); if(c<=a) return false; const n=$('advNote'); if(n){n.textContent=`That costs ${c} Karma and only ${a} is available.`; n.hidden=false;} return true;}
 function spellPaid(p){let f=p.lid?((S.adv||[]).find(a=>a.kind==='spell'&&a.lid===p.lid)||{}).cost:p.base; if(f==null) return null; (S.adv||[]).forEach(a=>{if(a.kind==='spellF'&&a.name===p.name) f=Math.max(+f,+a.to);}); return +f;}
 function karmaSpentLog(){return (S.adv||[]).reduce((a,x)=>a+(+x.cost||0),0);}
@@ -2226,6 +2246,9 @@ function renderExtras(){
   $('advPick').innerHTML=`<option value="">Choose what to raise…</option>`+tg.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''} ${x.cost>karmaAvail()?'disabled':''}>${esc(x.label)} · ${x.cost} Karma${x.cost>karmaAvail()?' (not enough Karma)':''}</option>`).join('');
   const avail=karmaAvail(); if($('advNote')) $('advNote').hidden=true;
   $('advAvail').textContent=`${avail} Good Karma available`;
+  // the Karma card's budget line and raise table (the runner tab in the build's look, the player, 2026-12-03)
+  {const kb=$('kaBudget'); if(kb) kb.innerHTML=`<div class="row" style="justify-content:space-between"><span class="small"><b>Good Karma to spend</b></span><span class="pill${avail<0?' bad':''}">${avail}</span></div><span class="note">${+S.kEarned||0} earned · ${(+S.kEarned||0)-avail} spent</span>`;
+   const at=$('advTable'); if(at) at.innerHTML=advTableHTML(tg,avail);}
   {const rb=$('racialBody'); if(rb) rb.innerHTML=racialHTML();}
   {const show=S.magic!=='none'&&booksOn().gr; $('initBox').hidden=!show; if(show){const g=initGrade(), nx=g+1, keep=$('initHow').value||'self';
     $('initHow').innerHTML=Object.entries(INIT_HOW).map(([k,[m,l]])=>`<option value="${k}" ${k===keep?'selected':''}>Grade ${nx}: ${l} · ${initCost(nx,k)} Karma${initCost(nx,k)>avail?' (not enough Karma)':''}</option>`).join('');
@@ -3973,6 +3996,7 @@ function render(){
       cha:[tradOf()==='shamanic'?'Resists Drain when you summon a nature spirit (p. 139)':''],
       int:[RC,CP,mx&&mx.vr2&&mx.pool!=null?`Hacking Pool ${fx('hp',mx.pool)} (VR2 p. 18)`:''],
       wil:[CP,isMagician()?'Resists spell Drain (p. 128)':'']};})();
+  window.SR2AFX=AFX;
   $('attrBody').innerHTML=ATTRS.map(([k,l])=>{const p=+S.attrs[k]||0;aSpent+=p;const m=R().mod[k]||0;const f=attrFinal(k),mx=attrMax(k);const bad=f>mx||f<1||p<1;
     const line=(AFX[k]||[]).filter(Boolean).join(' · ');
     return `<tr><td>${l}${line?`<small class="afx">${line}</small>`:''}</td><td class="n"><input type="number" min="1" max="9" id="a_${k}" data-attr="${k}" value="${p}" aria-label="${l} points"></td><td class="n">${m?(m>0?'+':'')+m:'<span class="note">—</span>'}</td><td class="n big ${bad?'bad-text':''}">${f}${augAttr(k)!==f?` <span class="note">(${augAttr(k)})</span>`:''}</td><td class="n">${mx}</td></tr>`;}).join('');
@@ -4075,7 +4099,8 @@ function render(){
    $('ctBudget').hidden=est; $('ctNote').hidden=est; // after creation, contacts come from play (layout rule 2)
    $('ctBudget').innerHTML=est?'':budgetHTML('Free contacts',nFree,2,false,false)+(cCost?`<p class="note budnote">Extra contacts: ${fmt(cCost)}¥ from Resources.</p>`:'');}
   gearPreview();
-  $('resBudget').innerHTML=budgetHTML('Resources',rSpent,rBudget,true,!!S.established);
+  $('resBudget').innerHTML=S.established?nyBudgetHTML():budgetHTML('Resources',rSpent,rBudget,true,!!S.established);
+  {const cb=$('cashBox'); if(cb) cb.hidden=!!S.established&&(!!S.cashRoll||!!S.fromSheet);}
   $('lifestyleOff').checked=!!S.lifestyleOff; $('established').checked=!!S.established;
   const left=Math.max(0,rBudget-rSpent); const fromLeft=Math.floor(left/10); STARTCASH=fromLeft+(S.cashRoll?S.cashRoll.total:0);
   $('cashFromLeft').textContent=fmt(fromLeft)+'¥';
@@ -4771,6 +4796,8 @@ function gearImport(p){const added=[],skipped=[],byIx={},links=[],upd=[]; const 
       if(x.vb&&typeof x.vb==='object') row.vb=JSON.parse(JSON.stringify(x.vb));
       if(x.hb&&typeof x.hb==='object') row.hb=JSON.parse(JSON.stringify(x.hb));
       if(x.gel) row.gel=true;
+      if(x.grade&&x.grade!=='std'&&typeof CYBER_GRADES!=='undefined'&&CYBER_GRADES[x.grade]) row.grade=x.grade;
+      if(x.cultured) row.cultured=true;
       if(x.loaded) row.loaded=true;
       if(x.camo&&typeof camoKind==='function'&&camoKind(x.key)&&CAMO_PATTERNS.includes(x.camo)) row.camo=x.camo;
       if(x.sf&&typeof x.sf==='object'&&it.soft){row.sk=String(x.sf.sk||'').slice(0,80); row.cc=String(x.sf.cc||'').slice(0,80); row.cs=String(x.sf.cs||'').slice(0,80);}

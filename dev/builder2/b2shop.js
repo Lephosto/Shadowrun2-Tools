@@ -17,7 +17,21 @@ const RL=Object.fromEntries(ROLES);
 // Spells come from SPELLDB, powers from allPowers(); keys 'spell:<name>' and 'power:<label>'; adding goes through the page's own Add.
 const canCast=()=>{const sp=$('spellPick'); return !!sp&&!sp.hidden;};
 const isAdept=()=>S.magic==='adept';
-function sects(){return SECT.concat(canCast()?[['spells','Spells',['spell']]]:[]).concat(isAdept()?[['powers','Adept powers',['power']]]:[]);}
+function sects(){const m=SH.to==='market'; return SECT.concat(!m&&canCast()?[['spells','Spells',['spell']]]:[]).concat(!m&&isAdept()?[['powers','Adept powers',['power']]]:[]);}
+// the shop for the Marketplace (the player, 2026-12-03: the established sheet and the Marketplace look and work like the build):
+// the same sections, filters and write-ups, with Put it on the shopping list instead of Add, and each item's Availability and Street Index
+const mkMode=()=>SH.to==='market'&&!!window.SR2MK;
+const mkCbNote=()=>`<div class="shp-buy"><span class="note">Cyberlimbs and their parts go into the cyber body: on the Runner tab, Gear › Body Augment Shop, paid at list price.</span></div>`;
+function mkBuyHTML(k,it,r,c,e,lo,hi){if(cbPlanned(k)) return mkCbNote();
+  return `<div class="shp-buy">`+(it.r?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
+    gradeHTML(it)+cultHTML(it)+`<span class="shp-pr">List ${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
+    `<span class="note shp-mk">${H(SR2MK.avLine(k,r))}</span>`+
+    `<button type="button" class="primary" data-shopmk="${H(k)}">Put it on the shopping list</button>`+(SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`;}
+function mkPut(k){const it=GEARDB[k]; if(!it||!window.SR2MK) return; const rs=$('shopRate'), x={key:k,qty:1};
+  if(it.r) x.r=rs?+rs.value:it.r[0]; if(gradeOK(it)&&SH.grade&&SH.grade!=='std') x.grade=SH.grade; if(cultOK(it)&&SH.cult) x.cultured=true;
+  const n=SR2MK.addItems([x],'from the shop'); const L=SR2MK.mk().cart.length;
+  SH.msg=n?`${it.n} is on the Marketplace list (${L} line${L===1?'':'s'}).${mkMode()?' Close the shop to roll for it.':' Roll for it on the Marketplace tab.'}`:'Not added.';
+  if(typeof save==='function') save(); draw();}
 const MDB={};
 const durN=d=>d==='I'?'Instant':d==='P'?'Permanent':'Sustained';
 function magList(c){
@@ -569,7 +583,7 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     `<div class="shp-dh"><b>${H(it.n)}</b>${owned(k)?'<span class="own">You own one</span>':''}</div>`+
     `<span class="shp-st">${H(statLine(k,it))}</span>`+
     // buying comes first, right under the stat line; the write-up follows, so a long description never pushes Add out of reach
-    (augBlock(k)||(cbPlanned(k)?cbBuyHTML(k):(`<div class="shp-buy">`+
+    (mkMode()?mkBuyHTML(k,it,r,c,e,lo,hi):augBlock(k)||(cbPlanned(k)?cbBuyHTML(k):(`<div class="shp-buy">`+
     (it.r&&!bad?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
     gradeHTML(it)+cultHTML(it)+
     // ammo and spare clips say what they're for before Add (2026-11-30): a class of gun for rounds, a gun model for clips (core p. 241)
@@ -579,6 +593,8 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     (MODE==='B'&&build&&owned(k)?`<button type="button" class="ghost" data-shopwork="${H(k)}">Build out the one you own</button>`:'')+
     (creating()&&left()!=null&&c>left()?`<span class="sgwarn">That's ${fmtY(c-left())} more than you have left (${fmtY(Math.max(0,left()))}). You can still add it, but the Checklist will show Resources overspent until you free up the money.</span>`:'')+
     (bad?`<span class="sgwarn">Over rating 6, so not while you're building (p. 46).</span>`:`<button type="button" class="primary" data-shopadd="${H(k)}">${build?'Add and build it out':'Add to runner'}</button>`)+
+    // an established runner can also send it to the Marketplace, where availability and the street price are rolled
+    (S.established&&!S.entering&&window.SR2MK&&!bad?`<button type="button" class="ghost" data-shopmk="${H(k)}">Put it on the Marketplace list</button>`:'')+
     (typeof spareOK==='function'&&spareOK(k)&&!bad?`<button type="button" class="ghost" data-shopspare="${H(k)}">Buy a spare (not installed)</button>`:'')+
     (mpcpCheck(it)?`<span class="sgwarn">MPCP ${it.mpcp} is above 6. Check with your GM, since gear is capped at rating 6 at creation (p. 46).</span>`:'')+
     (SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`)))+augNotes(k)+
@@ -595,7 +611,7 @@ function keepScroll(p){const k=viewKey(), old=SH.lastView, at={}; if(p) SCROLLER
     if(use&&sh) SCROLLERS.forEach(q=>{const e=sh.querySelector(q); if(e&&use[q]) e.scrollTop=use[q];});};}
 // the shop control that had focus, found again after a redraw (the search box looks after itself)
 function focusKey(p){const a=document.activeElement; if(!p||!a||!p.contains(a)||a.id==='shopQ'||a.closest('#b2item')) return null;
-  for(const n of ['shopworkgi','augarea','augwf','augpart','augacc','augwork','auggo','augback','augloc','augtorso','shopsel','shopsect','shopadd','shopspare','shopspell','shoppower','shopwork','shopgo','shop','vf','kf','ff','ffopen','ffoff']) if(a.dataset&&a.dataset[n]!=null) return '[data-'+n+'="'+CSS.escape(a.dataset[n])+'"]';
+  for(const n of ['shopmk','shopworkgi','augarea','augwf','augpart','augacc','augwork','auggo','augback','augloc','augtorso','shopsel','shopsect','shopadd','shopspare','shopspell','shoppower','shopwork','shopgo','shop','vf','kf','ff','ffopen','ffoff']) if(a.dataset&&a.dataset[n]!=null) return '[data-'+n+'="'+CSS.escape(a.dataset[n])+'"]';
   return a.id?'#'+CSS.escape(a.id):null;}
 // building out inside the shop: a redraw of the sheet (a program or option ticked) only updates the money and the name, so the build-out stays put
 function drawLight(p){const c=S._calc||{}, pill=p.querySelector('.shp-h .pill'); if(pill&&c.resLeft!=null){pill.textContent=fmt(c.resLeft)+'¥ left'; pill.classList.toggle('bad',c.resLeft<0);}
@@ -612,12 +628,13 @@ function draw(){let p=$('b2shop');
   const nav=aug?augNavHTML():sects().map(([k,l])=>`<button type="button" class="shp-c${!SH.q&&SH.sect===k?' on':''}" data-shopsect="${k}">${l}</button>`).join('');
   const list=aug?augListHTML(L):shown.map(([k,it])=>rowHTML(k,it)+(MODE==='A'&&SH.sel===k?detailHTML(k):'')).join('')||(!SH.q&&(SH.sect==='rig'||(SH.kf[SH.sect]||'all')!=='all')?'<p class="note">Nothing of that kind in your books. Try another filter.</p>':'<p class="note">Nothing in your books matches.</p>');
   const magS=!SH.q&&(SH.sect==='spells'||SH.sect==='powers'), bp=budgetPill();
-  const res=magS?(bp?`<span class="pill">${H(bp)} ${SH.sect==='powers'?'Power Points':(S.established&&!S.entering?'':'Force Points')}</span>`:''):c.resLeft!=null?`<span class="pill${c.resLeft<0?' bad':''}">${fmt(c.resLeft)}¥ left</span>`:'';
+  const ny=S.nuyenNow===''||S.nuyenNow==null?null:+S.nuyenNow;
+  const res=magS?(bp?`<span class="pill">${H(bp)} ${SH.sect==='powers'?'Power Points':(S.established&&!S.entering?'':'Force Points')}</span>`:''):S.established?(ny!=null?`<span class="pill${ny<0?' bad':''}">${fmt(ny)}¥ on hand</span>`:''):c.resLeft!=null?`<span class="pill${c.resLeft<0?' bad':''}">${fmt(c.resLeft)}¥ left</span>`:'';
   const qv=$('shopQ'), hadQ=qv&&document.activeElement===qv, pos=hadQ?qv.selectionStart:0;
   const qph=aug?'Search body augments':'Search every item in your books';
-  p.innerHTML=`<div class="shp-h${aug?' shp-hw':''}"><h2>${aug?'Body Augment Shop':magS?(SH.sect==='powers'?'Adept powers':'Spells'):'Shop'}</h2><input id="shopQ" type="search" aria-label="${qph}" placeholder="${qph}" value="${H(SH.q)}">${res}<button type="button" class="ghost shp-x" data-shop="close" aria-label="Close the shop">×</button></div>`+
-    `<p class="note shp-f">Books in play${magS?(creating()&&SH.sect==='spells'?' · Force 6 at most while you build':''):(creating()?' · ratings 6 at most · list prices while you build':'')}</p>`+
-    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l${aug?' shp-augl':''}">${suggHTML(L)}${aug?'':vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])+kfHTML()}${list}${SH.sect==='spells'?`<p class="note shp-conj">Looking for summoning? In SR2 spirits aren't called with a spell: a magician summons them with the Conjuring skill (shamans nature spirits, mages elementals; core p. 139–144). Add Conjuring on the Skills step; Game night's Magic tab has Spirits.</p>`:''}${!aug&&L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?(/^aug\|/.test(SH.sel)?augPartHTML(...SH.sel.split('|').slice(1)):detailHTML(SH.sel)):`<div class="shp-d${aug?' shp-dempty':''}"><span class="note">${aug?'Pick a part to see what it costs, where it goes and how it mixes with the rest of the body.':'Pick an item to see its numbers and add it.'}</span></div>`):''}</div>`;
+  p.innerHTML=`<div class="shp-h${aug||mkMode()?' shp-hw':''}"><h2>${aug?'Body Augment Shop':magS?(SH.sect==='powers'?'Adept powers':'Spells'):mkMode()?'Shop for the Marketplace':'Shop'}</h2><input id="shopQ" type="search" aria-label="${qph}" placeholder="${qph}" value="${H(SH.q)}">${res}<button type="button" class="ghost shp-x" data-shop="close" aria-label="Close the shop">×</button></div>`+
+    `<p class="note shp-f">Books in play${mkMode()?' · what you pick goes on the Marketplace list, where availability and street prices are rolled':''}${magS?(creating()&&SH.sect==='spells'?' · Force 6 at most while you build':''):(creating()?' · ratings 6 at most · list prices while you build':'')}</p>`+
+    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l${aug?' shp-augl':''}">${suggHTML(L)}${aug?'':vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])+kfHTML()}${list}${SH.sect==='spells'?`<p class="note shp-conj">Looking for summoning? In SR2 spirits aren't called with a spell: a magician summons them with the Conjuring skill (shamans nature spirits, mages elementals; core p. 139–144). Add Conjuring on the Skills step; Game night's Magic tab has Spirits.</p>`:''}${!aug&&L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?(/^aug\|/.test(SH.sel)?(mkMode()?`<div class="shp-d">${mkCbNote()}</div>`:augPartHTML(...SH.sel.split('|').slice(1))):detailHTML(SH.sel)):`<div class="shp-d${aug?' shp-dempty':''}"><span class="note">${aug?'Pick a part to see what it costs, where it goes and how it mixes with the rest of the body.':'Pick an item to see its numbers and add it.'}</span></div>`):''}</div>`;
   // game terms in the item's write-up are tappable, as in the build-outs (glossApply, b2item.js)
   if(window.SR2IP&&SR2IP.gloss) SR2IP.gloss(p);
   if(SH.work!=null){const body=p.querySelector('.shp-b'); if(body) body.outerHTML=workHTML(); const P=$('b2item'), w=$('shopWork'); if(P&&w){w.appendChild(P); P.classList.add('ip-inline'); document.body.classList.add('b2shopwork');}}
@@ -625,7 +642,7 @@ function draw(){let p=$('b2shop');
   if(fk){const e=p.querySelector(fk); if(e&&document.activeElement!==e) e.focus({preventScroll:true});}
   if(hadQ){const n=$('shopQ'); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){}}}
 function open(sect,q){SH.open=true; SH.fopen=false; if(sect&&sect!==SH.sect){SH.ff={}; if(sect==='ware') SH.prevSect=SH.sect;} if(sect) SH.sect=sect; SH.q=q||''; SH.sel=null; SH.msg=''; if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close(); draw(); const f=$('shopQ'); if(f) f.focus();}
-function close(){leaveWork(); SH.open=false; draw(); const b=$(SH.from||'shopOpen')||$('shopOpen'); if(b&&!b.hidden) b.focus();}
+function close(){leaveWork(); SH.open=false; const mkt=SH.to==='market'; SH.to=null; draw(); if(mkt&&typeof render==='function') render(); const b=$(SH.from||'shopOpen')||$('shopOpen'); if(b&&!b.hidden) b.focus();}
 // opened from a Suggested gear card: say it's a suggestion and offer everything in the section (the player, 2026-12-01)
 function suggHTML(L){if(!SH.sugg) return ''; const narrowed=!!SH.q||(SH.kf[SH.sect]&&SH.kf[SH.sect]!=='all'); if(!narrowed) return '';
   const tot=SH.sect==='ware'?augAll().length:SH.sect==='rig'&&typeof rigAll==='function'?rigAll().length:secAll(SH.sect).length, sn=(sects().find(x=>x[0]===SH.sect)||['',''])[1];
@@ -662,6 +679,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
   const ls=t.closest('#b2shop [data-shopspell]'); if(ls){learnSpell(ls.dataset.shopspell); return;}
   const tp=t.closest('#b2shop [data-shoppower]'); if(tp){takePower(tp.dataset.shoppower); return;}
   const sp=t.closest('#b2shop [data-shopspare]'); if(sp){add(sp.dataset.shopspare,{spare:true}); return;}
+  const mkb=t.closest('#b2shop [data-shopmk]'); if(mkb){mkPut(mkb.dataset.shopmk); return;}
   const cbb=t.closest('#b2shop [data-shopcb]'); if(cbb){cbStartPlan(); render(); const gi=cbGi();
     if(gi<0){SH.msg='The cyber body could not be started.'; draw(); return;}
     const lf=left(); SH.msg='Your cyber body is ready to build out.'+(lf!=null&&lf<0?` You're now ${fmtY(-lf)} over your Resources.`:'');
@@ -739,7 +757,7 @@ function magButtons(){const a=$('spellShop'), b=$('powerShop'); if(a) a.hidden=!
 const R0=render; render=function(){R0.apply(this,arguments); try{mount(); drawTop(); magButtons(); if(SH.open) draw();}catch(e){console.error(e);}};
 // set before the first render, so the Gear step's Body Augment Shop button shows from the start. refresh(): for checks that change the
 // sheet through window.__sr2.render, which skips the wrapped render
-window.SR2SHOP={open,close,SH,fxLine,workOn:gi=>{open('ware'); work(gi);},openArea:a=>{SH.area=a; open('ware');},augWhere,NEEDCY,augFit:(k,a)=>{AUGC={}; return augFit(k,a);},augHere,pumpEff,cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
+window.SR2SHOP={open,close,SH,openMarket:()=>{SH.to='market'; SH.from='mkShop'; open(['spells','powers'].includes(SH.sect)?'weap':null);},fxLine,workOn:gi=>{open('ware'); work(gi);},openArea:a=>{SH.area=a; open('ware');},augWhere,NEEDCY,augFit:(k,a)=>{AUGC={}; return augFit(k,a);},augHere,pumpEff,cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 mount(); render();
 window.SR2IP_GUNS=true;
 })();

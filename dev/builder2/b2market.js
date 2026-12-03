@@ -37,6 +37,9 @@ function avTime(n,u,k){if(n==null) return ''; let v=n/(k||1), unit=u; if(unit===
 function avText(a){if(!a) return 'Not listed'; if(a.k==='always') return 'Always available'; if(a.k==='gm') return 'GM’s call'; if(a.k==='pay') return 'Subscription'; if(a.k==='note') return a.note||'See the book'; if(a.k==='none') return 'Not listed';
   return `${a.tnTxt==='-'?'—':String(a.tnTxt).replace(/^\((.*)\)$/,'$1').replace(/x/g,'×')}/${String(a.nTxt).replace(/^\((.*)\)$/,'$1').replace(/x/g,'×')} ${a.u}`;}
 
+function avLine(key,r){const a=avRec(key,r); if(!a) return 'Availability not listed: the GM decides (core p. 184–185)';
+  return `Availability ${avText(a)}${a.si?` · Street Index ${String(a.si).replace(/^0\./,'.')}`:''} (core p. 184–185)`;}
+
 // ---------- who is buying ----------
 // a contact's numbers: the book contact they're like (Game night › Contacts) or numbers typed in; cw, cn, cq are typed Willpower, Negotiation, Equipment Acquisition
 function trade(c){const C=CT(); const st=C.ctStats?C.ctStats(c):null; if(!st) return null;
@@ -59,7 +62,7 @@ function srcNeg(s){if(s.neg) return {dice:s.neg,tn:0,how:'Negotiation '+s.neg}; 
 
 // ---------- the list ----------
 function rowFrom(x){const it=GEARDB[x.key]; const row={key:x.key,qty:Math.max(1,Math.min(9999,Math.floor(+x.qty||1)))}; if(x.r!=null&&isFinite(+x.r)) row.r=+x.r;
-  ['build','vb','hb'].forEach(k=>{if(x[k]&&typeof x[k]==='object') row[k]=clone(x[k]);}); if(x.gel) row.gel=true; if(it&&it.r&&row.r==null) row.r=it.r[0]; return row;}
+  ['build','vb','hb'].forEach(k=>{if(x[k]&&typeof x[k]==='object') row[k]=clone(x[k]);}); if(x.gel) row.gel=true; if(x.grade&&x.grade!=='std') row.grade=x.grade; if(x.cultured) row.cultured=true; if(it&&it.r&&row.r==null) row.r=it.r[0]; return row;}
 function upIndex(x){let i=+(x.up&&x.up.gi); if(!(S.gear[i]&&S.gear[i].key===x.key)) i=S.gear.findIndex(g=>g.key===x.key); return i;}
 // list prices: the Builder's own pricing on a copy of the sheet, so build-outs and deck options priced by the runner's own deck come out the same as in Gear
 function priceAll(lines){const res=new Map(), keep=S; try{S=clone(keep); syncGear(); const base=new Map();
@@ -91,7 +94,7 @@ function lineInfo(L,P,s){const x=L.it, p=P.get(L.id)||{err:'not priced'}, it=x.k
 
 // ---------- drawing ----------
 const step=(k,lab,v,suf)=>`<div class="mkf"><span class="b2k">${esc(lab)}</span><div class="b2step"><button type="button" class="ghost" data-mks="${k}" data-d="-1" aria-label="Lower ${esc(lab)}">−</button><b>${esc(v)}${suf||''}</b><button type="button" class="ghost" data-mks="${k}" data-d="1" aria-label="Raise ${esc(lab)}">+</button></div></div>`;
-function lockerLink(){const a=[...document.querySelectorAll('.srh a[href]')].find(x=>/gear.?locker/i.test(x.getAttribute('href')||'')&&x.offsetParent!==null); return a?`<a href="${esc(a.getAttribute('href'))}">Browse the Gear Locker</a>`:'<span class="note">Send items from the Gear Locker, or add them here.</span>';}
+function lockerLink(){const a=[...document.querySelectorAll('.srh a[href]')].find(x=>/gear.?locker/i.test(x.getAttribute('href')||'')&&x.offsetParent!==null); return a?`<a href="${esc(a.getAttribute('href'))}">Browse the Gear Locker</a>`:'';}
 function nameList(){const seen=new Set(); return Object.keys(GEARDB).filter(k=>{const it=GEARDB[k]; if(!it||it.legacy||!itemVisible(it)||seen.has(it.n)) return false; seen.add(it.n); return true;}).map(k=>`<option value="${esc(GEARDB[k].n)}"></option>`).join('');}
 let NAMES=null, NAMES_FOR='';
 function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const rows=M.cart.map(c=>lineInfo(c,P,s));
@@ -104,10 +107,10 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
     const act=o.roll&&!o.ready?`<button type="button" class="ghost" data-mka="retry" data-id="${c.id}">The GM allows a new try</button>`:o.gmonly&&!o.roll?`<button type="button" class="ghost" data-mka="gmok" data-id="${c.id}">The GM says it’s available</button>`:'';
     const own=o.x.key?S.gear.filter(g=>g.key===o.x.key).reduce((a,g)=>a+(+g.qty||1),0):0, addon=o.x.key&&typeof GB!=='undefined'&&GB.ACC&&GB.ACC[o.x.key];
     const tick=o.ready?`<label class="mksel"><input type="checkbox" data-mksel="${c.id}" ${c.skip?'':'checked'} aria-label="Buy ${esc(o.name)}"></label>`:'<span class="mksel"></span>';
-    return `<div class="mkline${o.ready?' ok':o.roll?' no':''}${c.skip?' off':''}" data-mkline="${c.id}">${tick}<div class="mkname"><b>${esc(o.name)}</b><small>${esc([o.it?o.it.pg||'':'',c.from||''].filter(Boolean).join(' · '))}</small>${own?`<small class="mkown">Already on the sheet: ${own}</small>`:''}${addon?'<small class="mkown">Gun add-on: it arrives loose; fit it with Fit to on its Gear row (no extra cost).</small>':''}</div>
-      <div class="mkctl">${r}${q}</div>
+    return `<div class="mkline${o.ready?' ok':o.roll?' no':''}${c.skip?' off':''}" data-mkline="${c.id}">${tick}<div class="mkname"><b>${esc(o.name)}</b>${o.x.key&&typeof DESC!=='undefined'&&DESC[o.x.key]?`<span class="mkdesc">${esc(DESC[o.x.key][0])}</span>`:''}<small>${esc([o.it?o.it.pg||'':'',c.from||''].filter(Boolean).join(' · '))}</small>${own?`<small class="mkown">Already on the sheet: ${own}</small>`:''}${addon?'<small class="mkown">Gun add-on: it arrives loose; fit it with Fit to on its Gear row (no extra cost).</small>':''}</div>
+      <div class="mkrest"><div class="mkctl">${r}${q}</div>
       <div class="mknums"><span><small>List</small><b>${fmt(o.list)}¥</b></span><span><small>Street ×</small><b>${o.p.up||!o.it?'—':String(o.si).replace(/^0\./,'.')}</b></span><span><small>Price</small><b class="mkprice">${fmt(o.street)}¥</b></span>${o.tn!=null&&!o.roll?`<span><small>TN · odds</small><b>${o.tn} · ${pct(o.odds)}</b></span>`:''}</div>
-      <div class="mkstat"><span>${esc(o.status)}</span>${o.roll&&o.roll.neg?`<small>Haggled: ${o.roll.neg.net>0?'you won by '+o.roll.neg.net+', −'+5*o.roll.neg.net+'%':o.roll.neg.net<0?'they won by '+(-o.roll.neg.net)+', +'+(-5*o.roll.neg.net)+'%':'even, no change'}</small>`:''}${act}</div>
+      <div class="mkstat"><span>${esc(o.status)}</span>${o.roll&&o.roll.neg?`<small>Haggled: ${o.roll.neg.net>0?'you won by '+o.roll.neg.net+', −'+5*o.roll.neg.net+'%':o.roll.neg.net<0?'they won by '+(-o.roll.neg.net)+', +'+(-5*o.roll.neg.net)+'%':'even, no change'}</small>`:''}${act}</div></div>
       <button type="button" class="ghost mkx" data-mka="rm" data-id="${c.id}" aria-label="Remove ${esc(o.name)}">×</button></div>`;};
   const who=`<label class="b2f"><span class="b2k">Who is buying</span><select data-mkw="who">${L.map(x=>`<option value="${x.id}" ${s&&x.id===s.id?'selected':''} ${x.ok||x.id==='other'?'':''}>${esc(x.label)}${x.ok&&x.sk.length?' · '+esc(x.sk[0].l)+' '+x.sk[0].r:x.ci!=null&&!x.T?' · numbers not set':''}</option>`).join('')}</select></label>`;
   const ctEdit=s&&s.ci!=null?ctEditHTML(s):'';
@@ -124,7 +127,8 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
       <small class="note">Buy each line once it turns up; untick a line to leave it for later. Logged in the nuyen log; Undo is under History.</small>
       <details class="mkfree"><summary>Add without paying (loot, a gift)</summary><label class="b2f"><span class="b2k">Where it came from</span><input data-mkt="freeNote" value="${esc(M.freeNote||'')}" placeholder="Off the guards on last night’s run"></label>
         <button type="button" class="ghost" data-mka="free" ${rows.length?'':'disabled'}>Add all ${rows.length} line${rows.length===1?'':'s'} free</button><small class="note">No rolls and no money; the History shows where it came from.</small></details></section>`;
-  const main=`<section class="b2pan mkcart" aria-labelledby="mkT"><div class="b2h"><h3 id="mkT">Shopping list</h3><span class="note">${rows.length} line${rows.length===1?'':'s'}</span>${lockerLink()}</div>
+  const main=`<section class="b2pan mkcart" aria-labelledby="mkT"><div class="b2h mkhd"><h2 id="mkT">Shopping list <span class="pg">core p. 184–185</span></h2><span class="note">${rows.length} line${rows.length===1?'':'s'}</span><button type="button" class="primary" id="mkShop" data-mka="shop">Browse the shop</button></div>
+      <p class="note mkhow">Find gear in the shop (sections, filters and what each item does) and put it on this list, or send it from the Gear Locker. ${lockerLink()}</p>
       <div class="mkadd"><label class="b2f mkgrow"><span class="b2k">Add by name</span><input list="mkNames" data-mkt="addName" value="${esc(M.addName||'')}" placeholder="Trauma patch, smartlink, ammo…"></label><button type="button" class="ghost" data-mka="addname">Add</button>
         <label class="b2f mkgrow"><span class="b2k">Or paste a gear code</span><input data-mkt="code" value="" placeholder="SR2GEAR:…" class="mono"></label><button type="button" class="ghost" data-mka="code">Add the code</button></div>
       <datalist id="mkNames">${NAMES}</datalist>
@@ -138,9 +142,10 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
       <button type="button" class="ghost mkroll" data-mka="roll" ${need&&sk&&sk.r>0?'':'disabled'}>Roll for availability${need?' ('+need+')':''}</button>
       ${s&&s.self?'<small class="note">The book has a source (usually a fixer) make this roll, with their skill or Etiquette +2. Rolling it yourself is the GM’s call.</small>':''}</section>${pay}</aside>`;
   const bar=`<div class="mkbar" aria-label="Paying"><div><span>${have==null?'Nuyen on hand not set':fmt(have)+'¥ on hand'}</span><span>left after <b>${have==null?'—':fmt(have-cost)+'¥'}</b></span></div><button type="button" class="primary" data-mka="buy" ${!ready.length||have==null||cost>have?'disabled':''}>Buy ${ready.length} line${ready.length===1?'':'s'} · ${fmt(cost)}¥</button></div>`;
-  const tabs=`<div class="mktabs" role="tablist" aria-label="Marketplace">${[['buy','Buy'+(rows.length?' ('+rows.length+')':'')],['sell','Sell to a fence'],['hist','History'+(M.hist.length?' ('+M.hist.length+')':'')]].map(([k,l])=>`<button type="button" role="tab" data-mkv="${k}" aria-selected="${view===k}">${esc(l)}</button>`).join('')}</div>`;
-  if(view==='sell') return tabs+fenceHTML(); if(view==='hist') return tabs+histHTML();
-  return `${tabs}<div class="mkgrid"><div class="mkmain">${main}</div>${side}</div>${rows.length?bar:''}`;}
+  // the Marketplace window, like the Runner tab's: its three parts down the left (a row of buttons on phones), the one open beside it
+  const nav=`<nav class="mknav" aria-label="Marketplace"><div class="b2st-head"><h2>Marketplace</h2></div><ol class="b2st-list">${[['buy','Buy',rows.length?rows.length+' on the list':''],['sell','Sell to a fence',''],['hist','History',M.hist.length?M.hist.length+' entr'+(M.hist.length===1?'y':'ies'):'']].map(([k,l,sub],i)=>`<li><button type="button" class="b2st" data-mkv="${k}" aria-current="${view===k?'page':'false'}"><span class="b2st-n" aria-hidden="true">${i+1}</span><span class="b2st-nm">${esc(l)}${sub?`<small>${esc(sub)}</small>`:''}</span></button></li>`).join('')}</ol></nav>`;
+  const body=view==='sell'?fenceHTML():view==='hist'?histHTML():`<div class="mkgrid"><div class="mkmain">${main}</div>${side}</div>${rows.length?bar:''}`;
+  return `<div class="mkwrap">${nav}<div class="mkview">${body}</div></div>`;}
 function ctEditHTML(s){const c=s.c, C=CT(), cur=c.cb==null?'':c.cb; const own=c.cb==='own';
   const num=(k,lab)=>`<label class="mkq"><span class="b2k">${esc(lab)}</span><input type="number" min="0" max="12" value="${esc(c[k]||0)}" data-mkct="${k}"></label>`;
   return `<details class="mkct" ${s.T?'':'open'}><summary>${s.T?'Their numbers: '+esc(s.how):'Set their numbers'}</summary>
@@ -161,7 +166,7 @@ function fenceHTML(){const M=mk(), F=M.f, I=fenceItems(); const picked=I.filter(
     if(meet){const p=meet.pct; res+=`<p><b>The meet:</b> you rolled ${meet.br.join(' ')} → ${meet.bk} against ${meet.btn}; the fence rolled ${meet.fr.join(' ')} → ${meet.fk} against ${meet.ftn}. ${meet.net>0?'You win by '+meet.net:meet.net<0?'The fence wins by '+(-meet.net):'Even'}: ${p}% of list (30% base, 5% a success, never under 10% or over 50%).</p>
       <button type="button" class="primary" data-mka="sell" ${picked.length?'':'disabled'}>Sell ${picked.length} line${picked.length===1?'':'s'} for ${fmt(Math.round(val*p/100))}¥</button> <button type="button" class="ghost" data-mka="nodeal">No deal</button>`;}
     if(!find.k||meet) res+=` <button type="button" class="ghost" data-mka="fclear">Start over (logged)</button>`;}
-  return `<section class="b2pan mkfence" aria-labelledby="mkF"><div class="b2h"><h3 id="mkF">Sell to a fence</h3><span class="note">core p. 188</span></div>
+  return `<section class="b2pan mkfence" aria-labelledby="mkF"><div class="b2h"><h2 id="mkF">Sell to a fence <span class="pg">core p. 188</span></h2></div>
     <div class="mkpicks">${pickRows}</div><p class="note">Picked: ${picked.length} line${picked.length===1?'':'s'}, ${fmt(val)}¥ at list.</p>
     ${find?'':`<div class="mkrow"><label class="b2f"><span class="b2k">What it is</span><select data-mkfs="kind">${FENCE_MODS.map(([k,l,m])=>`<option value="${k}" ${F.kind===k?'selected':''}>${esc(l)} (${m>0?'+':''}${m})</option>`).join('')}</select></label>
       <label class="b2f"><span class="b2k">Heat</span><select data-mkfs="heat">${HEAT.map(([k,l,m])=>`<option value="${k}" ${F.heat===k?'selected':''}>${esc(l)}${m?' (+'+m+')':''}</option>`).join('')}</select></label></div>
@@ -180,7 +185,7 @@ function etqStreet(){return etqInfo().dice;}
 function histHTML(){const M=mk(); const last=M.hist[M.hist.length-1]; const canUndo=last&&!last.undone&&JSON.stringify(S.gear)===last.after;
   const H=M.hist.slice(-8).reverse().map(h=>`<li><b>${esc(h.d)}</b> ${esc(h.head||h.note)}${h.undone?' <i>(undone)</i>':''}${h.items&&h.items.length?`<ul class="mkitems">${h.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</li>`).join('');
   const Lg=M.log.slice(-12).reverse().map(e=>`<li><b>${esc(e.d)}</b> ${esc(logText(e))}</li>`).join('');
-  return `<section class="b2pan mkhist" aria-labelledby="mkH"><div class="b2h"><h3 id="mkH">History</h3>${last&&!last.undone?`<button type="button" class="ghost" data-mka="undo" ${canUndo?'':'disabled'}>Undo: ${esc(last.note.slice(0,60))}</button>`:''}</div>
+  return `<section class="b2pan mkhist" aria-labelledby="mkH"><div class="b2h"><h2 id="mkH">History</h2>${last&&!last.undone?`<button type="button" class="ghost" data-mka="undo" ${canUndo?'':'disabled'}>Undo: ${esc(last.note.slice(0,60))}</button>`:''}</div>
     ${last&&!last.undone&&!canUndo?'<p class="note">The gear has changed since, so Undo would undo more than this; change it back by hand.</p>':''}
     ${H?`<ul class="mkul">${H}</ul>`:'<p class="note">No purchases, gifts or sales yet.</p>'}
     ${Lg?`<details class="mkrolls"><summary>Rolls (${M.log.length})</summary><ul class="mkul">${Lg}</ul></details>`:''}</section>`;}
@@ -198,6 +203,7 @@ function snapshot(){return {gear:JSON.stringify(S.gear),books:JSON.stringify(S.b
 function histPush(note,amt,before){const M=mk(); const h={id:uid(),d:day(),note,amt,before:before.gear,books:before.books,after:JSON.stringify(S.gear)}; M.hist.push(h); if(M.hist.length>40) M.hist.splice(0,M.hist.length-40); return h;}
 function nyPush(amt,note,hid){S.nyLog=S.nyLog||[]; S.nyLog.push({d:day(),amt,note,mk:hid});}
 function act(a,id){const M=mk(); M.msg=''; const s=curSrc();
+  if(a==='shop'){if(window.SR2SHOP&&SR2SHOP.openMarket) SR2SHOP.openMarket(); return;}
   if(a==='rm'){M.cart=M.cart.filter(c=>c.id!==id);}
   else if(a==='addname'){const t=String(M.addName||'').trim().toLowerCase(); const k=Object.keys(GEARDB).find(k=>GEARDB[k]&&GEARDB[k].n.toLowerCase()===t&&itemVisible(GEARDB[k])&&!GEARDB[k].legacy)||Object.keys(GEARDB).find(k=>GEARDB[k]&&GEARDB[k].n.toLowerCase().startsWith(t)&&t.length>2&&itemVisible(GEARDB[k])&&!GEARDB[k].legacy);
     if(!k) M.msg='No item by that name in the books in play.'; else {addItems([{key:k,qty:1}],'added by name'); M.addName='';}}
@@ -255,5 +261,5 @@ function draw(){const R=document.getElementById('b2market'); const tb=document.q
   const openD=new Set([...R.querySelectorAll('details')].filter(d=>d.open).map(d=>d.className)), shutD=new Set([...R.querySelectorAll('details')].filter(d=>!d.open).map(d=>d.className));
   R.innerHTML=html(); R.querySelectorAll('details').forEach(d=>{if(openD.has(d.className)) d.open=true; else if(shutD.has(d.className)) d.open=false;});
   if(keep){const sel='['+keep.split('&').map(p=>{const [k,v]=p.split('='); return 'data-'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+'="'+v+'"';}).join('][')+']'; const el=R.querySelector(sel); if(el){el.focus(); try{if(pos!=null&&el.setSelectionRange) el.setSelectionRange(pos,pos);}catch(e){}}}}
-window.SR2MK={draw,fromSend,addItems,priceAll,avRec,CTTRADE,mk};
+window.SR2MK={draw,fromSend,addItems,priceAll,avRec,avLine,CTTRADE,mk};
 })();

@@ -119,6 +119,7 @@ tr.gcat td .gfold::before{content:"▾";display:inline-block;width:0.75em}
 tr.gcat.folded td .gfold::before{content:"▸"}
 tr.gcat td .gfold:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tbl table tr[hidden]{display:none!important}
+.advt td.advb button{white-space:nowrap}
 body.session .card:not(.ses){display:none}
 body.session #sec-play{order:-1}
 body.session .mbar{display:none!important}
@@ -180,7 +181,7 @@ tr.gcat td .sub{float:right;font-family:var(--f-mono);letter-spacing:0;text-tran
 .quick{display:none}body.session .quick{display:block}
 body.session #sec-skills>*:not(h2):not(.quick),body.session #magicCard>*:not(h2):not(.quick){display:none!important}
 .qrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--t-sm)}.qrow .mono{white-space:nowrap}.qrow small{display:block;color:var(--muted);font-size:var(--t-xs)}
-.amcard{border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px;margin-bottom:8px;display:grid;gap:8px}.amhead{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.amrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.amk{font-size:var(--t-xs);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:5.5rem}.amv{font-size:var(--t-lg);font-weight:700}.amv small{font-size:var(--t-xs);color:var(--muted);font-weight:500}.ambtn{display:flex;gap:4px;flex-wrap:wrap}.amempty{opacity:.55}.amsel{flex-direction:row;align-items:center;gap:4px}.amsel select{width:auto;font-size:var(--t-sm)}.amact button{font-size:var(--t-sm)}.forgun{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}.forgun label{display:inline;text-transform:none;letter-spacing:0;font-weight:600}.forgun select{font-size:var(--t-xs);width:auto;max-width:14rem;min-height:var(--tap);padding:4px 8px}
+.amcard{border:1px solid var(--line);border-radius:var(--radius);padding:12px 12px;margin-bottom:8px;display:grid;gap:8px}.amhead{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.amrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.amk{font-size:var(--t-xs);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:5.5rem}.amk small{display:block;font-weight:500;text-transform:none;letter-spacing:0}.amv{font-size:var(--t-lg);font-weight:700}.amv small{font-size:var(--t-xs);color:var(--muted);font-weight:500}.ambtn{display:flex;gap:4px;flex-wrap:wrap}.amempty{opacity:.55}.amsel{flex-direction:row;align-items:center;gap:4px}.amsel select{width:auto;font-size:var(--t-sm)}.amact button{font-size:var(--t-sm)}.forgun{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}.forgun label{display:inline;text-transform:none;letter-spacing:0;font-weight:600}.forgun select{font-size:var(--t-xs);width:auto;max-width:14rem;min-height:var(--tap);padding:4px 8px}
 .gdesc{max-width:30rem;font-style:italic}
 .armrules{margin-top:8px}.armrules>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:var(--t-sm)}.armrules[open]>summary{margin-bottom:4px}.desc{font-style:normal}
 .mbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;align-items:baseline;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:3px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--t-sm);box-shadow:0 -4px 12px rgba(0,0,0,.08)}
@@ -209,6 +210,9 @@ body.session #sec-skills>*:not(h2):not(.quick),body.session #magicCard>*:not(h2)
   #attrBody td:nth-child(4)::before{content:"Rating";display:block;color:var(--muted);font-size:var(--t-xs)}
   #attrBody td:nth-child(5)::before{content:"Max";display:block;color:var(--muted);font-size:var(--t-xs)}
   #attrBody input{max-width:4rem}
+  .ovt td:nth-child(2)::before,.advt td.advr::before{content:"Rating";display:block;color:var(--muted);font-size:var(--t-xs)}
+  .ovt td:nth-child(3)::before,.advt td.advm::before{content:"Racial max";display:block;color:var(--muted);font-size:var(--t-xs)}
+  .advt td.advb{grid-column:1/-1}
   #swTbl tr{grid-template-columns:repeat(3,minmax(0,1fr))}#swTbl td:nth-child(2)::before{content:"Use ";color:var(--muted);font-size:var(--t-xs)}#swTbl td:nth-child(3)::before{content:"Dice ";color:var(--muted);font-size:var(--t-xs)}#swTbl td:nth-child(4)::before{content:"TN ";color:var(--muted);font-size:var(--t-xs)}
   #skillBody td:nth-child(2)::before{content:"Bought ";color:var(--muted);font-size:var(--t-xs)}
   #gearBody td.na{display:none}
@@ -720,8 +724,8 @@ body.b2bd.b2dk-shut #deckCard{display:none!important}
 #sec-over,#sec-money,#sec-built{display:none}
 body.b2run #sec-over,body.b2run #sec-money,body.b2run #sec-built{display:block}
 body.b2run #sec-between{display:none!important}
-body.b2run #resBudget,body.b2run #sec-gear>.stat{display:none}
-body.b2run #sec-gear>.stat#cashStat.unrolled{display:flex}
+body.b2run #sec-gear>.stat,body.b2run #cashBox>.stat{display:none}
+body.b2run #sec-gear>.stat#cashStat.unrolled,body.b2run #cashBox>.stat#cashStat.unrolled{display:flex}
 .b2ovr{margin-top:12px}
 .b2fix{display:flex;flex-direction:column;gap:8px}
 .b2fixon{margin:0;padding:8px 12px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-soft)}
@@ -826,20 +830,34 @@ ul.along li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 /* Marketplace tab (2026-11-23); approved mockup: Phase 4 design board, row 3 */
 body.b2mk #b2market{display:block}
 body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2mk #b2gv{display:none!important}
+/* the Marketplace window beside the open part, as the Runner tab's (2026-12-03); a row of buttons on phones and tablets */
+.mkwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.mknav{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
+.mknav .b2st[aria-current="page"]{background:var(--brand-soft);border-color:var(--brand);font-weight:600}
+.mknav .b2st[aria-current="page"] .b2st-n{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+@media (min-width:56.3125em){.mkwrap{grid-template-columns:15rem minmax(0,1fr)}.mknav{position:sticky;top:calc(var(--jumpH,0px) + 12px)}}
+@media (max-width:56.25em){.mknav{padding:8px}.mknav .b2st-head{display:none}.mknav .b2st-list{flex-direction:row;flex-wrap:wrap}.mknav li{flex:1 1 7rem}.mknav .b2st{min-height:var(--tap)}}
+.mkview{min-width:0}
 .mkgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-@media (min-width:62em){.mkgrid{grid-template-columns:minmax(0,1fr) minmax(18rem,24rem)}.mkside{position:sticky;top:calc(var(--jumpH,0px) + 16px)}}
+@media (min-width:75em){.mkgrid{grid-template-columns:minmax(0,1fr) minmax(18rem,22rem)}.mkside{position:sticky;top:calc(var(--jumpH,0px) + 12px)}}
+#b2market .b2pan>.b2h h2{margin:0}
+.mkhd{align-items:center}.mkhd .primary{min-height:var(--tap)}
+.mkhow{margin:0}.mkhow a{display:inline-flex;align-items:center;min-height:24px}
 .mkmain,.mkside{display:flex;flex-direction:column;gap:16px;min-width:0}
 .mkadd{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:12px;background:var(--panel-2);border-radius:var(--radius)}
 .mkgrow{flex:1 1 14rem}.mkadd input{width:100%;min-height:var(--tap)}.mkadd button{min-height:var(--tap)}
 .mklist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.mkline{display:grid;grid-template-columns:auto minmax(10rem,1.4fr) auto minmax(14rem,1.6fr) minmax(10rem,1.4fr) auto;gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.mkline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:start;padding:12px;border-bottom:1px solid var(--line)}
+.mkline>.mksel{grid-row:1;grid-column:1}.mkline>.mkx{grid-row:1;grid-column:3}
+.mkrest{grid-row:2;grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end}
+.mkdesc{font-size:var(--t-sm);color:var(--muted);line-height:1.4}
 .mkline:last-child{border-bottom:0}
 .mkline.ok{background:var(--ok-soft)}.mkline.no{background:var(--bad-soft)}
-.mkname{display:flex;flex-direction:column;min-width:0}.mkname b{font-weight:600}.mkname small,.mkstat small{color:var(--muted);font-size:var(--t-xs)}
+.mkname{display:flex;flex-direction:column;gap:4px;min-width:0}.mkname b{font-weight:600}.mkname small,.mkstat small{color:var(--muted);font-size:var(--t-xs)}
 .mkctl{display:flex;gap:8px}.mkq{display:flex;flex-direction:column;gap:4px}.mkq input{width:4.5rem;min-height:var(--tap);font-family:var(--f-mono)}
 .mknums{display:flex;flex-wrap:wrap;gap:4px 12px}.mknums span{display:flex;flex-direction:column}.mknums small{font-size:var(--t-xs);color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}.mknums b{font-family:var(--f-mono);font-weight:500}
 .mkprice{color:var(--price)}
-.mkstat{display:flex;flex-direction:column;gap:4px;min-width:0}.mkstat button{align-self:flex-start;min-height:var(--tap)}
+.mkstat{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 14rem}.mkstat button{align-self:flex-start;min-height:var(--tap)}
 .mkx{width:var(--tap);min-height:var(--tap);padding:0;justify-self:end}
 .mkwho,.mkpay{gap:12px}.mkwho select{min-height:var(--tap);width:100%}
 .mkchips{display:flex;flex-wrap:wrap;gap:8px}.mkchips span{padding:4px 12px;border-radius:999px;background:var(--panel-2)}.mkchips b{font-family:var(--f-mono)}
@@ -856,8 +874,7 @@ body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2m
 .mkpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:var(--tap)}.mkpick span{flex:1 1 10rem}.mkpick small{color:var(--muted);font-family:var(--f-mono)}.mkpick input[type=number]{width:4.5rem;min-height:var(--tap)}
 .mkul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px}
 .mkhist details summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center}
-@media (max-width:62em){.mkline{grid-template-columns:auto minmax(0,1fr) auto}.mkctl,.mknums,.mkstat{grid-column:2 / -1}.mksel{grid-row:1;grid-column:1}.mkx{grid-row:1;grid-column:3}}
-@media (max-width:62em){.mkgrid{display:flex;flex-direction:column}.mkmain{display:contents}.mkcart{order:1}.mkside{order:2}.mkfence{order:3}.mkhist{order:4}}
+@media (max-width:74.9375em){.mkgrid{display:flex;flex-direction:column}.mkmain{display:contents}.mkcart{order:1}.mkside{order:2}}
 .mkbar{display:none}
 @media (max-width:40em){.mkbar{display:flex;flex-direction:column;gap:8px;position:sticky;bottom:0;z-index:12;margin:16px -16px 0;padding:12px 16px;background:var(--panel);border-top:1px solid var(--line)}.mkbar>div{display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--muted)}.mkbar b{font-family:var(--f-mono);font-size:var(--t-sm);color:var(--ink)}.mkbar button{min-height:48px}}
 #b2market label.mkpick{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:var(--t-sm);font-weight:400;color:var(--ink);min-height:var(--tap)}
@@ -865,7 +882,6 @@ body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2m
 #b2market a{color:var(--brand);font-weight:600}
 #b2market .mksel{display:flex;align-items:center;min-width:24px;margin:0}#b2market .mksel input{width:24px;height:24px;margin:0}
 .mkline.off{opacity:.65}.mkown{color:var(--muted);font-size:var(--t-xs)}.mkover{color:var(--bad)}
-.mktabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.mktabs button{min-height:var(--tap);padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}.mktabs button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .mkitems{margin:4px 0 0;padding-left:16px;font-size:var(--t-sm);color:var(--muted)}
 
 /* Item panel, stage 1: decks (one home for each item). Docked on the right on laptops, a tall sheet on phones */
@@ -1323,10 +1339,10 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
         <div id="hostBuild"></div>
         <div id="cbBuild"></div>
         <div class="row"><button id="addGear" class="ghost">Add your own item</button><span class="note">Gear sorts itself by category. Prices are list prices. Each item shows its book and printed page. Turn books on or off under Rules.</span></div>
-        <h3>Starting cash <span class="pg">p. 47</span></h3>
+        <div id="cashBox"><h3>Starting cash <span class="pg">p. 47</span></h3>
         <div class="stat"><span class="k">Starting cash: unspent ÷ 10 <span class="pg">p. 47</span></span><span class="v" id="cashFromLeft"></span></div>
         <div class="stat" id="cashStat"><span class="k">Plus 3D6 × 1,000¥ <button id="rollCash" class="ghost">Roll</button></span><span class="v" id="cashRoll"></span></div>
-        <div class="stat"><span class="k"><b>Starting cash</b></span><span class="v big" id="cashTotal"></span></div>
+        <div class="stat"><span class="k"><b>Starting cash</b></span><span class="v big" id="cashTotal"></span></div></div>
       </section>
 
       <section class="card ses" id="deckCard" data-step="gear" data-jump="Deck" hidden="">
@@ -1378,6 +1394,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
 
       <section class="card ses" id="sec-play" data-step="between" data-jump="In play">
         <h2>In play</h2>
+        <div class="budget" id="kaBudget" hidden=""></div>
         <div class="grid2">
           <div><h3>Physical</h3><div class="track" id="trkPhys"></div></div>
           <div><h3>Stun</h3><div class="track" id="trkStun"></div></div>
@@ -1403,7 +1420,8 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
         <div id="ammoTrack"></div>
         <h3>Spend Good Karma <span class="pg">p. 190</span></h3>
         <p class="note">Attributes cost the new rating (double above racial max). Skills cost 2 × new rating, concentrations 1.5 ×, specializations and languages 1 ×. Bought raises update the sheet.</p>
-        <div class="picker"><label for="advPick" class="grow">Raise<select id="advPick"></select></label><button id="advBuy" class="primary">Buy</button><span class="pill" id="advAvail"></span></div><p class="note bad-text" id="advNote" role="status" hidden=""></p><details class="racial" id="racialBox"><summary>Racial maximums <span class="pg">p. 43, 190</span></summary><div id="racialBody"></div></details>
+        <div id="advTable"></div>
+        <div class="picker"><label for="advPick" class="grow">Or pick anything to raise: languages, spell Force, bonding<select id="advPick"></select></label><button id="advBuy" class="primary">Buy</button><span class="pill" id="advAvail"></span></div><p class="note bad-text" id="advNote" role="status" hidden=""></p><details class="racial" id="racialBox"><summary>Racial maximums <span class="pg">p. 43, 190</span></summary><div id="racialBody"></div></details>
         <div class="picker"><label for="advNewPick" class="grow">Or learn a new skill <span class="pg">p. 191</span><select id="advNewPick"></select></label><label for="advNewName" class="grow" id="advNewNameWrap" hidden=""><span id="advNewNameLab">Name it</span><input id="advNewName" placeholder="Skill name"></label><button class="primary" id="advNew">Learn at rating 1 (1 Karma)</button></div>
         <div id="initBox" hidden=""><div class="picker"><label for="initHow" class="grow">Initiation <span class="pg">GR p. 38</span><select id="initHow"></select></label><label for="initOrd" id="initOrdWrap">Ordeal <span class="pg">GR p. 39–41</span><select id="initOrd"></select></label><label for="initAsc" id="initAscWrap" hidden="">Attribute given up <span class="pg">GR p. 40</span><select id="initAsc"><option value="">Choose…</option><option value="body">Body</option><option value="quick">Quickness</option><option value="str">Strength</option></select></label><button id="initBuy">Initiate</button></div><p class="note" id="initNote"></p><div class="picker"><label for="initGroup" class="grow">Magical group <span class="pg">GR p. 54</span><input id="initGroup" placeholder="Name, if the runner belongs to one"></label><label for="initCenter" class="grow">Centering Skill <span class="pg">GR p. 42</span><input id="initCenter" placeholder="e.g. Singing 3"></label></div><details class="grpd" id="grpWrap"><summary>The group: joining, founding, astral contact, strictures <span class="pg">GR p. 54–58</span></summary><div id="grpBox"></div></details><div id="initHist"></div></div>
         <div class="tbl"><table><thead><tr><th>Bought</th><th class="n">Karma</th><th></th></tr></thead><tbody id="advLog"></tbody></table></div>
@@ -1443,7 +1461,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1796286834579","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmx7asw0v","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796286834489}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1796307230266","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmx7my1fr","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796307230180}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1575,7 +1593,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='ee0e84b'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='6526245'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -2558,6 +2576,20 @@ function establish(on){S.established=!!on; if(on&&(S.nuyenNow===''||S.nuyenNow==
 function focusBonded(g){return !S.established||S.entering||g.bondPaid==='fp'||(S.adv||[]).some(a=>a.kind==='bond'&&a.fid===g.fid);}
 let STARTCASH=0;
 function karmaAvail(){return (+S.kEarned||0)-(+S.kSpent||0)-karmaSpentLog();}
+// raising from a table (the runner tab, 2026-12-03): each attribute and skill part on its own row with the next step's cost, as the
+// build's Attributes and Skills tables; the button buys through the same Buy as the menu (advPick, advBuy), so the log and the sheet match
+function advTableHTML(tg,avail){const A=tg.filter(x=>/^attr:/.test(x.id)), K=tg.filter(x=>/^(sk|ns):/.test(x.id));
+  const btn=x=>{const to=(x.label.match(/→ (\d+)/)||[])[1]; return `<button type="button" class="${x.cost>avail?'ghost':'primary'}" data-advraise="${esc(x.id)}"${x.cost>avail?' aria-disabled="true"':''}>Raise to ${to} · ${x.cost} Karma</button>`;};
+  const note=x=>{const m=x.label.match(/(⚠ .*|\(above racial max, GM approval\))$/); return m?`<small class="afx">${esc(m[1].replace(/^⚠ /,''))}</small>`:'';};
+  const nm=x=>esc(x.label.replace(/ \d+ → \d+.*$/,''));
+  const row=(x,now,mx)=>`<tr><td>${nm(x)}${note(x)}</td><td class="n big advr">${now}</td>${mx!==undefined?`<td class="n advm">${mx}</td>`:''}<td class="n advb">${btn(x)}</td></tr>`;
+  const aT=A.length?`<h3>Attributes</h3><div class="tbl"><table class="advt"><thead><tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th><th class="n">Raise</th></tr></thead><tbody>${A.map(x=>{const k=x.id.slice(5); return row(x,attrNow(k),attrMax(k));}).join('')}</tbody></table></div>`:'';
+  const kT=K.length?`<h3>Skills</h3><div class="tbl"><table class="advt"><thead><tr><th>Skill</th><th class="n">Rating</th><th class="n">Raise</th></tr></thead><tbody>${K.map(x=>row(x,(x.label.match(/ (\d+) → /)||[])[1])).join('')}</tbody></table></div>`:'';
+  return aT+kT;}
+function nyBudgetHTML(){const n=S.nuyenNow===''||S.nuyenNow==null?null:+S.nuyenNow;
+  return `<div class="row" style="justify-content:space-between"><span class="small"><b>Nuyen on hand</b></span><span class="pill${n!=null&&n<0?' bad':''}">${n==null?'not set':fmt(n)+'¥'}</span></div><span class="note">Gear added here is paid at list price. The Marketplace rolls availability and street prices.</span>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-advraise]'); if(!b) return; const p=$('advPick'); if(!p) return; p.value=b.dataset.advraise; if(p.value!==b.dataset.advraise) return; $('advBuy').click();
+  const f=document.querySelector(`[data-advraise="${CSS.escape(b.dataset.advraise)}"]`); if(f) f.focus({preventScroll:true});});
 function karmaShort(c){const a=karmaAvail(); if(c<=a) return false; const n=$('advNote'); if(n){n.textContent=`That costs ${c} Karma and only ${a} is available.`; n.hidden=false;} return true;}
 function spellPaid(p){let f=p.lid?((S.adv||[]).find(a=>a.kind==='spell'&&a.lid===p.lid)||{}).cost:p.base; if(f==null) return null; (S.adv||[]).forEach(a=>{if(a.kind==='spellF'&&a.name===p.name) f=Math.max(+f,+a.to);}); return +f;}
 function karmaSpentLog(){return (S.adv||[]).reduce((a,x)=>a+(+x.cost||0),0);}
@@ -3079,6 +3111,9 @@ function renderExtras(){
   $('advPick').innerHTML=`<option value="">Choose what to raise…</option>`+tg.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''} ${x.cost>karmaAvail()?'disabled':''}>${esc(x.label)} · ${x.cost} Karma${x.cost>karmaAvail()?' (not enough Karma)':''}</option>`).join('');
   const avail=karmaAvail(); if($('advNote')) $('advNote').hidden=true;
   $('advAvail').textContent=`${avail} Good Karma available`;
+  // the Karma card's budget line and raise table (the runner tab in the build's look, the player, 2026-12-03)
+  {const kb=$('kaBudget'); if(kb) kb.innerHTML=`<div class="row" style="justify-content:space-between"><span class="small"><b>Good Karma to spend</b></span><span class="pill${avail<0?' bad':''}">${avail}</span></div><span class="note">${+S.kEarned||0} earned · ${(+S.kEarned||0)-avail} spent</span>`;
+   const at=$('advTable'); if(at) at.innerHTML=advTableHTML(tg,avail);}
   {const rb=$('racialBody'); if(rb) rb.innerHTML=racialHTML();}
   {const show=S.magic!=='none'&&booksOn().gr; $('initBox').hidden=!show; if(show){const g=initGrade(), nx=g+1, keep=$('initHow').value||'self';
     $('initHow').innerHTML=Object.entries(INIT_HOW).map(([k,[m,l]])=>`<option value="${k}" ${k===keep?'selected':''}>Grade ${nx}: ${l} · ${initCost(nx,k)} Karma${initCost(nx,k)>avail?' (not enough Karma)':''}</option>`).join('');
@@ -4826,6 +4861,7 @@ function render(){
       cha:[tradOf()==='shamanic'?'Resists Drain when you summon a nature spirit (p. 139)':''],
       int:[RC,CP,mx&&mx.vr2&&mx.pool!=null?`Hacking Pool ${fx('hp',mx.pool)} (VR2 p. 18)`:''],
       wil:[CP,isMagician()?'Resists spell Drain (p. 128)':'']};})();
+  window.SR2AFX=AFX;
   $('attrBody').innerHTML=ATTRS.map(([k,l])=>{const p=+S.attrs[k]||0;aSpent+=p;const m=R().mod[k]||0;const f=attrFinal(k),mx=attrMax(k);const bad=f>mx||f<1||p<1;
     const line=(AFX[k]||[]).filter(Boolean).join(' · ');
     return `<tr><td>${l}${line?`<small class="afx">${line}</small>`:''}</td><td class="n"><input type="number" min="1" max="9" id="a_${k}" data-attr="${k}" value="${p}" aria-label="${l} points"></td><td class="n">${m?(m>0?'+':'')+m:'<span class="note">—</span>'}</td><td class="n big ${bad?'bad-text':''}">${f}${augAttr(k)!==f?` <span class="note">(${augAttr(k)})</span>`:''}</td><td class="n">${mx}</td></tr>`;}).join('');
@@ -4928,7 +4964,8 @@ function render(){
    $('ctBudget').hidden=est; $('ctNote').hidden=est; // after creation, contacts come from play (layout rule 2)
    $('ctBudget').innerHTML=est?'':budgetHTML('Free contacts',nFree,2,false,false)+(cCost?`<p class="note budnote">Extra contacts: ${fmt(cCost)}¥ from Resources.</p>`:'');}
   gearPreview();
-  $('resBudget').innerHTML=budgetHTML('Resources',rSpent,rBudget,true,!!S.established);
+  $('resBudget').innerHTML=S.established?nyBudgetHTML():budgetHTML('Resources',rSpent,rBudget,true,!!S.established);
+  {const cb=$('cashBox'); if(cb) cb.hidden=!!S.established&&(!!S.cashRoll||!!S.fromSheet);}
   $('lifestyleOff').checked=!!S.lifestyleOff; $('established').checked=!!S.established;
   const left=Math.max(0,rBudget-rSpent); const fromLeft=Math.floor(left/10); STARTCASH=fromLeft+(S.cashRoll?S.cashRoll.total:0);
   $('cashFromLeft').textContent=fmt(fromLeft)+'¥';
@@ -5624,6 +5661,8 @@ function gearImport(p){const added=[],skipped=[],byIx={},links=[],upd=[]; const 
       if(x.vb&&typeof x.vb==='object') row.vb=JSON.parse(JSON.stringify(x.vb));
       if(x.hb&&typeof x.hb==='object') row.hb=JSON.parse(JSON.stringify(x.hb));
       if(x.gel) row.gel=true;
+      if(x.grade&&x.grade!=='std'&&typeof CYBER_GRADES!=='undefined'&&CYBER_GRADES[x.grade]) row.grade=x.grade;
+      if(x.cultured) row.cultured=true;
       if(x.loaded) row.loaded=true;
       if(x.camo&&typeof camoKind==='function'&&camoKind(x.key)&&CAMO_PATTERNS.includes(x.camo)) row.camo=x.camo;
       if(x.sf&&typeof x.sf==='object'&&it.soft){row.sk=String(x.sf.sk||'').slice(0,80); row.cc=String(x.sf.cc||'').slice(0,80); row.cs=String(x.sf.cs||'').slice(0,80);}
@@ -6821,7 +6860,7 @@ function gearPass(){const body=$('gearBody'); if(!body) return; const di=deckInd
 // ---------- Between runs: tag the In play section's parts ----------
 function tagPlay(){const sp=$('sec-play'); if(!sp||sp.dataset.brtag) return; sp.dataset.brtag='1'; let mode='brn';
   [...sp.children].forEach(el=>{if(el.tagName==='H2') return; if(el.tagName==='H3'&&/Spend Good Karma/.test(el.textContent)) mode='brk';
-    if(el.matches('label[for="fNotes"]')||el.querySelector('#kEarned')) return; el.classList.add(mode);});
+    if(el.matches('label[for="fNotes"]')||el.querySelector('#kEarned')||el.id==='kaBudget') return; el.classList.add(mode);});
   ['kEarned','kSpent','kPoolBonus'].forEach(id=>{const l=document.querySelector(`label[for="${id}"]`); if(l) l.classList.add('brk');});
   const n=document.querySelector('label[for="nuyenNow"]'); if(n) n.classList.add('brn');}
 // while a runner is being made, Notes sit under Concept in Identity and race (item 18); they go back to the Karma card after
@@ -6940,13 +6979,15 @@ let moved=null;
 function moveMoney(on){const sp=$('sec-play'), mo=$('sec-money'); if(!sp||!mo) return;
   if(on&&!moved){moved=[]; $$('.brn',sp).forEach(el=>{const ph=document.createComment('brn'); el.parentNode.insertBefore(ph,el); moved.push([el,ph]); mo.appendChild(el);});}
   else if(!on&&moved){moved.forEach(([el,ph])=>{if(ph.parentNode){ph.parentNode.insertBefore(el,ph); ph.remove();}}); moved=null;}}
+// Overview in the build's look (the player, 2026-12-03): the Attributes table with each attribute's live effect line, then where the
+// runner stands. Good Karma, nuyen and Essence stay in the pinned strip and the card budget lines, Combat Pool and the rest in the summary card.
 function drawOver(){const o=$('sec-over'); if(!o) return; if(!runner()){o.innerHTML=''; return;}
-  const c=S._calc||{}, T=typeof sheetStats==='function'?sheetStats():{}, ka=typeof karmaAvail==='function'?karmaAvail():0;
-  const tile=(k,v,s)=>`<div class="b2t"><span class="b2k">${H(k)}</span><span class="b2v">${H(v)}</span>${s?`<span class="b2s">${H(s)}</span>`:''}</div>`;
-  const at=ATTRS.map(([k,l])=>{const n=attrNow(k), a=augAttr(k); return tile(l,String(a!==n&&a>n?a:n),a!==n&&a>n?`natural ${n}`:'');}).join('');
-  const nb=typeof natBody==='function'?natBody():0;
-  o.innerHTML=`<h2>Overview</h2><div class="b2big">${at}${tile('Essence',c.ess==null?'—':String(c.ess))}${c.awake?tile('Magic',String(c.magic)):''}${T.reaction!=null?tile('Initiative',`${T.reaction} + ${T.dice}D6`):''}</div>
-    <div class="b2ovr">${statRow('Good Karma to spend',String(ka))}${statRow('Nuyen on hand',c.nuyen==null?'—':fmt(c.nuyen)+'¥')}${statRow('Physical damage',`${+S.phys||0} of 10`)}${statRow('Stun damage',`${+S.stun||0} of 10`)}${T.cpool!=null?statRow('Combat Pool',String(T.cpool)):''}</div>`;}
+  const c=S._calc||{}, T=typeof sheetStats==='function'?sheetStats():{}, FX=window.SR2AFX||{};
+  const rows=ATTRS.map(([k,l])=>{const n=attrNow(k), a=augAttr(k), mx=typeof attrMax==='function'?attrMax(k):'', line=(FX[k]||[]).filter(Boolean).join(' · ').replace(/ data-fx="[^"]*"/g,'');
+    return `<tr><td>${H(l)}${line?`<small class="afx">${line}</small>`:''}</td><td class="n big">${a!==n&&a>n?`${a} <span class="note">(natural ${n})</span>`:n}</td><td class="n">${mx}</td></tr>`;}).join('')+
+    (c.awake?`<tr><td>Magic<small class="afx">Your Essence, rounded down (p. 42); initiation grades add to it (GR p. 38)</small></td><td class="n big">${H(String(c.magic))}</td><td class="n">—</td></tr>`:'');
+  o.innerHTML=`<h2>Overview</h2><div class="tbl"><table class="ovt"><thead><tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <h3>Right now</h3><div class="b2ovr">${T.reaction!=null?statRow('Initiative',`${T.reaction} + ${T.dice}D6`):''}${statRow('Physical damage',`${+S.phys||0} of 10`)}${statRow('Stun damage',`${+S.stun||0} of 10`)}</div>`;}
 // How this runner was built: locked, with a logged GM correction
 let FIX=null;   // {snap,note} while a correction is open
 const FIXKEYS=['mode','established','books','optMeta','optEF','prio','race','magic','attrs','skills','langs','ef'];
@@ -6987,6 +7028,8 @@ function runnerPass(build){const on=build&&runner();
   // every card has a title: on the Build tab the In play card is named for the tab it shows
   const h=document.querySelector('#sec-play>h2'); if(h) h.textContent=on?'Karma':build?(Q.brt==='money'?'Nuyen, ammo and damage':'Karma'):'In play';
   moveMoney(on);
+  // the Karma card's budget line shows where Karma is spent: the Runner tab, or Between runs › Karma on a sheet with play history
+  {const kb=$('kaBudget'); if(kb) kb.hidden=!(on||(build&&played()&&Q.brt==='karma'));}
   // the Runner tab's order on a laptop's long page, without moving the cards
   const order=on?Object.values(RUNSECS).flat():[];
   $$('.layout .col>section.card').forEach(x=>{const i=order.indexOf(x.id); x.style.order=on?String(i<0?90:i+1):'';});
@@ -7125,6 +7168,9 @@ function avTime(n,u,k){if(n==null) return ''; let v=n/(k||1), unit=u; if(unit===
 function avText(a){if(!a) return 'Not listed'; if(a.k==='always') return 'Always available'; if(a.k==='gm') return 'GM’s call'; if(a.k==='pay') return 'Subscription'; if(a.k==='note') return a.note||'See the book'; if(a.k==='none') return 'Not listed';
   return `${a.tnTxt==='-'?'—':String(a.tnTxt).replace(/^\((.*)\)$/,'$1').replace(/x/g,'×')}/${String(a.nTxt).replace(/^\((.*)\)$/,'$1').replace(/x/g,'×')} ${a.u}`;}
 
+function avLine(key,r){const a=avRec(key,r); if(!a) return 'Availability not listed: the GM decides (core p. 184–185)';
+  return `Availability ${avText(a)}${a.si?` · Street Index ${String(a.si).replace(/^0\./,'.')}`:''} (core p. 184–185)`;}
+
 // ---------- who is buying ----------
 // a contact's numbers: the book contact they're like (Game night › Contacts) or numbers typed in; cw, cn, cq are typed Willpower, Negotiation, Equipment Acquisition
 function trade(c){const C=CT(); const st=C.ctStats?C.ctStats(c):null; if(!st) return null;
@@ -7147,7 +7193,7 @@ function srcNeg(s){if(s.neg) return {dice:s.neg,tn:0,how:'Negotiation '+s.neg}; 
 
 // ---------- the list ----------
 function rowFrom(x){const it=GEARDB[x.key]; const row={key:x.key,qty:Math.max(1,Math.min(9999,Math.floor(+x.qty||1)))}; if(x.r!=null&&isFinite(+x.r)) row.r=+x.r;
-  ['build','vb','hb'].forEach(k=>{if(x[k]&&typeof x[k]==='object') row[k]=clone(x[k]);}); if(x.gel) row.gel=true; if(it&&it.r&&row.r==null) row.r=it.r[0]; return row;}
+  ['build','vb','hb'].forEach(k=>{if(x[k]&&typeof x[k]==='object') row[k]=clone(x[k]);}); if(x.gel) row.gel=true; if(x.grade&&x.grade!=='std') row.grade=x.grade; if(x.cultured) row.cultured=true; if(it&&it.r&&row.r==null) row.r=it.r[0]; return row;}
 function upIndex(x){let i=+(x.up&&x.up.gi); if(!(S.gear[i]&&S.gear[i].key===x.key)) i=S.gear.findIndex(g=>g.key===x.key); return i;}
 // list prices: the Builder's own pricing on a copy of the sheet, so build-outs and deck options priced by the runner's own deck come out the same as in Gear
 function priceAll(lines){const res=new Map(), keep=S; try{S=clone(keep); syncGear(); const base=new Map();
@@ -7179,7 +7225,7 @@ function lineInfo(L,P,s){const x=L.it, p=P.get(L.id)||{err:'not priced'}, it=x.k
 
 // ---------- drawing ----------
 const step=(k,lab,v,suf)=>`<div class="mkf"><span class="b2k">${esc(lab)}</span><div class="b2step"><button type="button" class="ghost" data-mks="${k}" data-d="-1" aria-label="Lower ${esc(lab)}">−</button><b>${esc(v)}${suf||''}</b><button type="button" class="ghost" data-mks="${k}" data-d="1" aria-label="Raise ${esc(lab)}">+</button></div></div>`;
-function lockerLink(){const a=[...document.querySelectorAll('.srh a[href]')].find(x=>/gear.?locker/i.test(x.getAttribute('href')||'')&&x.offsetParent!==null); return a?`<a href="${esc(a.getAttribute('href'))}">Browse the Gear Locker</a>`:'<span class="note">Send items from the Gear Locker, or add them here.</span>';}
+function lockerLink(){const a=[...document.querySelectorAll('.srh a[href]')].find(x=>/gear.?locker/i.test(x.getAttribute('href')||'')&&x.offsetParent!==null); return a?`<a href="${esc(a.getAttribute('href'))}">Browse the Gear Locker</a>`:'';}
 function nameList(){const seen=new Set(); return Object.keys(GEARDB).filter(k=>{const it=GEARDB[k]; if(!it||it.legacy||!itemVisible(it)||seen.has(it.n)) return false; seen.add(it.n); return true;}).map(k=>`<option value="${esc(GEARDB[k].n)}"></option>`).join('');}
 let NAMES=null, NAMES_FOR='';
 function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const rows=M.cart.map(c=>lineInfo(c,P,s));
@@ -7192,10 +7238,10 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
     const act=o.roll&&!o.ready?`<button type="button" class="ghost" data-mka="retry" data-id="${c.id}">The GM allows a new try</button>`:o.gmonly&&!o.roll?`<button type="button" class="ghost" data-mka="gmok" data-id="${c.id}">The GM says it’s available</button>`:'';
     const own=o.x.key?S.gear.filter(g=>g.key===o.x.key).reduce((a,g)=>a+(+g.qty||1),0):0, addon=o.x.key&&typeof GB!=='undefined'&&GB.ACC&&GB.ACC[o.x.key];
     const tick=o.ready?`<label class="mksel"><input type="checkbox" data-mksel="${c.id}" ${c.skip?'':'checked'} aria-label="Buy ${esc(o.name)}"></label>`:'<span class="mksel"></span>';
-    return `<div class="mkline${o.ready?' ok':o.roll?' no':''}${c.skip?' off':''}" data-mkline="${c.id}">${tick}<div class="mkname"><b>${esc(o.name)}</b><small>${esc([o.it?o.it.pg||'':'',c.from||''].filter(Boolean).join(' · '))}</small>${own?`<small class="mkown">Already on the sheet: ${own}</small>`:''}${addon?'<small class="mkown">Gun add-on: it arrives loose; fit it with Fit to on its Gear row (no extra cost).</small>':''}</div>
-      <div class="mkctl">${r}${q}</div>
+    return `<div class="mkline${o.ready?' ok':o.roll?' no':''}${c.skip?' off':''}" data-mkline="${c.id}">${tick}<div class="mkname"><b>${esc(o.name)}</b>${o.x.key&&typeof DESC!=='undefined'&&DESC[o.x.key]?`<span class="mkdesc">${esc(DESC[o.x.key][0])}</span>`:''}<small>${esc([o.it?o.it.pg||'':'',c.from||''].filter(Boolean).join(' · '))}</small>${own?`<small class="mkown">Already on the sheet: ${own}</small>`:''}${addon?'<small class="mkown">Gun add-on: it arrives loose; fit it with Fit to on its Gear row (no extra cost).</small>':''}</div>
+      <div class="mkrest"><div class="mkctl">${r}${q}</div>
       <div class="mknums"><span><small>List</small><b>${fmt(o.list)}¥</b></span><span><small>Street ×</small><b>${o.p.up||!o.it?'—':String(o.si).replace(/^0\./,'.')}</b></span><span><small>Price</small><b class="mkprice">${fmt(o.street)}¥</b></span>${o.tn!=null&&!o.roll?`<span><small>TN · odds</small><b>${o.tn} · ${pct(o.odds)}</b></span>`:''}</div>
-      <div class="mkstat"><span>${esc(o.status)}</span>${o.roll&&o.roll.neg?`<small>Haggled: ${o.roll.neg.net>0?'you won by '+o.roll.neg.net+', −'+5*o.roll.neg.net+'%':o.roll.neg.net<0?'they won by '+(-o.roll.neg.net)+', +'+(-5*o.roll.neg.net)+'%':'even, no change'}</small>`:''}${act}</div>
+      <div class="mkstat"><span>${esc(o.status)}</span>${o.roll&&o.roll.neg?`<small>Haggled: ${o.roll.neg.net>0?'you won by '+o.roll.neg.net+', −'+5*o.roll.neg.net+'%':o.roll.neg.net<0?'they won by '+(-o.roll.neg.net)+', +'+(-5*o.roll.neg.net)+'%':'even, no change'}</small>`:''}${act}</div></div>
       <button type="button" class="ghost mkx" data-mka="rm" data-id="${c.id}" aria-label="Remove ${esc(o.name)}">×</button></div>`;};
   const who=`<label class="b2f"><span class="b2k">Who is buying</span><select data-mkw="who">${L.map(x=>`<option value="${x.id}" ${s&&x.id===s.id?'selected':''} ${x.ok||x.id==='other'?'':''}>${esc(x.label)}${x.ok&&x.sk.length?' · '+esc(x.sk[0].l)+' '+x.sk[0].r:x.ci!=null&&!x.T?' · numbers not set':''}</option>`).join('')}</select></label>`;
   const ctEdit=s&&s.ci!=null?ctEditHTML(s):'';
@@ -7212,7 +7258,8 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
       <small class="note">Buy each line once it turns up; untick a line to leave it for later. Logged in the nuyen log; Undo is under History.</small>
       <details class="mkfree"><summary>Add without paying (loot, a gift)</summary><label class="b2f"><span class="b2k">Where it came from</span><input data-mkt="freeNote" value="${esc(M.freeNote||'')}" placeholder="Off the guards on last night’s run"></label>
         <button type="button" class="ghost" data-mka="free" ${rows.length?'':'disabled'}>Add all ${rows.length} line${rows.length===1?'':'s'} free</button><small class="note">No rolls and no money; the History shows where it came from.</small></details></section>`;
-  const main=`<section class="b2pan mkcart" aria-labelledby="mkT"><div class="b2h"><h3 id="mkT">Shopping list</h3><span class="note">${rows.length} line${rows.length===1?'':'s'}</span>${lockerLink()}</div>
+  const main=`<section class="b2pan mkcart" aria-labelledby="mkT"><div class="b2h mkhd"><h2 id="mkT">Shopping list <span class="pg">core p. 184–185</span></h2><span class="note">${rows.length} line${rows.length===1?'':'s'}</span><button type="button" class="primary" id="mkShop" data-mka="shop">Browse the shop</button></div>
+      <p class="note mkhow">Find gear in the shop (sections, filters and what each item does) and put it on this list, or send it from the Gear Locker. ${lockerLink()}</p>
       <div class="mkadd"><label class="b2f mkgrow"><span class="b2k">Add by name</span><input list="mkNames" data-mkt="addName" value="${esc(M.addName||'')}" placeholder="Trauma patch, smartlink, ammo…"></label><button type="button" class="ghost" data-mka="addname">Add</button>
         <label class="b2f mkgrow"><span class="b2k">Or paste a gear code</span><input data-mkt="code" value="" placeholder="SR2GEAR:…" class="mono"></label><button type="button" class="ghost" data-mka="code">Add the code</button></div>
       <datalist id="mkNames">${NAMES}</datalist>
@@ -7226,9 +7273,10 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
       <button type="button" class="ghost mkroll" data-mka="roll" ${need&&sk&&sk.r>0?'':'disabled'}>Roll for availability${need?' ('+need+')':''}</button>
       ${s&&s.self?'<small class="note">The book has a source (usually a fixer) make this roll, with their skill or Etiquette +2. Rolling it yourself is the GM’s call.</small>':''}</section>${pay}</aside>`;
   const bar=`<div class="mkbar" aria-label="Paying"><div><span>${have==null?'Nuyen on hand not set':fmt(have)+'¥ on hand'}</span><span>left after <b>${have==null?'—':fmt(have-cost)+'¥'}</b></span></div><button type="button" class="primary" data-mka="buy" ${!ready.length||have==null||cost>have?'disabled':''}>Buy ${ready.length} line${ready.length===1?'':'s'} · ${fmt(cost)}¥</button></div>`;
-  const tabs=`<div class="mktabs" role="tablist" aria-label="Marketplace">${[['buy','Buy'+(rows.length?' ('+rows.length+')':'')],['sell','Sell to a fence'],['hist','History'+(M.hist.length?' ('+M.hist.length+')':'')]].map(([k,l])=>`<button type="button" role="tab" data-mkv="${k}" aria-selected="${view===k}">${esc(l)}</button>`).join('')}</div>`;
-  if(view==='sell') return tabs+fenceHTML(); if(view==='hist') return tabs+histHTML();
-  return `${tabs}<div class="mkgrid"><div class="mkmain">${main}</div>${side}</div>${rows.length?bar:''}`;}
+  // the Marketplace window, like the Runner tab's: its three parts down the left (a row of buttons on phones), the one open beside it
+  const nav=`<nav class="mknav" aria-label="Marketplace"><div class="b2st-head"><h2>Marketplace</h2></div><ol class="b2st-list">${[['buy','Buy',rows.length?rows.length+' on the list':''],['sell','Sell to a fence',''],['hist','History',M.hist.length?M.hist.length+' entr'+(M.hist.length===1?'y':'ies'):'']].map(([k,l,sub],i)=>`<li><button type="button" class="b2st" data-mkv="${k}" aria-current="${view===k?'page':'false'}"><span class="b2st-n" aria-hidden="true">${i+1}</span><span class="b2st-nm">${esc(l)}${sub?`<small>${esc(sub)}</small>`:''}</span></button></li>`).join('')}</ol></nav>`;
+  const body=view==='sell'?fenceHTML():view==='hist'?histHTML():`<div class="mkgrid"><div class="mkmain">${main}</div>${side}</div>${rows.length?bar:''}`;
+  return `<div class="mkwrap">${nav}<div class="mkview">${body}</div></div>`;}
 function ctEditHTML(s){const c=s.c, C=CT(), cur=c.cb==null?'':c.cb; const own=c.cb==='own';
   const num=(k,lab)=>`<label class="mkq"><span class="b2k">${esc(lab)}</span><input type="number" min="0" max="12" value="${esc(c[k]||0)}" data-mkct="${k}"></label>`;
   return `<details class="mkct" ${s.T?'':'open'}><summary>${s.T?'Their numbers: '+esc(s.how):'Set their numbers'}</summary>
@@ -7249,7 +7297,7 @@ function fenceHTML(){const M=mk(), F=M.f, I=fenceItems(); const picked=I.filter(
     if(meet){const p=meet.pct; res+=`<p><b>The meet:</b> you rolled ${meet.br.join(' ')} → ${meet.bk} against ${meet.btn}; the fence rolled ${meet.fr.join(' ')} → ${meet.fk} against ${meet.ftn}. ${meet.net>0?'You win by '+meet.net:meet.net<0?'The fence wins by '+(-meet.net):'Even'}: ${p}% of list (30% base, 5% a success, never under 10% or over 50%).</p>
       <button type="button" class="primary" data-mka="sell" ${picked.length?'':'disabled'}>Sell ${picked.length} line${picked.length===1?'':'s'} for ${fmt(Math.round(val*p/100))}¥</button> <button type="button" class="ghost" data-mka="nodeal">No deal</button>`;}
     if(!find.k||meet) res+=` <button type="button" class="ghost" data-mka="fclear">Start over (logged)</button>`;}
-  return `<section class="b2pan mkfence" aria-labelledby="mkF"><div class="b2h"><h3 id="mkF">Sell to a fence</h3><span class="note">core p. 188</span></div>
+  return `<section class="b2pan mkfence" aria-labelledby="mkF"><div class="b2h"><h2 id="mkF">Sell to a fence <span class="pg">core p. 188</span></h2></div>
     <div class="mkpicks">${pickRows}</div><p class="note">Picked: ${picked.length} line${picked.length===1?'':'s'}, ${fmt(val)}¥ at list.</p>
     ${find?'':`<div class="mkrow"><label class="b2f"><span class="b2k">What it is</span><select data-mkfs="kind">${FENCE_MODS.map(([k,l,m])=>`<option value="${k}" ${F.kind===k?'selected':''}>${esc(l)} (${m>0?'+':''}${m})</option>`).join('')}</select></label>
       <label class="b2f"><span class="b2k">Heat</span><select data-mkfs="heat">${HEAT.map(([k,l,m])=>`<option value="${k}" ${F.heat===k?'selected':''}>${esc(l)}${m?' (+'+m+')':''}</option>`).join('')}</select></label></div>
@@ -7268,7 +7316,7 @@ function etqStreet(){return etqInfo().dice;}
 function histHTML(){const M=mk(); const last=M.hist[M.hist.length-1]; const canUndo=last&&!last.undone&&JSON.stringify(S.gear)===last.after;
   const H=M.hist.slice(-8).reverse().map(h=>`<li><b>${esc(h.d)}</b> ${esc(h.head||h.note)}${h.undone?' <i>(undone)</i>':''}${h.items&&h.items.length?`<ul class="mkitems">${h.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</li>`).join('');
   const Lg=M.log.slice(-12).reverse().map(e=>`<li><b>${esc(e.d)}</b> ${esc(logText(e))}</li>`).join('');
-  return `<section class="b2pan mkhist" aria-labelledby="mkH"><div class="b2h"><h3 id="mkH">History</h3>${last&&!last.undone?`<button type="button" class="ghost" data-mka="undo" ${canUndo?'':'disabled'}>Undo: ${esc(last.note.slice(0,60))}</button>`:''}</div>
+  return `<section class="b2pan mkhist" aria-labelledby="mkH"><div class="b2h"><h2 id="mkH">History</h2>${last&&!last.undone?`<button type="button" class="ghost" data-mka="undo" ${canUndo?'':'disabled'}>Undo: ${esc(last.note.slice(0,60))}</button>`:''}</div>
     ${last&&!last.undone&&!canUndo?'<p class="note">The gear has changed since, so Undo would undo more than this; change it back by hand.</p>':''}
     ${H?`<ul class="mkul">${H}</ul>`:'<p class="note">No purchases, gifts or sales yet.</p>'}
     ${Lg?`<details class="mkrolls"><summary>Rolls (${M.log.length})</summary><ul class="mkul">${Lg}</ul></details>`:''}</section>`;}
@@ -7286,6 +7334,7 @@ function snapshot(){return {gear:JSON.stringify(S.gear),books:JSON.stringify(S.b
 function histPush(note,amt,before){const M=mk(); const h={id:uid(),d:day(),note,amt,before:before.gear,books:before.books,after:JSON.stringify(S.gear)}; M.hist.push(h); if(M.hist.length>40) M.hist.splice(0,M.hist.length-40); return h;}
 function nyPush(amt,note,hid){S.nyLog=S.nyLog||[]; S.nyLog.push({d:day(),amt,note,mk:hid});}
 function act(a,id){const M=mk(); M.msg=''; const s=curSrc();
+  if(a==='shop'){if(window.SR2SHOP&&SR2SHOP.openMarket) SR2SHOP.openMarket(); return;}
   if(a==='rm'){M.cart=M.cart.filter(c=>c.id!==id);}
   else if(a==='addname'){const t=String(M.addName||'').trim().toLowerCase(); const k=Object.keys(GEARDB).find(k=>GEARDB[k]&&GEARDB[k].n.toLowerCase()===t&&itemVisible(GEARDB[k])&&!GEARDB[k].legacy)||Object.keys(GEARDB).find(k=>GEARDB[k]&&GEARDB[k].n.toLowerCase().startsWith(t)&&t.length>2&&itemVisible(GEARDB[k])&&!GEARDB[k].legacy);
     if(!k) M.msg='No item by that name in the books in play.'; else {addItems([{key:k,qty:1}],'added by name'); M.addName='';}}
@@ -7343,7 +7392,7 @@ function draw(){const R=document.getElementById('b2market'); const tb=document.q
   const openD=new Set([...R.querySelectorAll('details')].filter(d=>d.open).map(d=>d.className)), shutD=new Set([...R.querySelectorAll('details')].filter(d=>!d.open).map(d=>d.className));
   R.innerHTML=html(); R.querySelectorAll('details').forEach(d=>{if(openD.has(d.className)) d.open=true; else if(shutD.has(d.className)) d.open=false;});
   if(keep){const sel='['+keep.split('&').map(p=>{const [k,v]=p.split('='); return 'data-'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+'="'+v+'"';}).join('][')+']'; const el=R.querySelector(sel); if(el){el.focus(); try{if(pos!=null&&el.setSelectionRange) el.setSelectionRange(pos,pos);}catch(e){}}}}
-window.SR2MK={draw,fromSend,addItems,priceAll,avRec,CTTRADE,mk};
+window.SR2MK={draw,fromSend,addItems,priceAll,avRec,avLine,CTTRADE,mk};
 })();
 
 // ---------- Item panel (one home for each item; player-approved 2026-11-24, design board row 11) ----------
@@ -8087,7 +8136,21 @@ const RL=Object.fromEntries(ROLES);
 // Spells come from SPELLDB, powers from allPowers(); keys 'spell:<name>' and 'power:<label>'; adding goes through the page's own Add.
 const canCast=()=>{const sp=$('spellPick'); return !!sp&&!sp.hidden;};
 const isAdept=()=>S.magic==='adept';
-function sects(){return SECT.concat(canCast()?[['spells','Spells',['spell']]]:[]).concat(isAdept()?[['powers','Adept powers',['power']]]:[]);}
+function sects(){const m=SH.to==='market'; return SECT.concat(!m&&canCast()?[['spells','Spells',['spell']]]:[]).concat(!m&&isAdept()?[['powers','Adept powers',['power']]]:[]);}
+// the shop for the Marketplace (the player, 2026-12-03: the established sheet and the Marketplace look and work like the build):
+// the same sections, filters and write-ups, with Put it on the shopping list instead of Add, and each item's Availability and Street Index
+const mkMode=()=>SH.to==='market'&&!!window.SR2MK;
+const mkCbNote=()=>`<div class="shp-buy"><span class="note">Cyberlimbs and their parts go into the cyber body: on the Runner tab, Gear › Body Augment Shop, paid at list price.</span></div>`;
+function mkBuyHTML(k,it,r,c,e,lo,hi){if(cbPlanned(k)) return mkCbNote();
+  return `<div class="shp-buy">`+(it.r?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
+    gradeHTML(it)+cultHTML(it)+`<span class="shp-pr">List ${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
+    `<span class="note shp-mk">${H(SR2MK.avLine(k,r))}</span>`+
+    `<button type="button" class="primary" data-shopmk="${H(k)}">Put it on the shopping list</button>`+(SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`;}
+function mkPut(k){const it=GEARDB[k]; if(!it||!window.SR2MK) return; const rs=$('shopRate'), x={key:k,qty:1};
+  if(it.r) x.r=rs?+rs.value:it.r[0]; if(gradeOK(it)&&SH.grade&&SH.grade!=='std') x.grade=SH.grade; if(cultOK(it)&&SH.cult) x.cultured=true;
+  const n=SR2MK.addItems([x],'from the shop'); const L=SR2MK.mk().cart.length;
+  SH.msg=n?`${it.n} is on the Marketplace list (${L} line${L===1?'':'s'}).${mkMode()?' Close the shop to roll for it.':' Roll for it on the Marketplace tab.'}`:'Not added.';
+  if(typeof save==='function') save(); draw();}
 const MDB={};
 const durN=d=>d==='I'?'Instant':d==='P'?'Permanent':'Sustained';
 function magList(c){
@@ -8639,7 +8702,7 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     `<div class="shp-dh"><b>${H(it.n)}</b>${owned(k)?'<span class="own">You own one</span>':''}</div>`+
     `<span class="shp-st">${H(statLine(k,it))}</span>`+
     // buying comes first, right under the stat line; the write-up follows, so a long description never pushes Add out of reach
-    (augBlock(k)||(cbPlanned(k)?cbBuyHTML(k):(`<div class="shp-buy">`+
+    (mkMode()?mkBuyHTML(k,it,r,c,e,lo,hi):augBlock(k)||(cbPlanned(k)?cbBuyHTML(k):(`<div class="shp-buy">`+
     (it.r&&!bad?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
     gradeHTML(it)+cultHTML(it)+
     // ammo and spare clips say what they're for before Add (2026-11-30): a class of gun for rounds, a gun model for clips (core p. 241)
@@ -8649,6 +8712,8 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     (MODE==='B'&&build&&owned(k)?`<button type="button" class="ghost" data-shopwork="${H(k)}">Build out the one you own</button>`:'')+
     (creating()&&left()!=null&&c>left()?`<span class="sgwarn">That's ${fmtY(c-left())} more than you have left (${fmtY(Math.max(0,left()))}). You can still add it, but the Checklist will show Resources overspent until you free up the money.</span>`:'')+
     (bad?`<span class="sgwarn">Over rating 6, so not while you're building (p. 46).</span>`:`<button type="button" class="primary" data-shopadd="${H(k)}">${build?'Add and build it out':'Add to runner'}</button>`)+
+    // an established runner can also send it to the Marketplace, where availability and the street price are rolled
+    (S.established&&!S.entering&&window.SR2MK&&!bad?`<button type="button" class="ghost" data-shopmk="${H(k)}">Put it on the Marketplace list</button>`:'')+
     (typeof spareOK==='function'&&spareOK(k)&&!bad?`<button type="button" class="ghost" data-shopspare="${H(k)}">Buy a spare (not installed)</button>`:'')+
     (mpcpCheck(it)?`<span class="sgwarn">MPCP ${it.mpcp} is above 6. Check with your GM, since gear is capped at rating 6 at creation (p. 46).</span>`:'')+
     (SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`)))+augNotes(k)+
@@ -8665,7 +8730,7 @@ function keepScroll(p){const k=viewKey(), old=SH.lastView, at={}; if(p) SCROLLER
     if(use&&sh) SCROLLERS.forEach(q=>{const e=sh.querySelector(q); if(e&&use[q]) e.scrollTop=use[q];});};}
 // the shop control that had focus, found again after a redraw (the search box looks after itself)
 function focusKey(p){const a=document.activeElement; if(!p||!a||!p.contains(a)||a.id==='shopQ'||a.closest('#b2item')) return null;
-  for(const n of ['shopworkgi','augarea','augwf','augpart','augacc','augwork','auggo','augback','augloc','augtorso','shopsel','shopsect','shopadd','shopspare','shopspell','shoppower','shopwork','shopgo','shop','vf','kf','ff','ffopen','ffoff']) if(a.dataset&&a.dataset[n]!=null) return '[data-'+n+'="'+CSS.escape(a.dataset[n])+'"]';
+  for(const n of ['shopmk','shopworkgi','augarea','augwf','augpart','augacc','augwork','auggo','augback','augloc','augtorso','shopsel','shopsect','shopadd','shopspare','shopspell','shoppower','shopwork','shopgo','shop','vf','kf','ff','ffopen','ffoff']) if(a.dataset&&a.dataset[n]!=null) return '[data-'+n+'="'+CSS.escape(a.dataset[n])+'"]';
   return a.id?'#'+CSS.escape(a.id):null;}
 // building out inside the shop: a redraw of the sheet (a program or option ticked) only updates the money and the name, so the build-out stays put
 function drawLight(p){const c=S._calc||{}, pill=p.querySelector('.shp-h .pill'); if(pill&&c.resLeft!=null){pill.textContent=fmt(c.resLeft)+'¥ left'; pill.classList.toggle('bad',c.resLeft<0);}
@@ -8682,12 +8747,13 @@ function draw(){let p=$('b2shop');
   const nav=aug?augNavHTML():sects().map(([k,l])=>`<button type="button" class="shp-c${!SH.q&&SH.sect===k?' on':''}" data-shopsect="${k}">${l}</button>`).join('');
   const list=aug?augListHTML(L):shown.map(([k,it])=>rowHTML(k,it)+(MODE==='A'&&SH.sel===k?detailHTML(k):'')).join('')||(!SH.q&&(SH.sect==='rig'||(SH.kf[SH.sect]||'all')!=='all')?'<p class="note">Nothing of that kind in your books. Try another filter.</p>':'<p class="note">Nothing in your books matches.</p>');
   const magS=!SH.q&&(SH.sect==='spells'||SH.sect==='powers'), bp=budgetPill();
-  const res=magS?(bp?`<span class="pill">${H(bp)} ${SH.sect==='powers'?'Power Points':(S.established&&!S.entering?'':'Force Points')}</span>`:''):c.resLeft!=null?`<span class="pill${c.resLeft<0?' bad':''}">${fmt(c.resLeft)}¥ left</span>`:'';
+  const ny=S.nuyenNow===''||S.nuyenNow==null?null:+S.nuyenNow;
+  const res=magS?(bp?`<span class="pill">${H(bp)} ${SH.sect==='powers'?'Power Points':(S.established&&!S.entering?'':'Force Points')}</span>`:''):S.established?(ny!=null?`<span class="pill${ny<0?' bad':''}">${fmt(ny)}¥ on hand</span>`:''):c.resLeft!=null?`<span class="pill${c.resLeft<0?' bad':''}">${fmt(c.resLeft)}¥ left</span>`:'';
   const qv=$('shopQ'), hadQ=qv&&document.activeElement===qv, pos=hadQ?qv.selectionStart:0;
   const qph=aug?'Search body augments':'Search every item in your books';
-  p.innerHTML=`<div class="shp-h${aug?' shp-hw':''}"><h2>${aug?'Body Augment Shop':magS?(SH.sect==='powers'?'Adept powers':'Spells'):'Shop'}</h2><input id="shopQ" type="search" aria-label="${qph}" placeholder="${qph}" value="${H(SH.q)}">${res}<button type="button" class="ghost shp-x" data-shop="close" aria-label="Close the shop">×</button></div>`+
-    `<p class="note shp-f">Books in play${magS?(creating()&&SH.sect==='spells'?' · Force 6 at most while you build':''):(creating()?' · ratings 6 at most · list prices while you build':'')}</p>`+
-    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l${aug?' shp-augl':''}">${suggHTML(L)}${aug?'':vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])+kfHTML()}${list}${SH.sect==='spells'?`<p class="note shp-conj">Looking for summoning? In SR2 spirits aren't called with a spell: a magician summons them with the Conjuring skill (shamans nature spirits, mages elementals; core p. 139–144). Add Conjuring on the Skills step; Game night's Magic tab has Spirits.</p>`:''}${!aug&&L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?(/^aug\|/.test(SH.sel)?augPartHTML(...SH.sel.split('|').slice(1)):detailHTML(SH.sel)):`<div class="shp-d${aug?' shp-dempty':''}"><span class="note">${aug?'Pick a part to see what it costs, where it goes and how it mixes with the rest of the body.':'Pick an item to see its numbers and add it.'}</span></div>`):''}</div>`;
+  p.innerHTML=`<div class="shp-h${aug||mkMode()?' shp-hw':''}"><h2>${aug?'Body Augment Shop':magS?(SH.sect==='powers'?'Adept powers':'Spells'):mkMode()?'Shop for the Marketplace':'Shop'}</h2><input id="shopQ" type="search" aria-label="${qph}" placeholder="${qph}" value="${H(SH.q)}">${res}<button type="button" class="ghost shp-x" data-shop="close" aria-label="Close the shop">×</button></div>`+
+    `<p class="note shp-f">Books in play${mkMode()?' · what you pick goes on the Marketplace list, where availability and street prices are rolled':''}${magS?(creating()&&SH.sect==='spells'?' · Force 6 at most while you build':''):(creating()?' · ratings 6 at most · list prices while you build':'')}</p>`+
+    `<div class="shp-b"><nav class="shp-nav" aria-label="Kinds of gear">${nav}</nav><div class="shp-l${aug?' shp-augl':''}">${suggHTML(L)}${aug?'':vfHTML(SH.sect==='rig'&&!SH.q?rigAll():[])+kfHTML()}${list}${SH.sect==='spells'?`<p class="note shp-conj">Looking for summoning? In SR2 spirits aren't called with a spell: a magician summons them with the Conjuring skill (shamans nature spirits, mages elementals; core p. 139–144). Add Conjuring on the Skills step; Game night's Magic tab has Spirits.</p>`:''}${!aug&&L.length>shown.length?`<p class="note">Showing ${shown.length} of ${L.length}: search to narrow it down.</p>`:''}</div>${MODE==='B'?(SH.sel?(/^aug\|/.test(SH.sel)?(mkMode()?`<div class="shp-d">${mkCbNote()}</div>`:augPartHTML(...SH.sel.split('|').slice(1))):detailHTML(SH.sel)):`<div class="shp-d${aug?' shp-dempty':''}"><span class="note">${aug?'Pick a part to see what it costs, where it goes and how it mixes with the rest of the body.':'Pick an item to see its numbers and add it.'}</span></div>`):''}</div>`;
   // game terms in the item's write-up are tappable, as in the build-outs (glossApply, b2item.js)
   if(window.SR2IP&&SR2IP.gloss) SR2IP.gloss(p);
   if(SH.work!=null){const body=p.querySelector('.shp-b'); if(body) body.outerHTML=workHTML(); const P=$('b2item'), w=$('shopWork'); if(P&&w){w.appendChild(P); P.classList.add('ip-inline'); document.body.classList.add('b2shopwork');}}
@@ -8695,7 +8761,7 @@ function draw(){let p=$('b2shop');
   if(fk){const e=p.querySelector(fk); if(e&&document.activeElement!==e) e.focus({preventScroll:true});}
   if(hadQ){const n=$('shopQ'); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){}}}
 function open(sect,q){SH.open=true; SH.fopen=false; if(sect&&sect!==SH.sect){SH.ff={}; if(sect==='ware') SH.prevSect=SH.sect;} if(sect) SH.sect=sect; SH.q=q||''; SH.sel=null; SH.msg=''; if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close(); draw(); const f=$('shopQ'); if(f) f.focus();}
-function close(){leaveWork(); SH.open=false; draw(); const b=$(SH.from||'shopOpen')||$('shopOpen'); if(b&&!b.hidden) b.focus();}
+function close(){leaveWork(); SH.open=false; const mkt=SH.to==='market'; SH.to=null; draw(); if(mkt&&typeof render==='function') render(); const b=$(SH.from||'shopOpen')||$('shopOpen'); if(b&&!b.hidden) b.focus();}
 // opened from a Suggested gear card: say it's a suggestion and offer everything in the section (the player, 2026-12-01)
 function suggHTML(L){if(!SH.sugg) return ''; const narrowed=!!SH.q||(SH.kf[SH.sect]&&SH.kf[SH.sect]!=='all'); if(!narrowed) return '';
   const tot=SH.sect==='ware'?augAll().length:SH.sect==='rig'&&typeof rigAll==='function'?rigAll().length:secAll(SH.sect).length, sn=(sects().find(x=>x[0]===SH.sect)||['',''])[1];
@@ -8732,6 +8798,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
   const ls=t.closest('#b2shop [data-shopspell]'); if(ls){learnSpell(ls.dataset.shopspell); return;}
   const tp=t.closest('#b2shop [data-shoppower]'); if(tp){takePower(tp.dataset.shoppower); return;}
   const sp=t.closest('#b2shop [data-shopspare]'); if(sp){add(sp.dataset.shopspare,{spare:true}); return;}
+  const mkb=t.closest('#b2shop [data-shopmk]'); if(mkb){mkPut(mkb.dataset.shopmk); return;}
   const cbb=t.closest('#b2shop [data-shopcb]'); if(cbb){cbStartPlan(); render(); const gi=cbGi();
     if(gi<0){SH.msg='The cyber body could not be started.'; draw(); return;}
     const lf=left(); SH.msg='Your cyber body is ready to build out.'+(lf!=null&&lf<0?` You're now ${fmtY(-lf)} over your Resources.`:'');
@@ -8809,7 +8876,7 @@ function magButtons(){const a=$('spellShop'), b=$('powerShop'); if(a) a.hidden=!
 const R0=render; render=function(){R0.apply(this,arguments); try{mount(); drawTop(); magButtons(); if(SH.open) draw();}catch(e){console.error(e);}};
 // set before the first render, so the Gear step's Body Augment Shop button shows from the start. refresh(): for checks that change the
 // sheet through window.__sr2.render, which skips the wrapped render
-window.SR2SHOP={open,close,SH,fxLine,workOn:gi=>{open('ware'); work(gi);},openArea:a=>{SH.area=a; open('ware');},augWhere,NEEDCY,augFit:(k,a)=>{AUGC={}; return augFit(k,a);},augHere,pumpEff,cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
+window.SR2SHOP={open,close,SH,openMarket:()=>{SH.to='market'; SH.from='mkShop'; open(['spells','powers'].includes(SH.sect)?'weap':null);},fxLine,workOn:gi=>{open('ware'); work(gi);},openArea:a=>{SH.area=a; open('ware');},augWhere,NEEDCY,augFit:(k,a)=>{AUGC={}; return augFit(k,a);},augHere,pumpEff,cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 mount(); render();
 window.SR2IP_GUNS=true;
 })();

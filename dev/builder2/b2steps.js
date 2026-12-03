@@ -102,7 +102,7 @@ function gearPass(){const body=$('gearBody'); if(!body) return; const di=deckInd
 // ---------- Between runs: tag the In play section's parts ----------
 function tagPlay(){const sp=$('sec-play'); if(!sp||sp.dataset.brtag) return; sp.dataset.brtag='1'; let mode='brn';
   [...sp.children].forEach(el=>{if(el.tagName==='H2') return; if(el.tagName==='H3'&&/Spend Good Karma/.test(el.textContent)) mode='brk';
-    if(el.matches('label[for="fNotes"]')||el.querySelector('#kEarned')) return; el.classList.add(mode);});
+    if(el.matches('label[for="fNotes"]')||el.querySelector('#kEarned')||el.id==='kaBudget') return; el.classList.add(mode);});
   ['kEarned','kSpent','kPoolBonus'].forEach(id=>{const l=document.querySelector(`label[for="${id}"]`); if(l) l.classList.add('brk');});
   const n=document.querySelector('label[for="nuyenNow"]'); if(n) n.classList.add('brn');}
 // while a runner is being made, Notes sit under Concept in Identity and race (item 18); they go back to the Karma card after
@@ -221,13 +221,15 @@ let moved=null;
 function moveMoney(on){const sp=$('sec-play'), mo=$('sec-money'); if(!sp||!mo) return;
   if(on&&!moved){moved=[]; $$('.brn',sp).forEach(el=>{const ph=document.createComment('brn'); el.parentNode.insertBefore(ph,el); moved.push([el,ph]); mo.appendChild(el);});}
   else if(!on&&moved){moved.forEach(([el,ph])=>{if(ph.parentNode){ph.parentNode.insertBefore(el,ph); ph.remove();}}); moved=null;}}
+// Overview in the build's look (the player, 2026-12-03): the Attributes table with each attribute's live effect line, then where the
+// runner stands. Good Karma, nuyen and Essence stay in the pinned strip and the card budget lines, Combat Pool and the rest in the summary card.
 function drawOver(){const o=$('sec-over'); if(!o) return; if(!runner()){o.innerHTML=''; return;}
-  const c=S._calc||{}, T=typeof sheetStats==='function'?sheetStats():{}, ka=typeof karmaAvail==='function'?karmaAvail():0;
-  const tile=(k,v,s)=>`<div class="b2t"><span class="b2k">${H(k)}</span><span class="b2v">${H(v)}</span>${s?`<span class="b2s">${H(s)}</span>`:''}</div>`;
-  const at=ATTRS.map(([k,l])=>{const n=attrNow(k), a=augAttr(k); return tile(l,String(a!==n&&a>n?a:n),a!==n&&a>n?`natural ${n}`:'');}).join('');
-  const nb=typeof natBody==='function'?natBody():0;
-  o.innerHTML=`<h2>Overview</h2><div class="b2big">${at}${tile('Essence',c.ess==null?'—':String(c.ess))}${c.awake?tile('Magic',String(c.magic)):''}${T.reaction!=null?tile('Initiative',`${T.reaction} + ${T.dice}D6`):''}</div>
-    <div class="b2ovr">${statRow('Good Karma to spend',String(ka))}${statRow('Nuyen on hand',c.nuyen==null?'—':fmt(c.nuyen)+'¥')}${statRow('Physical damage',`${+S.phys||0} of 10`)}${statRow('Stun damage',`${+S.stun||0} of 10`)}${T.cpool!=null?statRow('Combat Pool',String(T.cpool)):''}</div>`;}
+  const c=S._calc||{}, T=typeof sheetStats==='function'?sheetStats():{}, FX=window.SR2AFX||{};
+  const rows=ATTRS.map(([k,l])=>{const n=attrNow(k), a=augAttr(k), mx=typeof attrMax==='function'?attrMax(k):'', line=(FX[k]||[]).filter(Boolean).join(' · ').replace(/ data-fx="[^"]*"/g,'');
+    return `<tr><td>${H(l)}${line?`<small class="afx">${line}</small>`:''}</td><td class="n big">${a!==n&&a>n?`${a} <span class="note">(natural ${n})</span>`:n}</td><td class="n">${mx}</td></tr>`;}).join('')+
+    (c.awake?`<tr><td>Magic<small class="afx">Your Essence, rounded down (p. 42); initiation grades add to it (GR p. 38)</small></td><td class="n big">${H(String(c.magic))}</td><td class="n">—</td></tr>`:'');
+  o.innerHTML=`<h2>Overview</h2><div class="tbl"><table class="ovt"><thead><tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <h3>Right now</h3><div class="b2ovr">${T.reaction!=null?statRow('Initiative',`${T.reaction} + ${T.dice}D6`):''}${statRow('Physical damage',`${+S.phys||0} of 10`)}${statRow('Stun damage',`${+S.stun||0} of 10`)}</div>`;}
 // How this runner was built: locked, with a logged GM correction
 let FIX=null;   // {snap,note} while a correction is open
 const FIXKEYS=['mode','established','books','optMeta','optEF','prio','race','magic','attrs','skills','langs','ef'];
@@ -268,6 +270,8 @@ function runnerPass(build){const on=build&&runner();
   // every card has a title: on the Build tab the In play card is named for the tab it shows
   const h=document.querySelector('#sec-play>h2'); if(h) h.textContent=on?'Karma':build?(Q.brt==='money'?'Nuyen, ammo and damage':'Karma'):'In play';
   moveMoney(on);
+  // the Karma card's budget line shows where Karma is spent: the Runner tab, or Between runs › Karma on a sheet with play history
+  {const kb=$('kaBudget'); if(kb) kb.hidden=!(on||(build&&played()&&Q.brt==='karma'));}
   // the Runner tab's order on a laptop's long page, without moving the cards
   const order=on?Object.values(RUNSECS).flat():[];
   $$('.layout .col>section.card').forEach(x=>{const i=order.indexOf(x.id); x.style.order=on?String(i<0?90:i+1):'';});
