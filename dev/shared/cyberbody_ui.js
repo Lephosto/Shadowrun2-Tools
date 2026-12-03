@@ -26,7 +26,7 @@ function view(P,C,E,o){o=o||{}; const R=CB.calc(P,C,E);
   let extra='';
   if(CB.any(L)){ extra+=`<div class="cb-chks">${chk(`limbs.${s}.cover`,'Semi-natural covering (+10%)',L.cover)}${chk(`limbs.${s}.mag`,'Magnetic system (2,800¥)',L.mag)}</div>`;
    const A=CB.accFor(P,C,E,s);
-   extra+=(L.acc.length?`<ul class="cb-acc">${L.acc.map((id,i)=>{const it=E.item(id), a=CB.ACC[id]; const row=R.rows.filter(x=>x.where===label&&x.n===it.n).pop()||{};
+   extra+=(L.acc.length?`<ul class="cb-acc">${L.acc.map((id,i)=>{const it=E.item(id), a=CB.ACC[id]; const row=R.rows.filter(x=>x.where===label&&(x.id?x.id===id:x.n===it.n)).pop()||{};
       return `<li><div><b>${h(it.n)}</b> <span class="cb-n">${yen(row.cost||0)}${row.ess?` · ${row.ess} Ess`:' · no Essence'} · ${h(it.pg||'')}</span>${a.why?`<span class="cb-w">${h(a.why)}</span>`:''}</div><button type="button" class="cb-x" data-cbdel="${s}|${i}" aria-label="Remove ${h(it.n)}">×</button></li>`;}).join('')}</ul>`:'')
      +(o.addList?cbAddList(s,k,A):(A.yes.length?`<label class="cb-f"><span>Add to this ${k}</span><select data-cbadd="${s}"><option value="">Choose…</option>${A.yes.map(y=>`<option value="${h(y.id)}">${h(y.it.n)} · ${yen(y.row?y.row.cost:0)}${y.row&&y.row.ess?` · ${y.row.ess} Ess`:''}</option>`).join('')}</select></label>`:''));}
   return `<article class="cb-card${CB.any(L)?' on':''}${o.focus===s?' focus':''}" data-cbside="${s}"><header><b>${h(label)}</b><span class="cb-n">${h(CB.word(s,L))}</span></header><div class="cb-grid">${body}</div>${extra}</article>`;};
@@ -49,9 +49,14 @@ function view(P,C,E,o){o=o||{}; const R=CB.calc(P,C,E);
   ${R.rows.length?`<details class="cb-det"><summary>Price and Essence breakdown (${R.rows.length})</summary><table><thead><tr><th>Where</th><th>Item</th><th>¥</th><th>Essence</th></tr></thead><tbody>${R.rows.map(x=>`<tr><td>${h(x.where)}</td><td>${h(x.n)}${x.note?`<div class="cb-w">${h(x.note)}</div>`:''}</td><td>${yen(x.cost)}</td><td>${x.ess||'—'}</td></tr>`).join('')}</tbody></table></details>`:''}
   <p class="cb-note">Rules: CT p. 30–37 (prices), p. 49–52 (Cyberware Rules). Cyberlimbs start at Strength 3 (8 for trolls). Strength and Quickness for melee and Reaction use the average of all four limbs. Enhancement past +3 on a limb costs Essence; a second enhancement type on the same limb costs 10% more. Pairs of full cyberarms or cyberlegs each add +1 Body.</p>
  </div>`;}
-// apply a control change to the plan
+// apply a control change to the plan. Grades stay words. In a linked pair (the Builder's linkArms and linkLegs) a built-in option goes to
+// the other limb too, where its part takes it; the part, its grade and the add-ons never cross (the player, 2026-12-02).
+const LINKF=['str','qui','sg','qg','hstr','fstr','plate','hard','cover','mag'], PARTNER={la:'ra',ra:'la',ll:'rl',rl:'ll'};
+const takes=(L,f)=>['str','qui','sg','qg','plate','hard'].includes(f)?!!L.full:f==='hstr'?!L.full&&!!L.hand:f==='fstr'?!L.full&&!!L.fore:CB.any(L);
 function apply(P,path,val){const parts=path.split('.'); if(parts[2]==='part'){const L=P.limbs[parts[1]]; L.full=val==='full'||val==='gyro'; L.gyro=val==='gyro'; L.fore=val==='fore'||val==='forehand'; L.hand=val==='hand'||val==='forehand'; return;}
- let o=P; for(let i=0;i<parts.length-1;i++) o=o[parts[i]]; const f=parts[parts.length-1]; o[f]=typeof val==='boolean'?val:(val==='true'?true:val==='false'?false:+val);}
+ let o=P; for(let i=0;i<parts.length-1;i++) o=o[parts[i]]; const f=parts[parts.length-1];
+ o[f]=typeof val==='boolean'?val:(val==='true'?true:val==='false'?false:['grade','sg','qg'].includes(f)?String(val):+val);
+ if(parts[0]==='limbs'&&LINKF.includes(f)){const sd=parts[1], pr=PARTNER[sd], lk=sd==='la'||sd==='ra'?'linkArms':'linkLegs'; if(pr&&P[lk]&&P.limbs[pr]&&takes(P.limbs[pr],f)) P.limbs[pr][f]=o[f];}}
 const CSS=`.cb-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px;margin:8px 0}.cb-t{border:1px solid var(--line);border-radius:var(--radius);padding:8px 8px;min-width:0}.cb-t span{display:block;font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.cb-t b{font-size:var(--t-md);font-variant-numeric:tabular-nums}.cb-t em{display:block;font-style:normal;font-size:var(--t-xs);color:var(--muted);line-height:1.3}.cb-t.chg{border-color:var(--accent)}.cb-t.chg b{color:var(--accent)}
 .cb-h{margin:12px 0 4px;font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.cb-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px}
 .cb-card{border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;min-width:0;scroll-margin-top:8px}.cb-card.on{border-left:3px solid var(--accent)}.cb-card.focus{box-shadow:0 0 0 2px var(--accent)}.cb-card header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}.cb-n{font-size:var(--t-xs);color:var(--muted)}

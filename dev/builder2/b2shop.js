@@ -542,7 +542,7 @@ function augNavHTML(){const sub=a=>{const P=plan(); if(isLimb(a)&&P&&CB.any(P.li
     `<div class="shp-awf" role="group" aria-label="Show">${[['cyber','Cyberware'],['bio','Bioware']].map(([v,l])=>`<button type="button" class="shp-vc" data-augwf="${v}" aria-pressed="${!!SH.awf[v]}">${l}</button>`).join('')}</div></div>`+
     `<div class="shp-alist">${AREAS.map(([a,l])=>{const s=sub(a), on=!SH.q&&SH.area===a; return `<button type="button" class="shp-c${on?' on':''}" data-augarea="${a}" aria-pressed="${on}"><span>${H(l)}</span>${s?`<span class="shp-asub">${H(s)}</span>`:''}</button>`;}).join('')}</div></nav>`;}
 // ---------- actions ----------
-function augFocus(a){window.CB_FOCUS=a; requestAnimationFrame(()=>{const c=document.querySelector(`#shopWork .cb-card[data-cbside="${a}"]`); if(c) c.scrollIntoView({block:'start'});});}
+function augFocus(a){window.CB_FOCUS=a; requestAnimationFrame(()=>{const c=document.querySelector(`#shopWork .cbr-row[data-cbside="${a}"]`); if(c) c.scrollIntoView({block:'start'});});}
 function augWork(a){const gi=cbGi(); if(gi<0) return; window.CB_FOCUS=a; work(gi); augFocus(a);}
 function augSetPart(a,p){if(!cbOn()) S.cbody=CB.defPlan(); const al=AREAN[a].toLowerCase(), was=(S.cbody.limbs[a].acc||[]).slice();
   CBUI.apply(S.cbody,'limbs.'+a+'.part',p); render(); const now=cbOn()?(S.cbody.limbs[a].acc||[]):[], off=was.filter(id=>!now.includes(id)).map(id=>(GEARDB[id]||{}).n||id);
@@ -739,7 +739,7 @@ function magButtons(){const a=$('spellShop'), b=$('powerShop'); if(a) a.hidden=!
 const R0=render; render=function(){R0.apply(this,arguments); try{mount(); drawTop(); magButtons(); if(SH.open) draw();}catch(e){console.error(e);}};
 // set before the first render, so the Gear step's Body Augment Shop button shows from the start. refresh(): for checks that change the
 // sheet through window.__sr2.render, which skips the wrapped render
-window.SR2SHOP={open,close,SH,fxLine,workOn:gi=>{open('ware'); work(gi);},openArea:a=>{SH.area=a; open('ware');},augWhere,augFit:(k,a)=>{AUGC={}; return augFit(k,a);},augHere,pumpEff,cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
+window.SR2SHOP={open,close,SH,fxLine,workOn:gi=>{open('ware'); work(gi);},openArea:a=>{SH.area=a; open('ware');},augWhere,NEEDCY,augFit:(k,a)=>{AUGC={}; return augFit(k,a);},augHere,pumpEff,cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 mount(); render();
 window.SR2IP_GUNS=true;
 })();

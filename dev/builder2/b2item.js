@@ -280,21 +280,216 @@ document.addEventListener('change',e=>{const t=e.target; if(!t||!t.dataset) retu
     if(t.dataset.ipgel!==undefined) g.gel=t.checked; else if(t.value) g.camo=t.value; else delete g.camo;
     const id=t.id; render(); draw(); const el=id&&$i(id); if(el) el.focus({preventScroll:true});}});
 
-// ---------- cyber body: cyberlimbs, cybertorso, cyberskull (2026-11-28) ----------
-// CBUI.view draws the whole plan; the summary tiles and warnings move to the side column, the limb cards fill the main one.
-function cbSplit(){const C=cbChar(), html=CBUI.view(S.cbody,C,CBENV,{dropped:CB_DROP,addList:true,focus:window.CB_FOCUS||''}); CB_DROP=[];
-  const tmp=document.createElement('div'); tmp.innerHTML=html; const root=tmp.querySelector('.cb')||tmp;
-  const tiles=root.querySelector('.cb-tiles'), warns=[...root.children].filter(x=>x.matches('.cb-warn,.cb-bad'));
-  const side=(tiles?tiles.outerHTML:'')+warns.map(w=>w.outerHTML).join(''); if(tiles) tiles.remove(); warns.forEach(w=>w.remove());
-  return {C,side,main:root.outerHTML};}
+// ---------- cyber body: one row per body part (the player, 2026-12-02, from the A3 mockup) ----------
+// "You have full rows for Cyberskull, Left Arm, Right Arm, Cyber Torso, Left Leg and Right Leg. Then when you click on them, it expands to
+// show possible add-ons (with the filter to offer ones you own or all the ones that you could also buy) under them with descriptions."
+// One row opens at a time (window.CB_FOCUS); Done folds it back to a line with the part, its grade and its add-ons. Parts, enhancements
+// with Essence and add-ons with Essence each take a grade (CT p. 44). A pair of arms or legs can be linked: a built-in option changed on
+// one goes to the other (CBUI.apply); linking copies nothing, and the part, its grade and the add-ons stay separate (the player, 23:48).
+// The rows hold the plan's add-ons (data-cbaddb, data-cbdel) and the gear lines that sit in a body part (the mounts, the hydraulic jack,
+// ordinary implants placed in a natural limb): Put it in adds a line placed there (data-cbline), Fit yours moves one you own in (data-cbfit).
+var CB_VIEW='all';
+const CBR=[['skull','Cyberskull'],['la','Left arm'],['ra','Right arm'],['torso','Cybertorso'],['ll','Left leg'],['rl','Right leg']];
+const CBR_N=Object.fromEntries(CBR), CBR_PAIR={la:'ra',ra:'la',ll:'rl',rl:'ll'};
+const cbLimb=sd=>!!CBR_PAIR[sd], cbK=sd=>sd==='la'||sd==='ra'?'arm':sd==='ll'||sd==='rl'?'leg':sd, cbLk=sd=>cbK(sd)==='arm'?'linkArms':'linkLegs';
+const cbY=n=>fmt(Math.round(n||0))+'¥';
+// the gear lines that need a cyber part where they go (the jack, the mounts, the articulate arm), as the shop knows them
+const cbNeed=()=>(window.SR2SHOP&&SR2SHOP.NEEDCY)||{};
+// in our own words (CT p. 30–37, 49; ST p. 43)
+var CB_PDESC={arm:{none:'Your own arm. Hand razors, spurs, smartlinks and a few others still fit as ordinary implants, at their full Essence.',
+   full:'A whole arm from the shoulder. Strength 3 to start (8 for a troll); takes enhancements, plating and every add-on. Two full cyberarms add 1 Body (CT p. 30, 49).',
+   gyro:'A full cyberarm built around a gyro weapon mount: recoil compensation 3 for weapons up to light machine guns (CT p. 33).',
+   fore:'Replaces the arm below the elbow. Grip strength only; takes the forearm add-ons such as a cybergun, and your own hand keeps its ordinary implants (CT p. 30).',
+   hand:'A cyberhand: takes the hand add-ons, and gives bare-handed blows +1 Power, +2 at most in all (CT p. 30, 49).',
+   forehand:'A cyber forearm and hand together: both sets of add-ons fit (CT p. 30).'},
+ leg:{none:'Your own leg. A foot anchor still fits as an ordinary implant.',
+   full:'A whole leg from the hip. Strength 3 to start (8 for a troll); takes enhancements, plating, a foot anchor and hydraulic jacks. Two full cyberlegs add 1 Body (CT p. 30, 49; ST p. 43).',
+   fore:'Replaces the leg below the knee. Grip strength only (CT p. 30).',
+   hand:'A cyberfoot: takes a foot anchor, and gives bare-handed blows +1 Power, +2 at most in all (CT p. 30, 34, 49).',
+   forehand:'A cyber lower leg and foot together (CT p. 30).'},
+ torso:'A replacement torso: +1 Body, and it halves the Essence of limb enhancements. Tracking weapon mounts and an articulate arm attach to it (CT p. 37, 40, 51).',
+ skull:'A replacement skull: +1 Body, and it takes plating (CT p. 37).'};
+var CB_ADESC={'body:Hand Razors':'Blades under your fingernails. Unarmed Combat, damage (Str)L.',
+ 'body:Retractable Hand Razors':'Hand razors that stay hidden until you flex them out. Damage (Str)L.',
+ 'body:Improved Hand Razor Blades':'Harder blades for your hand razors: damage (Str+2)L. Needs hand razors in this hand.',
+ 'body:Cyberarm Hand Blade':'A blade that slides out along the little-finger edge of the hand. Damage (Str+3)L.',
+ 'body:Cyberarm Hand Blade, retractable':'The hand blade, folding away into the hand when not in use. Damage (Str+3)L.',
+ 'body:Shock Hand':'Pads in the knuckles or palm shock whoever you hit: 8S damage, 12 charges, then it needs recharging.',
+ 'body:Fingertip Compartment':'A hollow fingertip: hides a data chip or holds the weight of a monofilament whip. The lock picks and the needle need one.',
+ 'body:Fingertip ExpertPicks':'Lock picks that fold out of a fingertip. Needs a fingertip compartment in this hand.',
+ 'body:Fingertip Needle':'A hidden fingertip needle for a drug or a toxin. Needs a fingertip compartment in this hand.',
+ 'body:Smartlink':'Puts a smartgun’s crosshairs in your eye: −2 to your target numbers with it. .25 Essence in a cyberhand (CT p. 49).',
+ 'body:Smartlink II':'The level II link: with a level II smartgun also −1 at long range and −2 at extreme with a rangefinder, and called shots at +2 instead of +4.',
+ 'body:Spur':'A bone-anchored blade from the back of the hand or forearm. Damage (Str)M.',
+ 'body:Retractable Spur':'A spur that folds away along the forearm until you need it. Damage (Str)M.',
+ 'body:Cyberarm Taser':'A taser in the forearm: 10S damage at taser ranges, two shots before it needs recharging.',
+ 'body:CyberSquirt':'Sprays a drug or toxin carried in gel: 10 doses loaded, and gel for 20 shots before the reservoir needs refilling.',
+ 'body:Replacement Hand':'A detachable hand. Swapping takes a free hand and a Complex Action; tool and weapon hands cost 30% more than the item, and weapons in one are +1 TN.',
+ 'body:Cybergun: Hold-Out Pistol':'A hold-out pistol in the forearm: 12 rounds inside, 4L, semi-automatic. One cybergun per limb.',
+ 'body:Cybergun: Light Pistol':'A light pistol in the forearm: 10 rounds inside, 6L, semi-automatic. One cybergun per limb.',
+ 'body:Cybergun: Machine Pistol':'A machine pistol in the forearm: 10 rounds inside, 6L, burst fire. One cybergun per limb.',
+ 'body:Cybergun: SMG':'An SMG in the forearm: 8 rounds inside, 6M, full auto. One cybergun per limb.',
+ 'body:Cybergun: Heavy Pistol':'A heavy pistol in the forearm: 6 rounds inside, 9M, semi-automatic. One cybergun per limb.',
+ 'body:Cybergun: Shotgun':'A shotgun in the forearm: 4 rounds inside, 8S, semi-automatic. One cybergun per limb.',
+ 'body:Direct Neural Interface':'Lets you run a device in this limb that wasn’t built for cyber control; that device costs 50% more.',
+ 'head:Tactical Computer':'Tracks as many targets as its level plus your Intelligence. A quarter less Essence in a full cyberarm, rounded down.',
+ 'head:Orientation System':'Built-in navigation and mapping. .25 Essence in a cyberarm.',
+ 'body:Cyber Weapon Mount, external':'A weapon mount on the outside of a full cyberarm.',
+ 'body:Foot Anchor':'A spike through the heel: a (Str−1)M weapon, or it pins you down so each anchored foot holds up to 50 kg more. Won’t go into anything tougher than pavement.',
+ 'body:Hydraulic Jack':'Pistons in a cyberleg that multiply how far you jump and soften falls. Only in a cyberleg.',
+ 'body:Cyber Weapon Mount, tracking':'A weapon mount off the shoulder or back of a cybertorso.',
+ 'body:Articulate Arm':'An extra mechanical arm anchored to a cybertorso.'};
+const CB_SPOT={hand:'Hand',fore:'Forearm',arm:'Whole arm',full:'Whole arm (full cyberarm)',foot:'Foot',legfull:'Whole leg (full cyberleg)',torso:'On the torso'};
+const CB_PRICE={none:[],full:[[100000,1]],gyro:[[260000,1.5]],fore:[[70000,.65]],hand:[[45000,.35]],forehand:[[70000,.65],[45000,.35]]};
+const cbGO=(sel,ess)=>Object.entries(CB.GR).map(([g,[n]])=>`<option value="${g}"${g===sel?' selected':''}>${esc(n)}${ess!=null?` · ${ess(g)}`:''}${g==='delta'?' (GM’s OK)':''}</option>`).join('');
+const cbOpt=(v,l,cur)=>`<option value="${esc(String(v))}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`;
+// gear lines that sit in a body part: the shop's placed lines (g.loc), and the torso's mounts, which only go there
+function cbLines(sd){const out=[], NEEDCY=cbNeed(); (S.gear||[]).forEach((g,gi)=>{const k=g.key||''; if(sd==='torso'?NEEDCY[k]==='torso':g.loc===sd&&(CB.ACC[k]||NEEDCY[k])) out.push({g,gi});}); return out;}
+// the Strength or Quickness points a limb can take, with a linked partner taking the same
+function cbOpts(sd,f,hi){const P=S.cbody, C=cbChar(), pr=CBR_PAIR[sd], lk=P[cbLk(sd)]&&P.limbs[pr].full, out=[];
+  for(let v=0;v<=hi;v++){const t=JSON.parse(JSON.stringify(P)); t.limbs[sd][f]=v; if(lk) t.limbs[pr][f]=v; if(CB.calc(t,C,CBENV).ok) out.push(v);} return out;}
+// what the open row lists: every add-on for this part, and how it stands
+function cbItems(sd,R){const NEEDCY=cbNeed(), P=S.cbody, out=[], lab=CBR_N[sd], isL=cbLimb(sd), L=isL?P.limbs[sd]:null, k=cbK(sd), SF=window.SR2SHOP;
+  const keys=isL?Object.keys(CB.ACC).filter(id=>(CB.ACC[id].at==='foot')===(k==='leg')):[];
+  Object.keys(NEEDCY).forEach(id=>{if(NEEDCY[id]===k) keys.push(id);});
+  const here=cbLines(sd), al=lab.toLowerCase();
+  keys.forEach(id=>{const it=GEARDB[id]; if(!it||!itemVisible(it)) return; const A=CB.ACC[id], spot=A?A.at:k==='leg'?'legfull':k==='arm'?'full':'torso';
+    const o={id,n:it.n,d:(CB_ADESC[id]||(DESC[id]&&DESC[id][0])||it.s||'')+(it.pg?` (${it.pg})`:''),grp:CB_SPOT[spot]||'Add-ons',btns:[],mine:false};
+    const ix=isL?L.acc.indexOf(id):-1, line=here.find(x=>x.g.key===id), spare=(S.gear||[]).map((g,gi)=>({g,gi})).find(x=>x.g.key===id&&!x.g.loc&&sd!=='torso');
+    const fit=sd==='torso'?(P.torso.on?{ok:1,how:'gear'}:{ok:0,short:'needs a cybertorso'}):SF&&SF.augFit?SF.augFit(id,sd):{ok:0,short:''};
+    const nat=it.r?it.r[0]:undefined, natE=+gv(it.e,nat)||0;
+    if(ix>=0){const row=R.rows.find(x=>x.id===id&&x.where===lab)||{cost:0,ess:0}; o.mine=true; o.st='in'; o.tag='in this '+al; o.nums=cbY(row.cost)+(row.ess?` · Ess ${row.ess}`:' · no Ess');
+      o.btns.push(['data-cbdel',sd+'|'+ix,'Take out','ghost']);
+      if(row.ess>0) o.gr=['data-cbag',sd+'|'+id,(L.ag||{})[id]||'std'];
+      const iv=A.lvl&&CBENV.item(id); if(iv&&iv.lv) o.lv=['data-cblv',sd+'|'+id,(L.alv||{})[id]||iv.lv[0],iv.lv];}
+    else if(line){const g=line.g; o.mine=true; o.st='in'; o.tag='in this '+(sd==='torso'?'cybertorso':al)+(A?' as an ordinary implant':''); o.nums=cbY(cost(g))+(+g.ess?` · Ess ${Math.round(g.ess*(+g.qty||1)*100)/100}`:' · no Ess');
+      if(A&&fit.ok&&fit.how==='cb') o.btns.push(['data-cbfit',sd+'|'+line.gi,'Move into the cyber part','primary']);
+      o.btns.push(['data-cblinedel',String(line.gi),'Take out','ghost']);
+      if(it.r) o.lv=['data-cblr',String(line.gi),g.r||it.r[0],[it.r[0],Math.min(it.r[1],typeof creating==='function'&&creating()?6:it.r[1])]];
+      if(+g.ess>0&&typeof gradeable==='function'&&gradeable(it)&&booksOn().ct) o.gr=['data-cblg',String(line.gi),g.grade||'std'];}
+    else if(spare&&fit.ok){o.mine=true; o.st='own'; o.tag='in your gear'; const e=fit.how==='cb'?(fit.row?fit.row.ess:0):natE; o.nums='yours'+(e?` · Ess ${e}`:' · no Ess'); o.btns.push(['data-cbfit',sd+'|'+spare.gi,'Fit yours','primary']);}
+    else if(fit.ok){o.st='fit'; if(fit.how==='cb'){const r=fit.row||{cost:gv(it.c,nat),ess:0}; o.nums=cbY(r.cost)+(r.ess?` · Ess ${r.ess}`:' · no Ess'); o.btns.push(['data-cbaddb',sd+'|'+id,'Put it in','primary']);}
+      else {o.tag=A?'as an ordinary implant (full Essence)':''; o.nums=cbY(gv(it.c,nat))+(natE?` · Ess ${natE}`:' · no Ess'); o.btns.push(['data-cbline',sd+'|'+id,'Put it in','primary']);}}
+    else {o.st='no'; o.tag=fit.short||'doesn’t fit'; o.nums=cbY(gv(it.c,nat))+(natE?` · Ess ${natE}`:' · no Ess');}
+    if(CB_VIEW==='mine'&&!o.mine) return; out.push(o);});
+  return out;}
+function cbItemHTML(sd,o){const at=`${sd}|${o.id}`;
+  const lv=o.lv?`<select aria-label="Level of ${esc(o.n)}" ${o.lv[0]}="${esc(o.lv[1])}">${Array.from({length:o.lv[3][1]-o.lv[3][0]+1},(_,i)=>o.lv[3][0]+i).map(v=>cbOpt(v,'Level '+v,o.lv[2])).join('')}</select>`:'';
+  const gr=o.gr?`<select aria-label="Grade of ${esc(o.n)}" ${o.gr[0]}="${esc(o.gr[1])}">${cbGO(o.gr[2])}</select>`:'';
+  return `<li class="cbr-it ${o.st}" data-cbitem="${esc(at)}"><div class="cbr-in"><span><b>${esc(o.n)}</b>${o.tag?` <span class="cbr-tag ${o.st}">${esc(o.tag)}</span>`:''}</span><span class="cbr-d">${esc(o.d)}</span></div>`+
+    `<div class="cbr-ic">${lv}${gr}<span class="cbr-nums">${esc(o.nums)}</span>${o.btns.map(([a,v,l,c])=>`<button type="button" class="${c}" ${a}="${esc(v)}">${esc(l)}</button>`).join('')}</div></li>`;}
+// one line per part when folded: what it is, its grade, its add-ons, and the money
+function cbRowSum(sd,R){const P=S.cbody, lines=cbLines(sd).map(x=>nm2(x.g)), lab=CBR_N[sd];
+  const rows=R.rows.filter(x=>x.where===lab), c=rows.reduce((a,x)=>a+x.cost,0)+cbLines(sd).reduce((a,x)=>a+cost(x.g),0), e=Math.round((rows.reduce((a,x)=>a+x.ess,0)+cbLines(sd).reduce((a,x)=>a+(+x.g.ess||0)*(+x.g.qty||1),0))*100)/100;
+  if(!cbLimb(sd)){const T=P[sd], on=!!T.on; return {cy:on||lines.length>0,chip:on?CBR_N[sd]+(T.grade&&T.grade!=='std'?' · '+CB.GR[T.grade][0]:''):'natural',
+    sum:on?['+1 Body',+T.plate?`${T.hard?'hard':'soft'} plating ${T.plate}`:'',lines.join(', ')].filter(Boolean).join(' · '):(lines.length?lines.join(', '):`Open to add a ${lab.toLowerCase()}`),nums:on||lines.length?`${cbY(c)} · Ess ${e}`:''};}
+  const L=P.limbs[sd], part=CBUI.partOf(L), any=part!=='none', acc=(L.acc||[]).map(id=>{const it=GEARDB[id]; const lv=(L.alv||{})[id]; return (it?it.n:id)+(lv?' '+lv:'');}).concat(lines);
+  const lk=P[cbLk(sd)]?'linked with the '+CBR_N[CBR_PAIR[sd]].toLowerCase():'';
+  const word=(CBUI.PARTS[cbK(sd)].find(x=>x[0]===part)||['',''])[1];
+  return {cy:any||acc.length>0,chip:any?word+(L.grade&&L.grade!=='std'?' · '+CB.GR[L.grade][0]:''):'natural',
+    sum:any?[lk,L.full?`Strength ${R.limbStr[sd]}`+(+L.qui?` · Quickness ${R.limbQui[sd]}`:''):'grip only',+L.plate?`${L.hard?'hard':'soft'} plating ${L.plate}`:'',acc.join(', ')||'no add-ons'].filter(Boolean).join(' · ')
+      :[acc.length?acc.join(', ')+' (ordinary implants)':'Open to add a part',lk].filter(Boolean).join(' · '),nums:any||acc.length?`${cbY(c)} · Ess ${e}`:''};}
+const nm2=g=>{const it=GEARDB[g.key]; return (it?it.n:g.name||'')+(g.r&&it&&it.r?' '+g.r:'');};
+// the open row: part and grade, the link, what it is, what's built into it, then its add-ons
+function cbOpenHTML(sd,R){const P=S.cbody, C=cbChar(), lab=CBR_N[sd], al=lab.toLowerCase(), k=cbK(sd); let top='', ctl='', chk='';
+  const card=(l,sel,h)=>`<label class="cbr-ctl"><span>${esc(l)}</span>${sel}<em>${esc(h)}</em></label>`;
+  const box=(path,on,l,h)=>`<label class="cbr-chk"><input type="checkbox" data-cb="${path}"${on?' checked':''}><span><b>${esc(l)}</b><em>${esc(h)}</em></span></label>`;
+  const S2=(path,opts)=>`<select data-cb="${path}">${opts}</select>`;
+  let desc;
+  if(cbLimb(sd)){const L=P.limbs[sd], part=CBUI.partOf(L), comps=CB_PRICE[part], pr=CBR_PAIR[sd], PL=P.limbs[pr], pn=CBR_N[pr].toLowerCase(), lkey=cbLk(sd), linked=!!P[lkey];
+    top+=`<label class="cbr-top"><span>Part</span>${S2(`limbs.${sd}.part`,CBUI.PARTS[k].map(([v,l])=>cbOpt(v,l+(CB_PRICE[v].length?' · '+cbY(CB_PRICE[v].reduce((a,x)=>a+x[0],0)):''),part)).join(''))}</label>`;
+    if(part!=='none') top+=`<label class="cbr-top"><span>Grade (CT p. 44)</span>${S2(`limbs.${sd}.grade`,cbGO(L.grade||'std',g=>cbY(comps.reduce((a,x)=>a+CB.gC(x[0],g),0))+', Ess '+Math.round(comps.reduce((a,x)=>a+CB.gE(x[1],g),0)*100)/100))}</label>`;
+    // what still differs between a linked pair, among the options both parts take (CBUI.apply sends each change across)
+    const takes=(X,f)=>['str','qui','sg','qg','plate','hard'].includes(f)?!!X.full:f==='hstr'?!X.full&&!!X.hand:f==='fstr'?!X.full&&!!X.fore:CB.any(X);
+    const DL={str:'Strength enhancement',qui:'Quickness enhancement',plate:'plating',hard:'hard plating',cover:'covering',mag:'magnetic system',hstr:(k==='arm'?'hand':'foot')+' strength',fstr:(k==='arm'?'forearm':'lower leg')+' strength'};
+    const show=(f,v)=>typeof v==='boolean'?(v?'yes':'no'):f==='plate'?(+v?'level '+v:'none'):(+v?'+'+v:'none');
+    const diff=Object.keys(DL).filter(f=>takes(L,f)&&takes(PL,f)&&(f!=='hard'||(+L.plate&&+PL.plate))&&(typeof L[f]==='boolean'?!!L[f]!==!!PL[f]:(+L[f]||0)!==(+PL[f]||0))).map(f=>`${DL[f]} (${show(f,L[f])} here, ${show(f,PL[f])} there)`);
+    const hint=linked?`A change to a built-in option here also goes to the ${pn}. Part, grade and add-ons stay separate.`+(diff.length?` Still different: ${diff.join('; ')}.`:'')+(CB.any(L)&&!CB.any(PL)?` The ${pn} is natural, so nothing built in reaches it until it has a cyber part.`:'')
+      :`Once linked, each built-in option you change goes to both. Nothing is copied when you link, and part, grade and add-ons stay separate.`;
+    top+=`<label class="cbr-link${linked?' on':''}"><input type="checkbox" data-cb="${lkey}"${linked?' checked':''}><span><b>Link with the ${esc(pn)}</b><em>${esc(hint)}</em></span></label>`;
+    const rows=R.rows.filter(x=>x.where===lab), c=rows.reduce((a,x)=>a+x.cost,0), e=Math.round(rows.reduce((a,x)=>a+x.ess,0)*100)/100;
+    desc=CB_PDESC[k][part]+(part!=='none'?` This part: ${cbY(c)} and Essence ${e} with everything in it.`:'');
+    const both=P[lkey]&&PL.full?` Linked: the ${pn} gets the same, at the same price again.`:'';
+    if(L.full){const base=C.troll?8:3, so=cbOpts(sd,'str',12), qo=cbOpts(sd,'qui',12);
+      ctl+=card('Strength enhancement',S2(`limbs.${sd}.str`,so.map(v=>cbOpt(v,(v?'+'+v:'None')+' · limb Strength '+(base+v),L.str)).join('')),`150,000¥ a point up to +3, then 175,000¥ and .4 Essence a point${C.troll?' (a troll pays .4 Essence on every point)':''}. The average of your four limbs is capped at the lower of twice your Body and Body + 4 (CT p. 31, 51).`+both);
+      ctl+=card('Quickness enhancement',S2(`limbs.${sd}.qui`,qo.map(v=>cbOpt(v,v?'+'+v:'None',L.qui)).join('')),'90,000¥ a point up to +3, then 110,000¥ and .3 Essence. A second kind of enhancement on one limb costs 10% more (CT p. 31, 51).'+both);
+      if(+L.str>3||(C.troll&&+L.str>0)) ctl+=card('Grade of the Strength enhancement',S2(`limbs.${sd}.sg`,cbGO(L.sg||'std')),'Its points that cost Essence can be graded like any cyberware (CT p. 44).');
+      if(+L.qui>3) ctl+=card('Grade of the Quickness enhancement',S2(`limbs.${sd}.qg`,cbGO(L.qg||'std')),'Its points past +3 cost Essence, so a grade lowers it (CT p. 44).');
+      if(PL.full){const f=k==='arm'?'bodyArms':'bodyLegs'; ctl+=card('Body enhancement (the pair)',S2(f,CB.options(P,C,CBENV,[f],0,3).map(v=>cbOpt(v,v?'+'+v+' Body':'None',P[f])).join('')),'75,000¥ a point in each limb of the pair, +3 at most; each point also makes the limbs easier to spot (CT p. 31, 51).');}
+      ctl+=card('Body plating',S2(`limbs.${sd}.plate`,[0,1,2,3,4,5,6].map(v=>cbOpt(v,v?'Level '+v:'None',L.plate)).join('')),'Armor on this limb: 10,000¥ a level soft, 25,000¥ hard. Armor from plating averages all five locations (CT p. 37).');
+      if(+L.plate) chk+=box(`limbs.${sd}.hard`,L.hard,'Hard plating','25,000¥ a level instead of 10,000¥, and it counts as hardened armor (CT p. 37).');}
+    else if(CB.any(L)){
+      if(L.hand) ctl+=card((k==='arm'?'Hand':'Foot')+' strength (grip only)',S2(`limbs.${sd}.hstr`,[0,1,2,3].map(v=>cbOpt(v,v?'+'+v:'None',L.hstr)).join('')),'65,000¥ a point, +3 at most (CT p. 51).');
+      if(L.fore) ctl+=card((k==='arm'?'Forearm':'Lower leg')+' strength (grip only)',S2(`limbs.${sd}.fstr`,[0,1,2,3].map(v=>cbOpt(v,v?'+'+v:'None',L.fstr)).join('')),'120,000¥ a point, or 60,000¥ when the hand or foot is enhanced too; +3 at most (CT p. 51).');}
+    if(CB.any(L)){chk+=box(`limbs.${sd}.cover`,L.cover,'Semi-natural covering','Looks like skin: +10% of the part’s list price, +3 TN for anyone trying to spot the limb (CT p. 30).');
+      chk+=box(`limbs.${sd}.mag`,L.mag,'Magnetic system · 2,800¥','Holds up to 25 kg of iron or steel to the limb (CT p. 32).');}}
+  else {const T=P[sd], pc=sd==='torso'?[120000,1.5]:[75000,.75];
+    top+=`<label class="cbr-top"><span>Part</span>${S2(`${sd}.on`,cbOpt('false',sd==='torso'?'Natural torso':'Natural skull',String(!!T.on))+cbOpt('true',lab+' · '+cbY(pc[0]),String(!!T.on)))}</label>`;
+    if(T.on) top+=`<label class="cbr-top"><span>Grade (CT p. 44)</span>${S2(`${sd}.grade`,cbGO(T.grade||'std',g=>cbY(CB.gC(pc[0],g))+', Ess '+CB.gE(pc[1],g)))}</label>`;
+    const rows=R.rows.filter(x=>x.where===lab), c=rows.reduce((a,x)=>a+x.cost,0), e=Math.round(rows.reduce((a,x)=>a+x.ess,0)*100)/100;
+    desc=CB_PDESC[sd]+(T.on?` This part: ${cbY(c)} and Essence ${e}.`:'');
+    if(T.on){ctl+=card('Body plating',S2(`${sd}.plate`,[0,1,2,3,4,5,6].map(v=>cbOpt(v,v?'Level '+v:'None',T.plate)).join('')),`10,000¥ a level soft, 25,000¥ hard.${sd==='torso'?' The torso counts twice when plating is averaged':''} (CT p. 37).`);
+      if(+T.plate) chk+=box(`${sd}.hard`,T.hard,'Hard plating','25,000¥ a level instead of 10,000¥, and it counts as hardened armor (CT p. 37).');}}
+  const items=sd==='skull'?[]:cbItems(sd,R), groups={}; items.forEach(o=>{(groups[o.grp]=groups[o.grp]||[]).push(o);});
+  const order={in:0,own:1,fit:2,no:3};
+  const adds=sd==='skull'?'':`<div class="cbr-ah"><h4>Add-ons</h4><div class="vseg" role="group" aria-label="Show">${[['mine','Mine only'],['all','Everything that fits']].map(([v,l])=>`<button type="button" data-cbview="${v}" aria-pressed="${CB_VIEW===v}">${l}</button>`).join('')}</div><span class="note">Grades only lower Essence, so only add-ons with Essence offer one (CT p. 44).</span></div>`+
+    `<div class="cbr-adds" data-cbaddl="${sd}">`+(Object.keys(groups).length?Object.entries(groups).map(([t,L])=>`<h5>${esc(t)} <span>${L.filter(o=>o.st==='in').length} in</span></h5><ul class="cbr-list">${L.sort((a,b)=>order[a.st]-order[b.st]).map(o=>cbItemHTML(sd,o)).join('')}</ul>`).join('')
+      :`<p class="note">${CB_VIEW==='mine'?'Nothing of yours here yet. Everything that fits shows what you could put in.':'Nothing in your books fits here.'}</p>`)+`</div>`;
+  return `<div class="cbr-b"><div class="cbr-tops">${top}</div><p class="cbr-desc">${esc(desc)}</p>`+
+    (ctl||chk?`<h4>Built into it</h4><div class="cbr-ctls">${ctl}${chk}</div>`:'')+adds+
+    `<div class="cbr-done"><button type="button" class="primary" data-cbrow="">Done with the ${esc(sd==='torso'?'cybertorso':sd==='skull'?'cyberskull':al)}</button></div></div>`;}
+// the side column: the whole body's numbers, the notes, and on phones one summary line instead of the tiles
+function cbSideHTML(R,C){const L=CBR.flatMap(([sd])=>cbLines(sd)), lc=L.reduce((a,x)=>a+cost(x.g),0), le=L.reduce((a,x)=>a+(+x.g.ess||0)*(+x.g.qty||1),0);
+  const tc=R.cost+lc, te=Math.round((R.ess+le)*100)/100;
+  const stat=(k,v,sub,on)=>`<div class="cb-t${on?' chg':''}"><span>${esc(k)}</span><b>${esc(String(v))}</b>${sub?`<em>${esc(sub)}</em>`:''}</div>`;
+  const tiles=[stat('Whole cyber body',cbY(tc),'every part and add-on',tc>0),stat('Essence',te,'parts and add-ons here',te>0),
+    stat('Strength (average)',R.avgStr,`natural ${C.str}${R.highStr!==R.avgStr?' · best limb '+R.highStr:''} · cap ${R.strCap}`,R.avgStr!==C.str),
+    stat('Quickness (average)',R.avgQui,`natural ${C.quick} · cap ${R.quiCap}`,R.avgQui!==C.quick),stat('Body','+'+R.bodyBonus,'pairs of full limbs, enhancements, torso, skull',R.bodyBonus>0),
+    stat('Unarmed Power',R.power?'+'+R.power:'—','+1 per cyberhand or foot, max +2',R.power>0)].join('');
+  const more=`<details class="cbr-more"${CB_MORE?' open':''}><summary>More: armor, spotting, recoil</summary><ul class="cbr-ml">`+
+    `<li>Armor from plating <b>${R.plateArmor?R.plateArmor+' / '+R.plateArmor:'—'}</b> <em>${R.plateArmor?(R.plateHard?'hardened · ':'')+'stacks with worn armor':''} (CT p. 37)</em></li>`+
+    `<li>Spotting the limbs <b>${R.anyCyber?'TN '+R.detectTN:'—'}</b> <em>${R.detectTN===4?'the base, for a short meeting':'from a base of 4 for a short meeting'} (CT p. 49)</em></li>`+
+    `<li>Recoil compensation <b>${R.recoil||'—'}</b> <em>from a gyromount</em></li></ul>`+
+    `<label class="cbr-chk"><input type="checkbox" data-cb="cap4"${S.cbody.cap4?' checked':''}><span><b>Count at most 4 plating points per location</b><em>A GM option (CT p. 49).</em></span></label></details>`;
+  const notes=R.warn.map(w=>`<p class="cb-warn">${esc(w)}</p>`).join('')+R.bad.map(w=>`<p class="cb-bad">${esc(w)}</p>`).join('')+(CB_DROP.length?`<p class="cb-warn">No longer fit, so they came off: ${esc(CB_DROP.join(', '))}.</p>`:'');
+  return `<p class="cbr-sum">${esc(`${cbY(tc)} · Essence ${te} · Strength ${R.avgStr} · Quickness ${R.avgQui} · Body +${R.bodyBonus}`)}</p><div class="cb-tiles">${tiles}</div>${more}${notes}`;}
+var CB_MORE=false;
+document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.matches&&d.matches('details.cbr-more')) CB_MORE=d.open;},true);
+function cbMainHTML(R){const open=window.CB_FOCUS||'';
+  const row=([sd,lab])=>{const s=cbRowSum(sd,R), on=open===sd;
+    return `<section class="cbr-row${on?' on':''}${s.cy?' cy':''}" data-cbside="${sd}"><button type="button" class="cbr-h" data-cbrow="${sd}" aria-expanded="${on}">`+
+      `<span class="cbr-nm">${esc(lab)}</span><span class="cbr-chip${s.chip==='natural'?'':' cy'}">${esc(s.chip)}</span><span class="cbr-sm">${esc(s.sum)}</span>`+
+      `${s.nums?`<span class="cbr-num">${esc(s.nums)}</span>`:''}<span class="cbr-car" aria-hidden="true">${on?'▴':'▾'}</span></button>${on?cbOpenHTML(sd,R):''}</section>`;};
+  return `<div class="cbr">${CBR.map(row).join('')}</div>`+
+    (R.rows.length?`<details class="cb-det"><summary>Price and Essence breakdown (${R.rows.length})</summary><table><thead><tr><th>Where</th><th>Item</th><th>¥</th><th>Essence</th></tr></thead><tbody>${R.rows.map(x=>`<tr><td>${esc(x.where)}</td><td>${esc(x.n)}${x.note?`<div class="cb-w">${esc(x.note)}</div>`:''}</td><td>${cbY(x.cost)}</td><td>${x.ess||'—'}</td></tr>`).join('')}</tbody></table></details>`:'');}
 function cbRows(){const R=cbCalc(); if(!R||!R.rows.length) return '<p class="note">Nothing planned yet.</p>';
   return `<ul class="iplist">${R.rows.map(r=>`<li><span>${esc(r.where?r.where+': ':'')}${esc(r.n)}</span><b>${fmt(r.cost||0)}¥${r.ess?` · ${r.ess} Ess`:''}</b></li>`).join('')}</ul>`;}
-function cbBuilt(g){const P=cbSplit(); return `<div class="cb">${P.side}</div>${cbRows()}${lockerHTML(g)}`;}
-function cbBuild(g,gi){const P=cbSplit(), C=P.C;
-  const how=`<details class="iphow" data-iphow="cb"${HOW.cb?' open':''}><summary>How this works</summary><p class="note">Cyberlimbs are planned as one body because they affect each other. Every full cyberarm or cyberleg starts at Strength 3 and can be enhanced on its own; a hand, foot or forearm only adds grip strength. In a melee fight where it isn't clear which limb is doing the work, you either use the average Strength of all four limbs (rounded down) or lead with your strongest limb and take a target-number penalty for the gap (CT p. 50–51). The tiles show those averages. A matched pair of full cyberarms or cyberlegs can buy Body enhancement for both, and a cybertorso or cyberskull adds 1 Body each. Plating adds armor on top of what you wear. Accessories such as hand blades go into one specific limb (CT p. 30–37).</p><p class="note">This plan uses the runner’s natural Body ${C.body}, Strength ${C.str} and Quickness ${C.quick}${C.troll?' (troll: cyberlimbs start at Strength 8)':''}.</p></details>`;
-  const R=cbCalc()||{cost:0,ess:0};
-  const side=`<div class="ipcol-side">${how}<div class="cb">${P.side}</div><button type="button" class="ghost" id="cbClear">Remove the cyber body plan</button></div>`;
-  return `<div class="wb vbuild ipcb">${side}<div class="ipcol-main">${P.main}</div></div>`;}
+function cbBuilt(g){const R=cbCalc(); if(!R) return ''; const h=`<div class="cb">${cbSideHTML(R,cbChar())}</div>`; CB_DROP=[]; return h+cbRows()+lockerHTML(g);}
+function cbBuild(g,gi){const R=cbCalc(), C=cbChar(); if(!R) return '';
+  const how=`<details class="iphow" data-iphow="cb"${HOW.cb?' open':''}><summary>How this works</summary><p class="note">Each body part has a row. Open one to pick its part and grade, set what’s built into it and fit its add-ons; Done folds it back to one line, and only one row is open at a time. Grades (alphaware and better) lower Essence for a higher price, so only parts and add-ons with Essence offer one (CT p. 44). Linking a pair of arms or legs sends each built-in option you change to both; nothing is copied when you link, and each limb keeps its own part, grade and add-ons.</p><p class="note">Cyberlimbs affect each other, so they’re worked out as one body. Every full cyberarm or cyberleg starts at Strength 3 and can be enhanced on its own; a hand, foot or forearm only adds grip strength. In a melee fight where it isn’t clear which limb is doing the work, you either use the average Strength of all four limbs (rounded down) or lead with your strongest limb and take a target-number penalty for the gap (CT p. 50–51). A pair of full cyberarms or cyberlegs adds 1 Body and can buy Body enhancement, and a cybertorso or cyberskull adds 1 Body each.</p><p class="note">This plan uses the runner’s natural Body ${C.body}, Strength ${C.str} and Quickness ${C.quick}${C.troll?' (troll: cyberlimbs start at Strength 8)':''}.</p></details>`;
+  const side=`<div class="ipcol-side">${how}<div class="cb">${cbSideHTML(R,C)}</div><button type="button" class="ghost" id="cbClear">Remove the cyber body plan</button></div>`;
+  CB_DROP=[]; return `<div class="wb vbuild ipcb">${side}<div class="ipcol-main">${cbMainHTML(R)}</div></div>`;}
+// the rows' own controls: open and fold, the add-on filter, add-on grades and levels, and the gear lines that sit in a part
+const cbFocus=sel=>{const n=sel&&document.querySelector('#b2item '+sel); if(n) n.focus({preventScroll:true});};
+// one of a gear line goes: the line shrinks, or leaves the list; the shop's workshop holds the cyber body by its place in the list,
+// so a line removed above it moves that place up
+function cbDrop(gi){const g=S.gear[gi]; if(!g) return; if((+g.qty||1)>1){g.qty=(+g.qty)-1; return;} S.gear.splice(gi,1);
+  const SH=window.SR2SHOP&&SR2SHOP.SH; if(SH&&SH.work!=null&&SH.work>gi) SH.work--;}
+document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||!t.closest('#b2item')||typeof cbOn!=='function'||!cbOn()) return;
+  const rw=t.closest('[data-cbrow]'); if(rw){const v=rw.dataset.cbrow, was=window.CB_FOCUS||''; window.CB_FOCUS=v&&v!==was?v:''; draw(); cbFocus(`[data-cbrow="${v||was}"]`); return;}
+  const vw=t.closest('[data-cbview]'); if(vw){CB_VIEW=vw.dataset.cbview==='mine'?'mine':'all'; draw(); cbFocus(`[data-cbview="${CB_VIEW}"]`); return;}
+  const ln=t.closest('[data-cbline]'); if(ln){const [sd,k]=ln.dataset.cbline.split('|'), it=GEARDB[k]; if(!it) return; S.gear.push({key:k,qty:1,r:it.r?it.r[0]:undefined,loc:sd==='torso'?undefined:sd}); render(); cbFocus(`[data-cbitem="${CSS.escape(sd+'|'+k)}"] button`); return;}
+  const ld=t.closest('[data-cblinedel]'); if(ld){const gi=+ld.dataset.cblinedel, g=S.gear[gi], at=ld.closest('[data-cbitem]'), ai=at&&at.dataset.cbitem; if(!g) return; cbDrop(gi); render(); if(ai) cbFocus(`[data-cbitem="${CSS.escape(ai)}"] button`); return;}
+  // a line you own goes in: into the cyber part's plan when it fits there (one of a stack), or placed in this limb as it is
+  const ft=t.closest('[data-cbfit]'); if(ft){const [sd,gs]=ft.dataset.cbfit.split('|'), gi=+gs, g=S.gear[gi]; if(!g) return; const k=g.key, f=window.SR2SHOP&&SR2SHOP.augFit?SR2SHOP.augFit(k,sd):null;
+    if(f&&f.ok&&f.how==='cb'&&cbLimb(sd)){const L=S.cbody.limbs[sd]; if(!L.acc.includes(k)){L.acc.push(k); if(g.grade&&g.grade!=='std'){L.ag=L.ag||{}; L.ag[k]=g.grade;}} cbDrop(gi);}
+    else if(f&&f.ok){if((+g.qty||1)>1){g.qty=(+g.qty)-1; const c=Object.assign({},g,{qty:1,loc:sd}); S.gear.push(c);} else g.loc=sd;}
+    render(); cbFocus(`[data-cbitem="${CSS.escape(sd+'|'+k)}"] button`); return;}});
+document.addEventListener('change',e=>{const t=e.target; if(!t||!t.closest||!t.closest('#b2item')||typeof cbOn!=='function'||!cbOn()||!t.dataset) return;
+  if(t.dataset.cbag!==undefined){const [sd,id]=t.dataset.cbag.split('|'), L=S.cbody.limbs[sd]; if(!L) return; L.ag=L.ag||{}; if(t.value==='std') delete L.ag[id]; else L.ag[id]=t.value; render(); return;}
+  if(t.dataset.cblv!==undefined){const [sd,id]=t.dataset.cblv.split('|'), L=S.cbody.limbs[sd]; if(!L) return; L.alv=L.alv||{}; L.alv[id]=+t.value; render(); return;}
+  if(t.dataset.cblr!==undefined){const g=S.gear[+t.dataset.cblr]; if(g){g.r=+t.value; render();} return;}
+  if(t.dataset.cblg!==undefined){const g=S.gear[+t.dataset.cblg]; if(g){if(t.value==='std') delete g.grade; else g.grade=t.value; render();} return;}});
 
 // ---------- game terms explained in the build-outs (2026-11-28) ----------
 // A game term in a "What it does" fold or a How this works note gets a dotted underline; tapping it opens the rules
