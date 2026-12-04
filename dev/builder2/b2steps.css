@@ -61,6 +61,7 @@ body.b2one #b2stepnav{display:flex;gap:8px;position:sticky;bottom:0;z-index:13;p
 /* Between runs: four tabs on the Build tab (Game night keeps its own Gear and ammo view) */
 .b2brt{display:flex;flex-wrap:wrap;gap:4px}
 .b2brt button{min-height:2.5rem;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 var(--t-sm) var(--f-body)}
+@media (max-width:40em){.b2brt button{min-height:44px}} /* phones: 44px taps (layout rule 6) */
 .b2brt button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
 #sec-between{display:none}
 body.b2bd #sec-between{display:block}

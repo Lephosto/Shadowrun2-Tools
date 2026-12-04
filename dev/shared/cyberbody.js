@@ -59,7 +59,7 @@ function calc(P,C,E){
    if(L.full){ if(L.gyro) add(label,'Gyromount cyberarm (recoil comp 3, up to LMGs)'+pt,gC(260000,pg),gE(1.5,pg),gPg('CT p. 33',pg)); else add(label,(k==='arm'?'Cyberarm':'Cyberleg')+pt,gC(100000,pg),gE(1,pg),gPg('CT p. 30',pg)); }
    else { if(L.fore) add(label,(k==='arm'?'Cyber forearm':'Cyber lower leg')+pt,gC(70000,pg),gE(.65,pg),gPg('CT p. 30',pg)); if(L.hand) add(label,(k==='arm'?'Cyberhand':'Cyberfoot')+pt,gC(45000,pg),gE(.35,pg),gPg('CT p. 30',pg)); }
    const limbPrice=(L.full?(L.gyro?260000:100000):0)+(L.fore?70000:0)+(L.hand?45000:0);
-   if(L.cover){ if(!any(L)) bad.push(`${label}: covering needs a cyberlimb`); else add(label,'Semi-natural covering (+3 TN to spot it)',limbPrice*.1,0,'CT p. 30'); }
+   if(L.cover){ if(!any(L)) bad.push(`${label}: covering needs a cyberlimb`); else add(label,'Semi-natural covering (+3 TN to spot it)',Math.round(gC(limbPrice,pg)*.1),0,'CT p. 30'); } // 10% of the part's price at its grade (the player, 2026-12-04; G-16)
    if(L.mag){ if(!any(L)) bad.push(`${label}: the magnetic system needs a cyberlimb`); else add(label,'Magnetic system (holds 25 kg of ferrous metal)',2800,0,'CT p. 32'); }
    // enhancements
    const types=[]; if(L.full&&+L.str) types.push('str'); if(L.full&&+L.qui) types.push('qui'); const pairBody=k==='arm'?+P.bodyArms||0:+P.bodyLegs||0; if(L.full&&pairBody) types.push('bod');
