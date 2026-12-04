@@ -860,7 +860,7 @@ function afterHTML(){const a=B.af, ny=S.nuyenNow===''||S.nuyenNow==null?0:+S.nuy
   const neg=ny+a.nin-a.nout<0, over=cons.some(([g,i])=>left([g,i])-(a.use['c'+i]||0)<0);
   const notes=[]; if(neg) notes.push(['bad','Nuyen would go below zero. Check the numbers.']); if(over) notes.push(['bad','More used up than the sheet shows. Saving sets those to zero.']);
   if(a.kbuy) notes.push(['',`${a.kbuy} Karma Pool point${a.kbuy>1?'s':''} spent buying successes ${a.kbuy>1?'are':'is'} gone for good; earned Karma replaces ${a.kbuy>1?'them':'it'} (core p. 191).`]);
-  const sus=isMagician()?(S.sus||[]):[]; if(sus.length) diff.push(['Sustained spells',sus.map(x=>x.n).join(', '),a.keepSus?'kept':'dropped']); notes.push(['',`After saving, spend any new Karma under Spend Good Karma on the ${S.established?'Runner':'Build'} tab.`]); // always shown, so the Save button doesn't move while someone is reaching for it
+  const sus=isMagician()?(S.sus||[]):[]; if(sus.length) diff.push(['Sustained spells',sus.map(x=>x.n).join(', '),a.keepSus?'kept':'dropped']); notes.push(['',`After saving, spend any new Karma on the Build tab: the Raise buttons in Attributes and Skills, or Between runs › Karma.`]); // always shown, so the Save button doesn't move while someone is reaching for it
   notes.push(['',practicing()?'Practice session: this is undone when you end practice.':'This updates the real sheet. For a practice run, start a practice session at the top first.']);
   const sn=snaps();
   return `<div class="b2grid b2afgrid"><section class="b2pan b2afmain"><div class="b2h"><h3>What happened at the table</h3></div>

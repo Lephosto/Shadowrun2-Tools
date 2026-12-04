@@ -1,8 +1,10 @@
 /* Runner Builder, redesign Phase 4 (2026-11-23): the Build tab in steps, and the Runner tab once a runner is established.
    4a: a steps window on laptops (it tucks away), one step at a time on phones and tablets, the Between runs tabs,
        one-line gear rows (the name opens the details) and the cyberdeck as one row.
-   4b: an established runner's Build tab becomes Runner, in six sections: Overview, Karma, Gear and stash, Contacts,
-       Save and share, and How this runner was built (locked; a GM correction opens it, logged with the GM's note).
+   2026-12-03 (the player): every runner uses the same ten steps. Step 1 asks what you're making: a new runner (creation
+       rules) or an existing one (from a sheet, or already played). An existing runner is typed in from its sheet with nothing
+       charged, then Finish entering puts it in play: the rules, priorities, race and magic lock (a GM correction opens them,
+       logged with the GM's note), and Attributes and Skills show Raise buttons that cost Good Karma. The Runner tab is gone.
    Nothing here changes how a runner is built: it shows, orders and locks the Builder's own sections (they carry
    data-step) and reads the Checklist lines (they carry the step they belong to). The GM correction log is the one
    thing it writes to the runner (S.gmFix). */
@@ -10,20 +12,16 @@
 'use strict';
 const STEPS=[['rules','Rules'],['prio','Priorities'],['id','Identity and race'],['attr','Attributes'],['magic','Spells and powers'],
   ['skills','Skills'],['gear','Gear'],['weap','Equipped'],['contacts','Contacts'],['between','Between runs']];
-const RUN=[['over','Overview'],['karma','Karma'],['gear','Gear and stash'],['contacts','Contacts'],['save','Save and share'],['built','How this runner was built']];
-const RUNSECS={over:['sec-over'],karma:['sec-play','magicCard'],gear:['sec-gear','deckCard','rigCard','softCard','sec-weap','sec-stash','sec-money'],
-  contacts:['sec-contacts'],save:['sec-export'],built:['sec-built','sec-rules','sec-prio','sec-id','sec-attr','sec-skills']};
-// a Checklist line's build step, and the Runner section it shows on
-const RUNOF={rules:'built',prio:'built',id:'built',attr:'built',skills:'built',magic:'karma',gear:'gear',weap:'gear',contacts:'contacts',between:'karma'};
+// the old Runner tab's sections, for links and checks that still name them: where each one lives now
+const OLDRUN={over:'attr',karma:'between',gear:'gear',contacts:'contacts',save:'between',built:'rules'};
 const BRT=['karma','money','stash','save'];
 const KEY='sr2-b2steps';
-const Q={tuck:null,cur:'rules',rcur:'over',brt:'karma',deck:false,bopen:false,work:null,left:[],sid:null};
+const Q={tuck:null,cur:'rules',brt:'karma',deck:false,work:null,left:[],shut:[],sid:null};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}'); if(o&&typeof o==='object') Object.assign(Q,o);}catch(e){}
 if(!STEPS.some(s=>s[0]===Q.cur)) Q.cur='rules';
-if(!RUN.some(s=>s[0]===Q.rcur)) Q.rcur='over';
 if(!BRT.includes(Q.brt)) Q.brt='karma';
-Q.bopen=false; // the build record starts folded on every visit (fix8)
 if(!Array.isArray(Q.left)) Q.left=[];
+if(!Array.isArray(Q.shut)) Q.shut=[];
 function keepQ(){try{localStorage.setItem(KEY,JSON.stringify(Q));}catch(e){}}
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const H=s=>esc(String(s));
@@ -38,23 +36,24 @@ const runner=()=>!!S.established;
 const played=()=>+S.kEarned>0||+S.kSpent>0||+S.kPoolBonus>0||(S.nyLog||[]).length>0||(S.adv||[]).length>0||+S.phys>0||+S.stun>0;
 const creating=()=>!runner()&&!played();
 const entering=()=>runner()&&!!S.entering;
-const list=()=>runner()?RUN:STEPS;
+const inPlay=()=>runner()&&!S.entering;
+const list=()=>STEPS;
 const nm=k=>(list().find(s=>s[0]===k)||['',''])[1];
-const cur=()=>runner()?Q.rcur:Q.cur;
-function setQ(k){if(runner()) Q.rcur=k; else Q.cur=k;}
+const cur=()=>Q.cur;
+function setQ(k){Q.cur=k;}
 const idx=k=>list().findIndex(s=>s[0]===k);
-const word=()=>runner()?'Section':'Step';
-function secs(k){return runner()?(RUNSECS[k]||[]).map(id=>$(id)).filter(Boolean):$$(`.layout .col>section.card[data-step="${k}"]`);}
+const word=()=>'Step';
+function secs(k){return $$(`.layout .col>section.card[data-step="${k}"]`);}
 function skipped(k){const L=secs(k); return !L.length||L.every(x=>x.hidden);}
 function lines(k){const L=$$('#issues li[data-step]').filter(x=>!x.classList.contains('ok')&&!x.classList.contains('info'));
   // a line that names a second step (data-also) counts for both, so both stay open and marked (the player, 2026-11-25)
   const steps=x=>[x.dataset.step,...(x.dataset.also||'').split(' ').filter(Boolean)];
-  return runner()?L.filter(x=>steps(x).some(st=>RUNOF[st]===k)):L.filter(x=>steps(x).includes(k));}
+  return L.filter(x=>steps(x).includes(k));}
 // a step the player hasn't touched yet shows an empty dot, not a tick (only Checklist problems mark it)
 function touched(k){try{const g=S.gear||[], W=x=>typeof WSTAT!=='undefined'&&WSTAT[x.key]||typeof MSTAT!=='undefined'&&MSTAT[x.key]||typeof ASTAT!=='undefined'&&ASTAT[x.key];
   return {prio:()=>Object.values(S.prio||{}).some(Boolean),id:()=>!!(S.name||S.handle||S.concept),attr:()=>Object.values(S.attrs||{}).some(v=>+v>1),magic:()=>(S.powers||[]).length>0,
     skills:()=>(S.skills||[]).length>0,gear:()=>g.length>0,weap:()=>g.some(W),contacts:()=>(S.contacts||[]).some(c=>c&&c.name),between:()=>!!S.established||+S.kEarned>0||(S.nyLog||[]).length>0}[k]?.()??true;}catch(e){return true;}}
-function mark(k){if(skipped(k)) return 'skip'; if(k==='rules'||k==='over'||k==='save') return 'none'; const L=lines(k); return L.some(x=>x.classList.contains('bad'))?'bad':L.length?'warn':touched(k)?'ok':'none';}
+function mark(k){if(skipped(k)) return 'skip'; if(k==='rules') return 'none'; const L=lines(k); return L.some(x=>x.classList.contains('bad'))?'bad':L.length?'warn':touched(k)?'ok':'none';}
 const MK={ok:['✓','Done'],warn:['!','Check this'],bad:['×','Problem'],skip:['–','Not used'],none:['','']};
 function mkHTML(k,m){const [g,t]=MK[m]; if(!g) return ''; const n=lines(k).length;
   return `<span class="b2st-mk mk-${m}" aria-hidden="true">${g}</span><span class="b2vh">${t}${m==='warn'||m==='bad'?`, ${n} on the Checklist`:''}</span>`;}
@@ -63,17 +62,17 @@ function tucked(){return Q.tuck==null?window.innerWidth<1200:!!Q.tuck;}
 function kaHTML(){const ka=typeof karmaAvail==='function'?karmaAvail():0; return ka>0?`<p class="b2st-karma">${ka} Good Karma to spend</p>`:'';}
 function listHTML(){const c=cur(); return `<ol class="b2st-list">${list().map(([k,n],i)=>{const m=mark(k), sub=m==='skip'?(k==='magic'?'Mundane: not counted':'Not used'):'';
   return `<li><button type="button" class="b2st m-${m}" data-st-go="${k}" aria-current="${k===c?'step':'false'}"${m==='skip'?' aria-disabled="true"':''}><span class="b2st-n" aria-hidden="true">${i+1}</span><span class="b2st-nm">${n}${sub?`<small>${sub}</small>`:''}</span>${mkHTML(k,m)}</button></li>`;}).join('')}</ol>`;}
-function winHTML(){const c=cur(), w=runner()?'sections':'steps';
+function winHTML(){const c=cur(), w='steps';
   if(tucked()) return `<button type="button" class="b2st-open" data-st="open" aria-expanded="false" aria-label="Show the ${w}" title="Show the ${w}"><span aria-hidden="true">›</span></button><ol class="b2st-dots">${list().map(([k,n],i)=>{const m=mark(k);
     return `<li><button type="button" class="b2st-dot m-${m}" data-st-go="${k}" aria-current="${k===c?'step':'false'}" aria-label="${word()} ${i+1}, ${n}${MK[m][1]?': '+MK[m][1]:''}" title="${n}"${m==='skip'?' aria-disabled="true"':''}>${i+1}</button></li>`;}).join('')}</ol>`;
-  return `<div class="b2st-head"><h2>${runner()?'Runner':'Steps'}</h2><button type="button" class="b2st-tuck ghost" data-st="tuck" aria-expanded="true" aria-label="Tuck away the ${w}" title="Tuck away the ${w}"><span aria-hidden="true">‹</span></button></div>${kaHTML()}${listHTML()}`;}
+  return `<div class="b2st-head"><h2>Steps</h2><button type="button" class="b2st-tuck ghost" data-st="tuck" aria-expanded="true" aria-label="Tuck away the ${w}" title="Tuck away the ${w}"><span aria-hidden="true">‹</span></button></div>${kaHTML()}${listHTML()}`;}
 // ---------- phone and tablet: one step at a time ----------
 function drawBar(){const el=$('b2stepbar'); if(!el) return; const c=cur(), i=idx(c), sh=$('b2stsheet');
-  el.innerHTML=`<button type="button" class="b2sb" data-st="sheet" aria-haspopup="dialog" aria-expanded="${!!(sh&&!sh.hidden)}"><span class="b2sb-t"><small>${word()} ${i+1} of ${list().length}</small><b>${H(nm(c))}</b></span>${mkHTML(c,mark(c))}<span class="b2sb-all">All ${runner()?'sections':'steps'}</span></button>`;}
+  el.innerHTML=`<button type="button" class="b2sb" data-st="sheet" aria-haspopup="dialog" aria-expanded="${!!(sh&&!sh.hidden)}"><span class="b2sb-t"><small>${word()} ${i+1} of ${list().length}</small><b>${H(nm(c))}</b></span>${mkHTML(c,mark(c))}<span class="b2sb-all">All steps</span></button>`;}
 function drawFoot(){const el=$('b2stepnav'); if(!el) return; const c=cur(), p=nextFrom(c,-1), n=nextFrom(c,1);
-  el.innerHTML=`<button type="button" class="b2sn-back" data-st="back"${p?'':' disabled'}><b>Back</b>${p?`<small>${H(nm(p))}</small>`:''}</button><button type="button" class="b2sn-next" data-st="next"${n?'':' disabled'}><b>Next</b>${n?`<small>${H(nm(n))}</small>`:`<small>Last ${runner()?'section':'step'}</small>`}</button>`;}
+  el.innerHTML=`<button type="button" class="b2sn-back" data-st="back"${p?'':' disabled'}><b>Back</b>${p?`<small>${H(nm(p))}</small>`:''}</button><button type="button" class="b2sn-next" data-st="next"${n?'':' disabled'}><b>Next</b>${n?`<small>${H(nm(n))}</small>`:`<small>Last step</small>`}</button>`;}
 function openSheet(on){const sh=$('b2stsheet'); if(!sh) return;
-  if(on){sh.innerHTML=`<div class="b2sh-scrim" data-st="close"></div><div class="b2sh-panel" role="dialog" aria-modal="true" aria-labelledby="b2shT"><div class="b2st-head"><h2 id="b2shT">All ${runner()?'sections':'steps'}</h2><button type="button" class="ghost" data-st="close">Close</button></div>${kaHTML()}${listHTML()}</div>`;
+  if(on){sh.innerHTML=`<div class="b2sh-scrim" data-st="close"></div><div class="b2sh-panel" role="dialog" aria-modal="true" aria-labelledby="b2shT"><div class="b2st-head"><h2 id="b2shT">All steps</h2><button type="button" class="ghost" data-st="close">Close</button></div>${kaHTML()}${listHTML()}</div>`;
     sh.hidden=false; drawBar(); const c=sh.querySelector('[aria-current="step"]')||sh.querySelector('button'); if(c) c.focus();}
   else if(!sh.hidden){sh.hidden=true; sh.innerHTML=''; drawBar(); const b=document.querySelector('#b2stepbar .b2sb'); if(b) b.focus();}}
 // ---------- For this step (laptop rail) ----------
@@ -90,14 +89,16 @@ function deckIndex(){const dk=typeof deckInfo==='function'?deckInfo():null; if(!
 function gearPass(){const body=$('gearBody'); if(!body) return; const di=deckIndex(), dk=di>=0?deckInfo():null; let cat='';
   [...body.rows].forEach(tr=>{if(tr.classList.contains('gcat')){const b=tr.querySelector('[data-fold]'); cat=b?b.dataset.fold:''; tr.classList.toggle('gdk',!!dk&&cat==='prog'); return;}
     const nb=tr.querySelector('.gname'), i=nb?+nb.dataset.gopen:-1; tr.classList.toggle('gdk',!!dk&&(cat==='deck'||cat==='prog')&&i!==di);});
-  if(dk){const nb=body.querySelector(`.gname[data-gopen="${di}"]`); if(nb){const old=nb.parentElement.querySelector('.gdeck'); if(old) old.remove();
+  // the row is kept when nothing in it changed: rebuilding it between a press and its release (focus moves into the Gear card,
+  // which redraws the steps) would lose the click on Open the deck
+  if(dk){const nb=body.querySelector(`.gname[data-gopen="${di}"]`); if(nb){const old=nb.parentElement.querySelector('.gdeck');
     const hj=S.gear.filter(g=>g.key==='deck:Hitcher Jack').reduce((a,g)=>a+(+g.qty||1),0);
     const tot=S.gear.filter(g=>(g.key&&/^(deck|prog2?):/.test(g.key))||(!g.key&&(g.cat==='deck'||g.cat==='prog'))).reduce((a,g)=>a+(+g.cost||0)*(+g.qty||1),0);
     const parts=[`MPCP ${dk.mpcp}`,dk.ri?`Response ${dk.ri}`:'',hj?`${hj} hitcher${hj>1?'s':''}`:'',`${fmt(dk.am)} Mp active`,`${fmt(dk.sm)} Mp storage`].filter(Boolean);
     const d=document.createElement('div'); d.className='gdeck';
     const IPX=window.SR2IP, dkOn=IPX?!!(IPX.state.open&&IPX.state.gi===IPX.deckGi()):!!Q.deck;  // fix10: the deck opens in the item panel
-    d.innerHTML=`<span class="gdsum">${H(parts.join(' · '))}</span><span class="gdtot">Deck, programs and options: ${fmt(tot)}¥</span><button type="button" class="ghost gdeckbtn" data-st="deck" aria-expanded="${dkOn}" aria-controls="${IPX?'b2item':'deckCard'}">${dkOn?'Close the deck':'Open the deck'}</button>`;
-    nb.parentElement.insertBefore(d,nb.parentElement.querySelector('.gmore'));}}
+    const html=`<span class="gdsum">${H(parts.join(' · '))}</span><span class="gdtot">Deck, programs and options: ${fmt(tot)}¥</span><button type="button" class="ghost gdeckbtn" data-st="deck" aria-expanded="${dkOn}" aria-controls="${IPX?'b2item':'deckCard'}">${dkOn?'Close the deck':'Open the deck'}</button>`;
+    if(!(old&&old.dataset.h===html)){if(old) old.remove(); d.innerHTML=html; d.dataset.h=html; nb.parentElement.insertBefore(d,nb.parentElement.querySelector('.gmore'));}}}
   document.body.classList.toggle('b2dk-shut',!!dk&&!Q.deck);}
 // ---------- Between runs: tag the In play section's parts ----------
 function tagPlay(){const sp=$('sec-play'); if(!sp||sp.dataset.brtag) return; sp.dataset.brtag='1'; let mode='brn';
@@ -115,12 +116,20 @@ function moveNotes(on){const l=document.querySelector('label[for="fNotes"]'), c=
 // cards), a finished step (ticked, nothing on the Checklist) folds to one line of what was picked; Rules folds once left.
 // Clicking the line, or the step in the steps window, opens it again. Laptops only: phones already show one step at a time.
 const FOLDABLE=['rules','prio','id','attr','magic','skills','gear','weap','contacts'];
-function setWork(k){if(!k||Q.work===k) return; const was=Q.work; Q.work=k; if(was&&FOLDABLE.includes(was)&&!Q.left.includes(was)) Q.left.push(was); Q.left=Q.left.filter(x=>x!==k); keepQ();}
-function folds(k){return onBuild()&&wide()&&!runner()&&FOLDABLE.includes(k)&&k!==Q.work&&Q.left.includes(k)&&!skipped(k)&&(k==='rules'||mark(k)==='ok');}
+function setWork(k){if(!k||Q.work===k) return; const was=Q.work; Q.work=k; if(was&&FOLDABLE.includes(was)&&!Q.left.includes(was)) Q.left.push(was); Q.left=Q.left.filter(x=>x!==k); Q.shut=Q.shut.filter(x=>x!==k); keepQ();}
+// a step folds by itself once left when it's ticked (Rules always); Close folds any step without a Checklist line (Q.shut)
+function foldOK(k){const m=mark(k); return onBuild()&&wide()&&FOLDABLE.includes(k)&&!skipped(k)&&m!=='warn'&&m!=='bad';}
+function canFold(k){return foldOK(k)&&(k==='rules'||mark(k)==='ok');}
+function folds(k){if(FIX) return false; // during a GM correction nothing folds: its Done and Cancel are in step 1, and what it opens shows
+  return k!==Q.work&&(Q.left.includes(k)&&canFold(k)||Q.shut.includes(k)&&foldOK(k));}
+// Close on an open step folds it now (the player, 2026-12-03: "a clickable close like there is an open"). Only on a step that
+// could fold: one with a Checklist line never folds (layout rule 4), so a problem can't be tucked out of sight.
+function closeStep(k){if(!foldOK(k)) return; if(!Q.shut.includes(k)) Q.shut.push(k); if(Q.work===k) Q.work='-'; keepQ(); update();
+  const b=secs(k)[0]&&secs(k)[0].querySelector(':scope>.b2foldbar'); if(b&&!b.hidden) b.focus({preventScroll:true});}
 const MODENAME={standard:'Standard priorities',more:'More Metahumans',house:'Any race, any priority'};
 function foldSum(k){try{const P=S.prio||{}, j=a=>a.filter(Boolean).join(' · ');
   if(k==='rules'){const B=typeof booksOn==='function'?booksOn():{}, n=1+Object.values(B).filter(Boolean).length;
-    return j([`${n} books in play`,MODENAME[S.mode]||'',S.optMeta?'Metavariants':'',S.optEF?'Edges and Flaws':'',S.lifestyleOff?'No lifestyle cost':'']);}
+    return j([runner()?(S.entering?'Existing runner, entering':'Existing runner, in play'):'New runner',`${n} books in play`,MODENAME[S.mode]||'',S.optMeta?'Metavariants':'',S.optEF?'Edges and Flaws':'',S.lifestyleOff?'No lifestyle cost':'']);}
   if(k==='prio') return j([['race','Race'],['magic','Magic'],['attr','Attributes'],['skills','Skills'],['res','Resources']].map(([c,l])=>P[c]?l+' '+P[c]+(c==='res'&&isMagician()&&typeof FORCE!=='undefined'&&FORCE[P[c]]!=null?` (${FORCE[P[c]]} Force Points)`:''):''));
   if(k==='id'){const m=$('fMagic'), mt=m&&m.selectedOptions[0]?m.selectedOptions[0].textContent:''; return j([S.handle||S.name||'Unnamed',S.race,mt,isMagician()&&S.tradition?S.tradition:'']);}
   if(k==='attr') return j(ATTRS.map(([a,l])=>`${l} ${attrNow(a)}`));
@@ -136,10 +145,13 @@ function drawFolds(){const ae=document.activeElement, a=ae&&ae.closest&&ae.close
   const t0=a&&a.isConnected?a.getBoundingClientRect().top:null; let changed=false;
   STEPS.forEach(([k,n],i)=>{const f=folds(k); secs(k).forEach((c,j)=>{
     if(c.classList.contains('b2folded')!==f){changed=true; c.classList.toggle('b2folded',f);} c.classList.toggle('b2foldrest',f&&j>0);
-    if(j) return; let bar=c.querySelector(':scope>.b2foldbar');
+    if(j) return; let x=c.querySelector(':scope>.b2foldx'); const cx=!f&&foldOK(k);
+    if(cx&&!x){x=document.createElement('button'); x.type='button'; x.className='b2foldx ghost'; x.dataset.st='stclose'; x.dataset.k=k; x.textContent='Close'; x.setAttribute('aria-label',`Close step ${i+1}, ${n}, to one line`); c.insertBefore(x,c.firstChild);}
+    if(x) x.hidden=!cx;
+    let bar=c.querySelector(':scope>.b2foldbar');
     if(!f){if(bar) bar.hidden=true; return;}
     if(!bar){bar=document.createElement('button'); bar.type='button'; bar.className='b2foldbar'; bar.dataset.stGo=k; c.insertBefore(bar,c.firstChild);}
-    const sum=foldSum(k), html=`<span class="b2fold-n" aria-hidden="true">${i+1}</span><span class="b2fold-t">${H(n)}</span><span class="b2fold-s">${H(sum)}</span><span class="b2fold-o" aria-hidden="true">Open</span>`;
+    const sum=foldSum(k)||'Nothing filled in yet', html=`<span class="b2fold-n" aria-hidden="true">${i+1}</span><span class="b2fold-t">${H(n)}</span><span class="b2fold-s">${H(sum)}</span><span class="b2fold-o" aria-hidden="true">Open</span>`;
     if(bar.dataset.h!==html){bar.innerHTML=html; bar.dataset.h=html; bar.setAttribute('aria-label',`Open step ${i+1}, ${n}: ${sum}`);} bar.hidden=false;});});
   if(changed&&t0!=null&&a.isConnected){const t1=a.getBoundingClientRect().top; if(Math.abs(t1-t0)>1) window.scrollBy(0,t1-t0);}}
 // ---------- a brief flash on numbers that changed (walkthrough item 11) ----------
@@ -197,9 +209,12 @@ window.addEventListener('scroll',()=>{if(SWP.open&&wide()) swpOpen(false);},{pas
 let FIN={gm:false,note:'',msg:''};
 const leftLines=()=>$$('#issues li[data-step]').filter(x=>!x.classList.contains('ok')&&!x.classList.contains('info'));
 function finReady(){const n=leftLines().length; return !n||(FIN.gm&&FIN.note.trim()!=='');}
-function drawFinish(){const f=$('sec-finish'); if(!f) return; if(!creating()){if(f.innerHTML){f.innerHTML=''; f.dataset.h='';} return;}
+function drawFinish(){const f=$('sec-finish'); if(!f) return;
+  if(entering()){const html=`<h2>Finish entering</h2><p class="note">Press this once everything on the sheet is in. From then on Attributes and Skills have Raise buttons that cost Good Karma, new skills, spells and foci are bought with Karma, and gear can be paid from nuyen on hand. The rules, priorities, race and magic lock; a GM correction in step 1 can still open them.</p><div class="row"><button type="button" class="primary" data-st="entered">Finish entering</button></div>`;
+    if(f.dataset.h!==html){f.innerHTML=html; f.dataset.h=html;} return;}
+  if(!creating()){if(f.innerHTML){f.innerHTML=''; f.dataset.h='';} return;}
   const n=leftLines().length;
-  const html=`<h2>Finish the build</h2><p class="note">Finishing locks the build: rules, priorities, race, attributes and skills. Your starting cash goes into Nuyen on hand, this tab becomes the Runner tab, and from then on raises and new skills are bought with Good Karma. A GM correction can still open the build later.</p>`+
+  const html=`<h2>Finish the build</h2><p class="note">Finishing locks the rules, priorities, race and magic. Your starting cash goes into Nuyen on hand, and from then on Attributes and Skills have Raise buttons that cost Good Karma. A GM correction in step 1 can still open the build later.</p>`+
     (n?`<p class="b2finleft"><b>${n} on the Checklist.</b> Clear ${n>1?'them':'it'} first, or finish with your GM's okay.</p><label class="bk" for="finGm"><input type="checkbox" id="finGm"${FIN.gm?' checked':''}> My GM okays what's left</label>`+
       `<label for="finNote"${FIN.gm?'':' hidden'}>What the GM okayed<input id="finNote" placeholder="e.g. GM: fine to leave 2 skill points unspent"></label>`:'')+
     `<div class="row"><button type="button" class="primary" data-st="finish">Finish the build</button><span class="note" id="finMsg" role="status"></span></div>`;
@@ -210,99 +225,82 @@ function drawFinish(){const f=$('sec-finish'); if(!f) return; if(!creating()){if
 function finish(){const n=leftLines().length; if(!finReady()) return;
   if(n) S.gmFix=(S.gmFix||[]).concat([{d:today(),note:'Finished with the GM\'s okay: '+FIN.note.trim(),parts:[`${n} Checklist item${n>1?'s':''} left`]}]);
   FIN={gm:false,note:'',msg:''}; if(typeof establish==='function') establish(true); else S.established=true;
-  Q.rcur='over'; keepQ(); render();
-  const col=document.querySelector('.layout .col'); if(col) window.scrollTo(0,Math.max(0,col.getBoundingClientRect().top+window.scrollY-cssPx('--jumpH')-8));
-  const h=document.querySelector('#sec-over h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}}
-function doneEntering(){S.entering=false; if(typeof establish==='function') establish(true); render();
-  const b=document.querySelector('#sec-built [data-st="bopen"]'); if(b) b.focus();}
-// ---------- Runner tab (4b) ----------
-// nuyen, ammo and damage move to their own card on the Runner tab, and back for Build and Game night
-let moved=null;
-function moveMoney(on){const sp=$('sec-play'), mo=$('sec-money'); if(!sp||!mo) return;
-  if(on&&!moved){moved=[]; $$('.brn',sp).forEach(el=>{const ph=document.createComment('brn'); el.parentNode.insertBefore(ph,el); moved.push([el,ph]); mo.appendChild(el);});}
-  else if(!on&&moved){moved.forEach(([el,ph])=>{if(ph.parentNode){ph.parentNode.insertBefore(el,ph); ph.remove();}}); moved=null;}}
-// Overview in the build's look (the player, 2026-12-03): the Attributes table with each attribute's live effect line, then where the
-// runner stands. Good Karma, nuyen and Essence stay in the pinned strip and the card budget lines, Combat Pool and the rest in the summary card.
-function drawOver(){const o=$('sec-over'); if(!o) return; if(!runner()){o.innerHTML=''; return;}
-  const c=S._calc||{}, T=typeof sheetStats==='function'?sheetStats():{}, FX=window.SR2AFX||{};
-  const rows=ATTRS.map(([k,l])=>{const n=attrNow(k), a=augAttr(k), mx=typeof attrMax==='function'?attrMax(k):'', line=(FX[k]||[]).filter(Boolean).join(' · ').replace(/ data-fx="[^"]*"/g,'');
-    return `<tr><td>${H(l)}${line?`<small class="afx">${line}</small>`:''}</td><td class="n big">${a!==n&&a>n?`${a} <span class="note">(natural ${n})</span>`:n}</td><td class="n">${mx}</td></tr>`;}).join('')+
-    (c.awake?`<tr><td>Magic<small class="afx">Your Essence, rounded down (p. 42); initiation grades add to it (GR p. 38)</small></td><td class="n big">${H(String(c.magic))}</td><td class="n">—</td></tr>`:'');
-  o.innerHTML=`<h2>Overview</h2><div class="tbl"><table class="ovt"><thead><tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <h3>Right now</h3><div class="b2ovr">${T.reaction!=null?statRow('Initiative',`${T.reaction} + ${T.dice}D6`):''}${statRow('Physical damage',`${+S.phys||0} of 10`)}${statRow('Stun damage',`${+S.stun||0} of 10`)}</div>`;}
-// How this runner was built: locked, with a logged GM correction
+  afterFinish();}
+function doneEntering(){S.entering=false; if(typeof establish==='function') establish(true); afterFinish();}
+// after finishing: stay on Between runs, now with its Karma, nuyen, Stash and Save and share tabs
+function afterFinish(){Q.cur='between'; Q.brt='karma'; setWork('between'); keepQ(); render();
+  const b=$('sec-between'); if(b&&b.offsetParent!==null) b.scrollIntoView({block:'start'});
+  const h=b&&b.querySelector('h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}}
+// ---------- in play: the build locks, with a logged GM correction ----------
 let FIX=null;   // {snap,note} while a correction is open
 const FIXKEYS=['mode','established','books','optMeta','optEF','prio','race','magic','attrs','skills','langs','ef'];
 const FIXNAME={mode:'Rules',established:'Established runner',books:'Books in play',optMeta:'Companion options',optEF:'Companion options',prio:'Priorities',race:'Race',magic:'Magic',attrs:'Attributes',skills:'Skills',langs:'Languages',ef:'Edges and Flaws'};
-function lockEls(){const L=[$('sec-prio'),$('sec-attr'),$('sec-skills'),$('modeSeg'),document.querySelector('#sec-rules label.estab'),$('bookRow'),$('optRow'),$('efBox')];
+// Attributes and Skills aren't locked: in play they show the ratings with Raise buttons and nothing to type into
+function lockEls(){const L=[$('sec-prio'),$('modeSeg'),document.querySelector('#sec-rules label.estab'),$('bookRow'),$('optRow'),$('efBox')];
   ['fRace','fMagic'].forEach(id=>{const x=$(id); if(x&&x.closest('label')) L.push(x.closest('label'));}); return L.filter(Boolean);}
 function lockBuild(on){lockEls().forEach(el=>{el.inert=!!on; el.classList.toggle('b2locked',!!on);});}
 // sections that are only partly locked say which parts
-const LOCKNOTE={'sec-rules':'Locked on an established runner: the books, Companion options and priority rules. GM correction opens them.',
-  'sec-id':'Locked on an established runner: race, magic, and Edges and Flaws. Name, street name, tradition and concept stay open.'};
+const LOCKNOTE={'sec-rules':'In play, the books, Companion options and priority rules are locked. GM correction opens them.',
+  'sec-id':'In play, race, magic, and Edges and Flaws are locked. Name, street name, tradition and concept stay open.'};
 function lockNotes(on){Object.entries(LOCKNOTE).forEach(([id,t])=>{const s=$(id); if(!s) return; let n=s.querySelector('.b2locknote');
-  if(on){if(!n){n=document.createElement('p'); n.className='note b2locknote'; n.textContent=t; const h=s.querySelector('h2'); s.insertBefore(n,h?h.nextSibling:s.firstChild);}} else if(n) n.remove();});}
+  if(on){if(!n){n=document.createElement('p'); n.className='note b2locknote'; n.textContent=t; const h=s.querySelector(id==='sec-rules'?'#kindRow':'h2'); s.insertBefore(n,h?h.nextSibling:s.firstChild);}} else if(n) n.remove();});}
 const today=()=>{const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-function drawBuilt(){const b=$('sec-built'); if(!b) return; if(!runner()){b.innerHTML=''; return;}
-  const log=(S.gmFix||[]).slice().reverse();
-  const open=!!(Q.bopen||FIX), P=S.prio||{}, pr=[['race','Race'],['magic','Magic'],['attr','Attributes'],['skills','Skills'],['res','Resources']].map(([k,l])=>P[k]?l+' '+P[k]:'').filter(Boolean).join(' · ');
-  b.innerHTML=`<h2>How this runner was built</h2>${pr?`<p class="b2bsum">${H(pr)}</p>`:''}${entering()?'':'<p class="note">The choices made when this runner was created: rules and books, priorities, race, attributes and skills. They\'re locked so the build can\'t change by accident. Raises and new skills go through Karma.</p>'}`+
-    (FIX||entering()?'':`<div class="row"><button type="button" class="primary" data-st="bopen" aria-expanded="${open}" aria-controls="sec-rules sec-prio sec-id sec-attr sec-skills">${open?'Fold the build':'Open the build'}</button><span class="note">${open?'The five cards below are the record: rules, priorities, identity and race, attributes, skills.':'Rules, priorities, identity and race, attributes and skills, as five locked cards.'}</span></div>`)+
-    (entering()?`<div class="b2fix" role="group" aria-label="Entering a runner"><p class="b2fixon"><b>Entering a runner from their sheet.</b> Fill in the rules, priorities, race, attributes and skills below, then the rest of the sheet. Nothing entered here costs Karma or nuyen. Press Done entering to lock the build.</p><div class="row"><button type="button" class="primary" data-st="entered">Done entering</button></div></div>`:'')+
-    (entering()?'':FIX?`<div class="b2fix" role="group" aria-label="GM correction"><p class="b2fixon"><b>Open for a GM correction.</b> Change what the GM approved below, then press Done. Cancel puts everything back.</p>
-      <label for="b2fixNote">What the GM approved<input id="b2fixNote" value="${H(FIX.note||'')}" placeholder="e.g. GM: swap Firearms 4 for Pistols 5"></label>
+// step 1: what are you making? A new runner (creation rules) or an existing one; its state, the GM correction and the log
+function drawKind(){const r=$('kindRow'); if(!r) return; const est=runner(), ent=entering(), play=est&&!ent, log=(S.gmFix||[]).slice().reverse();
+  const card=(v,on,t,d)=>`<label class="bkc${on?' on':''}" for="kind_${v}"><input type="radio" name="b2kind" id="kind_${v}" value="${v}"${on?' checked':''}${play?' disabled':''}><span><b>${t}</b><small>${d}</small></span></label>`;
+  let st='';
+  if(ent) st=`<p class="b2kst" role="status"><b>Entering from the sheet.</b> Type in the ratings, spells, gear and contacts as they are on the sheet: nothing costs Karma or nuyen. When it's all in, press Finish entering in step 10.</p>`;
+  else if(play) st=`<p class="b2kst" role="status"><b>In play.</b> Raises cost Good Karma: the Raise buttons in Attributes and Skills. Gear can be paid from nuyen on hand. The rules, priorities, race and magic are locked.</p>`+
+    (FIX?`<div class="b2fix" role="group" aria-label="GM correction"><p class="b2fixon"><b>Open for a GM correction.</b> Change what the GM approved, then press Done. Attributes and skills take typed ratings until then. Cancel puts everything back.</p>
+      <label for="b2fixNote">What the GM approved<input id="b2fixNote" placeholder="e.g. GM: swap Firearms 4 for Pistols 5"></label>
       <div class="row"><button type="button" class="primary" data-st="fixdone">Done</button><button type="button" data-st="fixcancel">Cancel</button><span class="note" id="b2fixMsg" role="status">${H(FIX.msg||'')}</span></div></div>`
     :`<div class="row"><button type="button" data-st="fix">GM correction…</button><span class="note">Opens the build for a change the GM approved, logged with their note.</span></div>`)+
     (log.length?`<h3>Corrections</h3><ul class="b2fixlog">${log.map(f=>`<li><span class="mono">${H(f.d)}</span> · ${H(f.note)}${f.parts&&f.parts.length?` <span class="note">(${H(f.parts.join(', '))})</span>`:''}</li>`).join('')}</ul>`:'');
-  if(FIX){const n=$('b2fixNote'); if(n&&FIX.focus){FIX.focus=false; n.focus();}}}
+  const html=`<span class="k">What are you making?</span><div class="bkgrid">${card('new',!est,'New runner','Built step by step with the creation rules: priorities, point budgets, ratings of 6 at most and starting cash <span class="pg">p. 43–47</span>')}${card('old',est,'Existing runner','Typed in from a sheet, or already played. The creation limits are off; the book’s other rules still warn.')}</div>${st}`;
+  if(r.dataset.h!==html){r.innerHTML=html; r.dataset.h=html;}
+  if(FIX){const n=$('b2fixNote'); if(n){if(document.activeElement!==n&&n.value!==(FIX.note||'')) n.value=FIX.note||''; if(FIX.focus){FIX.focus=false; n.focus();}}}}
 function snapBuild(){const o={}; FIXKEYS.forEach(k=>{o[k]=JSON.stringify(S[k]===undefined?null:S[k]);}); return o;}
-function fixStart(){FIX={snap:snapBuild(),note:'',focus:true}; Q.bopen=true; keepQ(); lockBuild(false); update();}
+function fixStart(){FIX={snap:snapBuild(),note:'',focus:true}; window.B2FIX=true; lockBuild(false); render();}
 function fixEnd(keep){if(!FIX) return; const now=snapBuild(), parts=[...new Set(FIXKEYS.filter(k=>now[k]!==FIX.snap[k]).map(k=>FIXNAME[k]))];
   if(keep){const note=(($('b2fixNote')||{}).value||'').trim();
-    if(parts.length&&!note){FIX.msg='Add the GM\'s note first.'; FIX.focus=true; drawBuilt(); return;}
+    if(parts.length&&!note){FIX.msg='Add the GM\'s note first.'; FIX.focus=true; drawKind(); return;}
     if(parts.length) S.gmFix=(S.gmFix||[]).concat([{d:today(),note,parts}]);}
   else FIXKEYS.forEach(k=>{const v=JSON.parse(FIX.snap[k]); if(v===null) delete S[k]; else S[k]=v;});
-  FIX=null; if(typeof save==='function') save(); render();
-  const btn=document.querySelector('#sec-built [data-st="fix"]'); if(btn) btn.focus();}
+  FIX=null; window.B2FIX=false; if(typeof save==='function') save(); render();
+  const btn=document.querySelector('#kindRow [data-st="fix"]'); if(btn) btn.focus();}
 function runnerPass(build){const on=build&&runner();
   document.body.classList.toggle('b2run',on);
-  const bt=document.querySelector('#b2tabs [data-tab="build"]'); if(bt) bt.textContent=runner()?'Runner':'Build';
+  const bt=document.querySelector('#b2tabs [data-tab="build"]'); if(bt&&bt.textContent!=='Build') bt.textContent='Build';
   // every card has a title: on the Build tab the In play card is named for the tab it shows
-  const h=document.querySelector('#sec-play>h2'); if(h) h.textContent=on?'Karma':build?(Q.brt==='money'?'Nuyen, ammo and damage':'Karma'):'In play';
-  moveMoney(on);
-  // the Karma card's budget line shows where Karma is spent: the Runner tab, or Between runs › Karma on a sheet with play history
-  {const kb=$('kaBudget'); if(kb) kb.hidden=!(on||(build&&played()&&Q.brt==='karma'));}
-  // the Runner tab's order on a laptop's long page, without moving the cards
-  const order=on?Object.values(RUNSECS).flat():[];
-  $$('.layout .col>section.card').forEach(x=>{const i=order.indexOf(x.id); x.style.order=on?String(i<0?90:i+1):'';});
-  const bar=$('b2stepbar'), nav=$('b2stepnav'); if(bar) bar.style.order=on?'0':''; if(nav) nav.style.order=on?'99':'';
-  if(!runner()&&FIX) FIX=null;
-  lockBuild(on&&!FIX&&!entering()); lockNotes(on&&!FIX&&!entering());
-  document.body.classList.toggle('b2fixing',!!FIX); // the Established box shows only during a GM correction (item 4)
-  document.body.classList.toggle('b2bfold',on&&!Q.bopen&&!FIX&&!entering()); // fix8: the build record is folded until asked for
-  drawOver(); drawBuilt();}
+  const h=document.querySelector('#sec-play>h2'); if(h) h.textContent=build?(Q.brt==='money'?'Nuyen, ammo and damage':'Karma'):'In play';
+  // the Karma card's budget line shows where Karma is spent: Between runs › Karma
+  {const kb=$('kaBudget'); if(kb) kb.hidden=!(build&&(runner()||played())&&Q.brt==='karma');}
+  if(!runner()&&FIX) FIX=null; window.B2FIX=!!FIX;
+  const lk=on&&inPlay()&&!FIX; lockBuild(lk); lockNotes(lk);
+  document.body.classList.toggle('b2fixing',!!FIX);
+  drawKind();}
 // ---------- drawing ----------
 let busy=false;
 function update(){if(busy) return; busy=true; try{
   const b=document.body, build=onBuild(), one=build&&!wide(), run=runner();
   b.classList.toggle('b2bd',build); b.classList.toggle('b2one',one);
-  {const sid=(S&&S.id)||''; if(Q.sid!==sid){Q.sid=sid; Q.left=[]; Q.work=cur(); keepQ();} if(!Q.work) Q.work=cur();}
+  {const sid=(S&&S.id)||''; if(Q.sid!==sid){Q.sid=sid; Q.left=[]; Q.shut=[]; Q.work=cur(); keepQ();} if(!Q.work) Q.work=cur();}
   const cre=build&&creating(); b.classList.toggle('b2cre',cre);
   STEPS[STEPS.length-1][1]=creating()?'Save and finish':'Between runs';
-  BRT.forEach(t=>b.classList.toggle('brt-'+t,build&&!run&&!cre&&Q.brt===t));
+  BRT.forEach(t=>b.classList.toggle('brt-'+t,build&&!cre&&Q.brt===t)); b.classList.toggle('b2ent',build&&entering());
   moveNotes(cre);
   $$('#sec-between [data-brt]').forEach(x=>{const on=x.dataset.brt===Q.brt; x.setAttribute('aria-selected',String(on)); x.tabIndex=on?0:-1;});
   runnerPass(build);
   if(skipped(cur())) setQ(nextFrom(cur(),1)||nextFrom(cur(),-1)||list()[0][0]);
   const inCur=new Set(secs(cur()).map(x=>x.id));
   $$('.layout .col>section.card').forEach(x=>x.classList.toggle('stp-off',one&&!inCur.has(x.id)));
-  const nav=$('b2steps'); if(nav&&build){nav.setAttribute('aria-label',run?'Runner sections':'Steps'); nav.classList.toggle('tucked',tucked()); nav.innerHTML=winHTML();}
+  const nav=$('b2steps'); if(nav&&build){nav.setAttribute('aria-label','Steps'); nav.classList.toggle('tucked',tucked()); nav.innerHTML=winHTML();}
   if(!one) openSheet(false);
   drawBar(); drawFoot(); drawFor(); drawFinish(); gearPass(); drawFolds(); fxPass();
   }finally{busy=false;}}
 function setCur(k){if(cur()===k) return; setQ(k); keepQ(); $$('#b2steps [data-st-go]').forEach(x=>x.setAttribute('aria-current',x.dataset.stGo===k?'step':'false')); drawFor();}
 let lock=0;
-function go(k){if(idx(k)<0||skipped(k)) return;
+function go(k){if(idx(k)<0&&OLDRUN[k]){if(k==='karma'||k==='save') Q.brt=k; k=OLDRUN[k];} if(idx(k)<0||skipped(k)) return;
   if(document.body.classList.contains('b2one')){setQ(k); setWork(k); keepQ(); openSheet(false); update();
     const col=document.querySelector('.layout .col'); if(col){const y=col.getBoundingClientRect().top+window.scrollY-cssPx('--jumpH')-8; window.scrollTo(0,Math.max(0,y));}
     const s=secs(k).find(x=>!x.hidden), h=s&&s.querySelector('h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}
@@ -318,15 +316,11 @@ function mount(){const lay=document.querySelector('.layout'), col=lay&&lay.query
   if(!lay||!col||$('b2steps')) return;
   const nav=document.createElement('nav'); nav.id='b2steps'; nav.className='b2steps'; nav.setAttribute('aria-label','Steps'); lay.insertBefore(nav,lay.firstChild);
   const bar=document.createElement('div'); bar.id='b2stepbar'; col.insertBefore(bar,col.firstChild);
-  // the Runner tab's own cards (hidden on the Build tab)
-  col.insertBefore(card('sec-over','run','Overview'),bar.nextSibling);
   // Between runs: a header with four tabs over In play, Stash, Export and Save as text (Build tab only)
   const br=card('sec-between','between','Between runs');
   br.innerHTML='<h2>Between runs</h2><div class="b2brt" role="tablist" aria-label="Between runs">'+[['karma','Karma'],['money','Nuyen, ammo and damage'],['stash','Stash'],['save','Save and share']].map(([k,l])=>`<button type="button" role="tab" data-brt="${k}" aria-selected="${k===Q.brt}">${l}</button>`).join('')+'</div>';
   const sp=$('sec-play'); if(sp) col.insertBefore(br,sp);
   const fin=card('sec-finish','between','Finish the build'); const ex=$('sec-export'); if(ex) ex.after(fin); else col.appendChild(fin);
-  const mo=card('sec-money','run','Nuyen, ammo and damage'); mo.innerHTML='<h2>Nuyen, ammo and damage</h2>'; col.appendChild(mo);
-  col.appendChild(card('sec-built','run','How this runner was built'));
   const foot=document.createElement('nav'); foot.id='b2stepnav'; foot.setAttribute('aria-label','Step by step'); col.appendChild(foot);
   const sheet=document.createElement('div'); sheet.id='b2stsheet'; sheet.hidden=true; document.body.appendChild(sheet);
   if(rail){const f=document.createElement('section'); f.id='b2forstep'; f.className='card'; f.hidden=true; f.setAttribute('aria-live','polite'); rail.insertBefore(f,rail.firstChild);}
@@ -340,17 +334,22 @@ function mount(){const lay=document.querySelector('.layout'), col=lay&&lay.query
     if(a==='close') return openSheet(false);
     if(a==='back'||a==='next'){const k=nextFrom(cur(),a==='next'?1:-1); if(k) go(k); return;}
     if(a==='deck'){Q.deck=!Q.deck; keepQ(); update(); const btn=document.querySelector('#gearBody .gdeckbtn'); if(btn) btn.focus(); return;}
-    if(a==='bopen'){Q.bopen=!Q.bopen; keepQ(); update(); const btn=document.querySelector('#sec-built [data-st="bopen"]'); if(btn) btn.focus(); if(Q.bopen&&wide()){const r=$('sec-rules'); if(r&&r.offsetParent!==null) r.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'nearest'});} return;}
+    if(a==='stclose') return closeStep(t.dataset.k);
     if(a==='finish') return finish();
     if(a==='entered') return doneEntering();
     if(a==='fix') return fixStart();
     if(a==='fixdone') return fixEnd(true);
     if(a==='fixcancel') return fixEnd(false);});
-  document.addEventListener('focusin',e=>{const t=e.target; if(!t||!t.closest||t.closest('.b2foldbar')||!onBuild()||runner()) return;
+  document.addEventListener('focusin',e=>{const t=e.target; if(!t||!t.closest||t.closest('.b2foldbar')||t.closest('.b2foldx')||!onBuild()) return;
     const c=t.closest('.layout .col>section.card[data-step]'), k=c&&c.dataset.step; if(k&&k!==Q.work&&idx(k)>=0){setWork(k); update();}});
   document.addEventListener('input',e=>{if(FIX&&e.target&&e.target.id==='b2fixNote'){FIX.note=e.target.value; FIX.msg='';}
     if(e.target&&e.target.id==='finNote'){FIN.note=e.target.value; const b=document.querySelector('#sec-finish [data-st="finish"]'); if(b) b.disabled=!finReady();}});
-  document.addEventListener('change',e=>{if(e.target&&e.target.id==='finGm'){FIN.gm=e.target.checked; update(); if(FIN.gm){const n=$('finNote'); if(n) n.focus();}}});
+  document.addEventListener('change',e=>{if(e.target&&e.target.id==='finGm'){FIN.gm=e.target.checked; update(); if(FIN.gm){const n=$('finNote'); if(n) n.focus();}}
+    // step 1's choice: a new runner, or an existing one typed in from its sheet (locked once in play)
+    if(e.target&&e.target.name==='b2kind'){const v=e.target.value;
+      if(v==='old'&&!runner()){S.established=true; S.entering=true; S.fromSheet=true;}
+      else if(v==='new'&&runner()&&!inPlay()){S.established=false; S.entering=false; S.fromSheet=false;}
+      if(typeof save==='function') save(); render(); const x=$('kind_'+v); if(x) x.focus();}});
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!$('b2stsheet').hidden){e.preventDefault(); return openSheet(false);}
     const t=e.target; if(t&&t.dataset&&t.dataset.brt&&(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='Home'||e.key==='End')){e.preventDefault();
@@ -362,11 +361,10 @@ function mount(){const lay=document.querySelector('.layout'), col=lay&&lay.query
   window.addEventListener('resize',()=>{if(Q.tuck==null) update();});
   window.addEventListener('scroll',onScroll,{passive:true});
   update();}
-// for checks and for links: show a Between runs tab (on a phone this also opens that step). On the Runner tab, the
-// Karma and Save and share sections stand in for the tabs.
+// for checks and for links: show a Between runs tab (on a phone this also opens that step)
 function show(t){if(BRT.includes(t)) Q.brt=t;
-  if(document.body.classList.contains('b2one')){if(runner()) Q.rcur=t==='karma'?'karma':t==='save'?'save':'gear'; else Q.cur='between';}
+  if(document.body.classList.contains('b2one')) Q.cur='between';
   keepQ(); update();}
-window.SR2STEPS={Q,update,go,show,STEPS,RUN,creating,finish};
+window.SR2STEPS={Q,update,go,show,STEPS,creating,finish,closeStep};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount); else mount();
 })();

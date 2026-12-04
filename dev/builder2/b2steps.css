@@ -79,21 +79,21 @@ body.session #sec-stash{order:-1}
 .gdeckbtn{min-height:var(--tap);padding:0 12px}
 body.b2bd.b2dk-shut #gearBody tr.gdk{display:none}
 body.b2bd.b2dk-shut #deckCard{display:none!important}
-/* Runner tab (established runners, 4b): its own cards, the Karma heading, and the locked build */
-#sec-over,#sec-money,#sec-built{display:none}
-body.b2run #sec-over,body.b2run #sec-money,body.b2run #sec-built{display:block}
-body.b2run #sec-between{display:none!important}
+/* an existing runner (b2run): no starting cash unless it's still to roll; step 1's state line, GM correction and the locked build */
 body.b2run #sec-gear>.stat,body.b2run #cashBox>.stat{display:none}
 body.b2run #sec-gear>.stat#cashStat.unrolled,body.b2run #cashBox>.stat#cashStat.unrolled{display:flex}
-.b2ovr{margin-top:12px}
-.b2fix{display:flex;flex-direction:column;gap:8px}
+.b2kst{margin:8px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft)}
+#kindRow .row{margin-top:8px}
+.b2fix{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .b2fixon{margin:0;padding:8px 12px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-soft)}
 .b2fixlog{margin:0;padding-left:16px}
 body.b2run section.card.b2locked>h2::after{content:"Locked";margin-left:8px;padding:0 8px;border:1px solid var(--line);border-radius:999px;font:500 var(--t-xs) var(--f-body);color:var(--muted);vertical-align:middle}
 
-/* fix8 (2026-11-23): How this runner was built folds to one card on the Runner tab; Open the build shows the five locked cards */
-body.b2run.b2bfold #sec-rules,body.b2run.b2bfold #sec-prio,body.b2run.b2bfold #sec-id,body.b2run.b2bfold #sec-attr,body.b2run.b2bfold #sec-skills{display:none!important}
-.b2bsum{margin:0;font:500 var(--t-sm)/1.5 var(--f-body);color:var(--muted)}
+/* Close on an open step that can fold (the player, 2026-12-03) */
+.layout .col>section.card:has(>.b2foldx:not([hidden])){position:relative}
+.layout .col>section.card:has(>.b2foldx:not([hidden]))>h2{padding-right:96px}
+.b2foldx{position:absolute;top:12px;right:12px;min-height:var(--tap);padding:0 12px;z-index:7}
+.b2foldx[hidden]{display:none!important}
 
 /* walkthrough item 12 (layout rule 3): a card's budget line sits under its title and sticks below the pinned strip while you work in
    that card (sticky stays inside its own card, so it leaves with the card). In the item panel it sticks to the panel's top. */
@@ -116,9 +116,8 @@ body.b2run.b2bfold #sec-rules,body.b2run.b2bfold #sec-prio,body.b2run.b2bfold #s
 
 /* Finish the build (item 4): only while a runner is being made; the Established box only during a GM correction */
 #sec-finish{display:none}
-body.b2bd.b2cre #sec-finish{display:block}
+body.b2bd.b2cre #sec-finish,body.b2bd.b2ent #sec-finish{display:block}
 #sec-rules label.estab{display:none}
-body.b2fixing #sec-rules label.estab{display:flex}
 .b2finleft{margin:0 0 8px;padding:8px 12px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-soft)}
 #sec-finish label[for=finNote]{margin-top:8px}
 /* New: two ways to start (item 4) */

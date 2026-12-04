@@ -21,7 +21,7 @@ function sects(){const m=SH.to==='market'; return SECT.concat(!m&&canCast()?[['s
 // the shop for the Marketplace (the player, 2026-12-03: the established sheet and the Marketplace look and work like the build):
 // the same sections, filters and write-ups, with Put it on the shopping list instead of Add, and each item's Availability and Street Index
 const mkMode=()=>SH.to==='market'&&!!window.SR2MK;
-const mkCbNote=()=>`<div class="shp-buy"><span class="note">Cyberlimbs and their parts go into the cyber body: on the Runner tab, Gear › Body Augment Shop, paid at list price.</span></div>`;
+const mkCbNote=()=>`<div class="shp-buy"><span class="note">Cyberlimbs and their parts go into the cyber body: on the Build tab, Gear › Body Augment Shop, paid at list price.</span></div>`;
 function mkBuyHTML(k,it,r,c,e,lo,hi){if(cbPlanned(k)) return mkCbNote();
   return `<div class="shp-buy">`+(it.r?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
     gradeHTML(it)+cultHTML(it)+`<span class="shp-pr">List ${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
