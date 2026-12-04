@@ -421,7 +421,7 @@ function cbOpenHTML(sd,R){const P=S.cbody, C=cbChar(), lab=CBR_N[sd], al=lab.toL
     else if(CB.any(L)){
       if(L.hand) ctl+=card((k==='arm'?'Hand':'Foot')+' strength (grip only)',S2(`limbs.${sd}.hstr`,[0,1,2,3].map(v=>cbOpt(v,v?'+'+v:'None',L.hstr)).join('')),'65,000¥ a point, +3 at most (CT p. 51).');
       if(L.fore) ctl+=card((k==='arm'?'Forearm':'Lower leg')+' strength (grip only)',S2(`limbs.${sd}.fstr`,[0,1,2,3].map(v=>cbOpt(v,v?'+'+v:'None',L.fstr)).join('')),'120,000¥ a point, or 60,000¥ when the hand or foot is enhanced too; +3 at most (CT p. 51).');}
-    if(CB.any(L)){chk+=box(`limbs.${sd}.cover`,L.cover,'Semi-natural covering','Looks like skin: +10% of the part’s list price, +3 TN for anyone trying to spot the limb (CT p. 30).');
+    if(CB.any(L)){chk+=box(`limbs.${sd}.cover`,L.cover,'Semi-natural covering','Looks like skin: +10% of the part’s price at its grade, +3 TN for anyone trying to spot the limb (CT p. 30).');
       chk+=box(`limbs.${sd}.mag`,L.mag,'Magnetic system · 2,800¥','Holds up to 25 kg of iron or steel to the limb (CT p. 32).');}}
   else {const T=P[sd], pc=sd==='torso'?[120000,1.5]:[75000,.75];
     top+=`<label class="cbr-top"><span>Part</span>${S2(`${sd}.on`,cbOpt('false',sd==='torso'?'Natural torso':'Natural skull',String(!!T.on))+cbOpt('true',lab+' · '+cbY(pc[0]),String(!!T.on)))}</label>`;

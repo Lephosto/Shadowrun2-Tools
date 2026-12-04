@@ -122,7 +122,8 @@ tr.gcat td .gfold::before{content:"▾";display:inline-block;width:0.75em}
 tr.gcat.folded td .gfold::before{content:"▸"}
 tr.gcat td .gfold:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tbl table tr[hidden]{display:none!important}
-.advt td.advb button{white-space:nowrap}
+td.advb button{white-space:nowrap}
+.advbs{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 body.session .card:not(.ses){display:none}
 body.session #sec-play{order:-1}
 body.session .mbar{display:none!important}
@@ -208,16 +209,12 @@ body.session #sec-skills>*:not(h2):not(.quick),body.session #magicCard>*:not(h2)
   .tbl table tr.gcat{display:block}.tbl table tr.gcat td{display:block}
   .prio tr{grid-template-columns:repeat(3,minmax(0,1fr))!important}.prio th.cat{grid-column:1/-1}
   #attrBody tr{grid-template-columns:repeat(4,minmax(0,1fr))}
-  #attrBody td:nth-child(2)::before{content:"Points";display:block;color:var(--muted);font-size:var(--t-xs)}
-  #attrBody td:nth-child(3)::before{content:"Race";display:block;color:var(--muted);font-size:var(--t-xs)}
-  #attrBody td:nth-child(4)::before{content:"Rating";display:block;color:var(--muted);font-size:var(--t-xs)}
-  #attrBody td:nth-child(5)::before{content:"Max";display:block;color:var(--muted);font-size:var(--t-xs)}
+  #attrBody td[data-l]::before{content:attr(data-l);display:block;color:var(--muted);font-size:var(--t-xs)}
   #attrBody input{max-width:4rem}
-  .ovt td:nth-child(2)::before,.advt td.advr::before{content:"Rating";display:block;color:var(--muted);font-size:var(--t-xs)}
-  .ovt td:nth-child(3)::before,.advt td.advm::before{content:"Racial max";display:block;color:var(--muted);font-size:var(--t-xs)}
-  .advt td.advb{grid-column:1/-1}
+  #attrBody td.advb,#skillBody td.advb{grid-column:1/-1}
+  .advbs{justify-content:flex-start}
   #swTbl tr{grid-template-columns:repeat(3,minmax(0,1fr))}#swTbl td:nth-child(2)::before{content:"Use ";color:var(--muted);font-size:var(--t-xs)}#swTbl td:nth-child(3)::before{content:"Dice ";color:var(--muted);font-size:var(--t-xs)}#swTbl td:nth-child(4)::before{content:"TN ";color:var(--muted);font-size:var(--t-xs)}
-  #skillBody td:nth-child(2)::before{content:"Bought ";color:var(--muted);font-size:var(--t-xs)}
+  #skillBody td[data-l]::before{content:attr(data-l) " ";color:var(--muted);font-size:var(--t-xs)}
   #gearBody td.na{display:none}
   #gearBody td:nth-child(2)::before{content:"Rating ";color:var(--muted);font-size:var(--t-xs)}
   #gearBody td:nth-child(3)::before{content:"Qty ";color:var(--muted);font-size:var(--t-xs)}
@@ -370,6 +367,7 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
 
       <section class="card" id="sec-rules" data-step="rules" data-jump="Rules">
         <h2>Rules</h2>
+        <div class="books bkgroup" id="kindRow"></div>
         <div class="books bkgroup" id="bookRow"></div>
         <div class="books bkgroup" id="optRow"><span class="k">Shadowrun Companion options</span><div class="bkgrid"><label class="bkc" for="optMeta"><input type="checkbox" id="optMeta"><span><b>Metavariants</b><small>Adds the Companion’s metavariant races to the race menu <span class="pg">SRC p. 37–44</span></small></span></label><label class="bkc" for="optEF"><input type="checkbox" id="optEF"><span><b>Edges and Flaws</b><small>Adds Edges and Flaws to the Identity and race step <span class="pg">SRC p. 21–35</span></small></span></label></div></div>
         <div class="books bkgroup" id="prioRow"><span class="k">Priority rules</span><div class="seg" id="modeSeg" role="group" aria-label="Priority rules">
@@ -385,7 +383,7 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
       <section class="card" id="sec-prio" data-step="prio" data-jump="Priorities">
         <h2>Priorities <span class="pg">p. 47</span></h2>
         <div class="budget" id="prioBudget"></div>
-        <p class="note">Pick one letter per category. Each letter can be used once; picking a letter that's taken clears it from the other category.</p>
+        <p class="note" id="prioNote">Pick one letter per category. Each letter can be used once; picking a letter that's taken clears it from the other category.</p>
         <div class="tbl"><table class="prio"><thead><tr><th>Category</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody id="prioBody"></tbody></table></div>
       </section>
 
@@ -417,7 +415,9 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
       <section class="card" id="sec-attr" data-step="attr" data-jump="Attributes">
         <h2>Attributes <span class="pg">p. 43–45</span></h2>
         <div class="budget" id="attrBudget"></div>
-        <div class="tbl"><table><thead><tr><th>Attribute</th><th class="n">Points</th><th class="n">Race</th><th class="n">Rating</th><th class="n">Max</th></tr></thead><tbody id="attrBody"></tbody></table></div>
+        <p class="note" id="attrNote" hidden></p>
+        <div class="tbl"><table><thead id="attrHead"><tr><th>Attribute</th><th class="n">Points</th><th class="n">Race</th><th class="n">Rating</th><th class="n">Max</th></tr></thead><tbody id="attrBody"></tbody></table></div>
+        <p class="note raisemsg" id="attrMsg" role="status" hidden></p>
       </section>
 
       <section class="card ses" id="magicCard" data-step="magic" data-jump="Magic">
@@ -441,16 +441,18 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
       <section class="card ses" id="sec-skills" data-step="skills" data-jump="Skills">
         <h2>Skills <span class="pg">p. 45, 66–73</span></h2>
         <div class="budget" id="skillBudget"></div>
-        <p class="note budnote">Languages you add, further down this card, use these points too. Your native language is free.</p>
+        <p class="note budnote" id="skBudNote">Languages you add, further down this card, use these points too. Your native language is free.</p>
         <div class="quick" id="skillQuick"></div>
-        <p class="note">Rating 6 at most at creation. A concentration drops the general skill by 1 and raises the concentration by 1. A specialization drops the general skill by 2, keeps the concentration at the bought rating, and raises the specialization by 2.</p>
-        <div class="tbl"><table><thead><tr><th>Skill</th><th class="n">Bought</th><th>Narrowed</th><th>Concentration</th><th>Specialization</th><th>Ratings</th><th></th></tr></thead><tbody id="skillBody"></tbody></table></div>
+        <p class="note" id="skNote">Rating 6 at most at creation. A concentration drops the general skill by 1 and raises the concentration by 1. A specialization drops the general skill by 2, keeps the concentration at the bought rating, and raises the specialization by 2.</p>
+        <div class="tbl"><table><thead id="skHead"><tr><th>Skill</th><th class="n">Bought</th><th>Narrowed</th><th>Concentration</th><th>Specialization</th><th>Ratings</th><th></th></tr></thead><tbody id="skillBody"></tbody></table></div>
+        <p class="note raisemsg" id="skMsg" role="status" hidden></p>
         <datalist id="skillList"></datalist>
-        <div class="row"><button class="primary" id="addSkill">Add skill</button></div>
+        <div class="row" id="addSkillRow"><button class="primary" id="addSkill">Add skill</button></div>
         <h3>Languages <span class="pg">p. 45, 74</span></h3>
         <p class="note"><span id="langNative"></span> A Street lifestyle also gives a city dialect at half Intelligence. Other languages cost skill points like any skill.</p>
         <div class="tbl"><table id="langTbl"><thead><tr><th>Language</th><th class="n">Rating</th><th></th></tr></thead><tbody id="langBody"></tbody></table></div>
-        <div class="row"><button class="primary" id="addLang">Add language</button></div>
+        <p class="note" id="langPlayNote" hidden>Raise a language, or learn a new one, with Good Karma under Between runs › Karma (p. 190–191).</p>
+        <div class="row" id="addLangRow"><button class="primary" id="addLang">Add language</button></div>
         <div id="swBox" class="swbox"></div>
       </section>
 
@@ -555,8 +557,8 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
         <div id="ammoTrack"></div>
         <h3>Spend Good Karma <span class="pg">p. 190</span></h3>
         <p class="note">Attributes cost the new rating (double above racial max). Skills cost 2 × new rating, concentrations 1.5 ×, specializations and languages 1 ×. Bought raises update the sheet.</p>
-        <div id="advTable"></div>
-        <div class="picker"><label for="advPick" class="grow">Or pick anything to raise: languages, spell Force, bonding<select id="advPick"></select></label><button id="advBuy" class="primary">Buy</button><span class="pill" id="advAvail"></span></div><p class="note bad-text" id="advNote" role="status" hidden></p><details class="racial" id="racialBox"><summary>Racial maximums <span class="pg">p. 43, 190</span></summary><div id="racialBody"></div></details>
+        <p class="note" id="advWhere">Attributes and skills have their own Raise buttons in the Attributes and Skills steps. This list has everything, languages, spell Force and bonding included.</p>
+        <div class="picker"><label for="advPick" class="grow">Pick anything to raise<select id="advPick"></select></label><button id="advBuy" class="primary">Buy</button><span class="pill" id="advAvail"></span></div><p class="note bad-text" id="advNote" role="status" hidden></p><details class="racial" id="racialBox"><summary>Racial maximums <span class="pg">p. 43, 190</span></summary><div id="racialBody"></div></details>
         <div class="picker"><label for="advNewPick" class="grow">Or learn a new skill <span class="pg">p. 191</span><select id="advNewPick"></select></label><label for="advNewName" class="grow" id="advNewNameWrap" hidden><span id="advNewNameLab">Name it</span><input id="advNewName" placeholder="Skill name"></label><button class="primary" id="advNew">Learn at rating 1 (1 Karma)</button></div>
         <div id="initBox" hidden><div class="picker"><label for="initHow" class="grow">Initiation <span class="pg">GR p. 38</span><select id="initHow"></select></label><label for="initOrd" id="initOrdWrap">Ordeal <span class="pg">GR p. 39–41</span><select id="initOrd"></select></label><label for="initAsc" id="initAscWrap" hidden>Attribute given up <span class="pg">GR p. 40</span><select id="initAsc"><option value="">Choose…</option><option value="body">Body</option><option value="quick">Quickness</option><option value="str">Strength</option></select></label><button id="initBuy">Initiate</button></div><p class="note" id="initNote"></p><div class="picker"><label for="initGroup" class="grow">Magical group <span class="pg">GR p. 54</span><input id="initGroup" placeholder="Name, if the runner belongs to one"></label><label for="initCenter" class="grow">Centering Skill <span class="pg">GR p. 42</span><input id="initCenter" placeholder="e.g. Singing 3"></label></div><details class="grpd" id="grpWrap"><summary>The group: joining, founding, astral contact, strictures <span class="pg">GR p. 54–58</span></summary><div id="grpBox"></div></details><div id="initHist"></div></div>
         <div class="tbl"><table><thead><tr><th>Bought</th><th class="n">Karma</th><th></th></tr></thead><tbody id="advLog"></tbody></table></div>
@@ -1708,23 +1710,26 @@ function canBondFocus(g){return !!BOND[g.key]&&(isMagician()||(S.magic==='adept'
 // an established runner: creation checks off, starting cash into Nuyen on hand, foci and spells held at creation count as paid.
 // Used by the Rules box (during a GM correction), Finish the build and Done entering (walkthrough item 4).
 function establish(on){S.established=!!on; if(on&&(S.nuyenNow===''||S.nuyenNow==null)&&STARTCASH>0){const d=new Date(); S.nuyenNow=STARTCASH; S.nyLog=S.nyLog||[]; S.nyLog.push({d:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),amt:STARTCASH,note:'Starting cash, from the Resources section'});} if(on){S.gear.forEach(g=>{if(BOND[g.key]&&!g.bondPaid) g.bondPaid='fp';}); S.powers.forEach(p=>{if(p.name!=null&&p.base==null&&!p.lid) p.base=+p.cost||0;});} }
+// what the Build steps ask for (the player, 2026-12-03): 'new' builds with the creation rules; 'enter' types an existing runner in
+// from its sheet (also while a GM correction is open, window.B2FIX from b2steps.js); 'play' shows the ratings with Raise buttons
+function buildMode(){return !S.established?'new':(S.entering||window.B2FIX)?'enter':'play';}
+// one Raise button: a raise the runner can't afford is a ghost button that says why when pressed
+function raiseBtn(x,avail,lab){const to=(x.label.match(/→ (\d+)/)||[])[1], short=x.cost>avail;
+  return `<button type="button" class="${short?'ghost':'primary'}" data-advraise="${esc(x.id)}"${short?' aria-disabled="true"':''}>${lab?esc(lab)+' to':'Raise to'} ${to} · ${x.cost} Karma</button>`;}
 function focusBonded(g){return !S.established||S.entering||g.bondPaid==='fp'||(S.adv||[]).some(a=>a.kind==='bond'&&a.fid===g.fid);}
 let STARTCASH=0;
 function karmaAvail(){return (+S.kEarned||0)-(+S.kSpent||0)-karmaSpentLog();}
 // raising from a table (the runner tab, 2026-12-03): each attribute and skill part on its own row with the next step's cost, as the
 // build's Attributes and Skills tables; the button buys through the same Buy as the menu (advPick, advBuy), so the log and the sheet match
-function advTableHTML(tg,avail){const A=tg.filter(x=>/^attr:/.test(x.id)), K=tg.filter(x=>/^(sk|ns):/.test(x.id));
-  const btn=x=>{const to=(x.label.match(/→ (\d+)/)||[])[1]; return `<button type="button" class="${x.cost>avail?'ghost':'primary'}" data-advraise="${esc(x.id)}"${x.cost>avail?' aria-disabled="true"':''}>Raise to ${to} · ${x.cost} Karma</button>`;};
-  const note=x=>{const m=x.label.match(/(⚠ .*|\(above racial max, GM approval\))$/); return m?`<small class="afx">${esc(m[1].replace(/^⚠ /,''))}</small>`:'';};
-  const nm=x=>esc(x.label.replace(/ \d+ → \d+.*$/,''));
-  const row=(x,now,mx)=>`<tr><td>${nm(x)}${note(x)}</td><td class="n big advr">${now}</td>${mx!==undefined?`<td class="n advm">${mx}</td>`:''}<td class="n advb">${btn(x)}</td></tr>`;
-  const aT=A.length?`<h3>Attributes</h3><div class="tbl"><table class="advt"><thead><tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th><th class="n">Raise</th></tr></thead><tbody>${A.map(x=>{const k=x.id.slice(5); return row(x,attrNow(k),attrMax(k));}).join('')}</tbody></table></div>`:'';
-  const kT=K.length?`<h3>Skills</h3><div class="tbl"><table class="advt"><thead><tr><th>Skill</th><th class="n">Rating</th><th class="n">Raise</th></tr></thead><tbody>${K.map(x=>row(x,(x.label.match(/ (\d+) → /)||[])[1])).join('')}</tbody></table></div>`:'';
-  return aT+kT;}
 function nyBudgetHTML(){const n=S.nuyenNow===''||S.nuyenNow==null?null:+S.nuyenNow;
-  return `<div class="row" style="justify-content:space-between"><span class="small"><b>Nuyen on hand</b></span><span class="pill${n!=null&&n<0?' bad':''}">${n==null?'not set':fmt(n)+'¥'}</span></div><span class="note">Gear added here is paid at list price. The Marketplace rolls availability and street prices.</span>`;}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-advraise]'); if(!b) return; const p=$('advPick'); if(!p) return; p.value=b.dataset.advraise; if(p.value!==b.dataset.advraise) return; $('advBuy').click();
-  const f=document.querySelector(`[data-advraise="${CSS.escape(b.dataset.advraise)}"]`); if(f) f.focus({preventScroll:true});});
+  return `<div class="row" style="justify-content:space-between"><span class="small"><b>Nuyen on hand</b></span><span class="pill${n!=null&&n<0?' bad':''}">${n==null?'not set':fmt(n)+'¥'}</span></div><span class="note">${S.entering?'While the runner is being entered from the sheet, gear added here costs nothing.':'Gear added here is paid at list price. The Marketplace rolls availability and street prices.'}</span>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-advraise]'); if(!b) return; const p=$('advPick'); if(!p) return;
+  const id=b.dataset.advraise, x=advTargets().find(t=>t.id===id), sec=b.closest('section.card'), mid=sec&&sec.querySelector('.raisemsg')?sec.querySelector('.raisemsg').id:'', n0=(S.adv||[]).length;
+  p.value=id; if(p.value!==id) return; $('advBuy').click();
+  const m=mid&&$(mid); if(m&&x){const ok=(S.adv||[]).length>n0, an=$('advNote');
+    m.textContent=ok?`${x.label.replace(/ \d+ → \d+.*$/,'')} raised to ${(x.label.match(/→ (\d+)/)||[])[1]} for ${x.cost} Karma. The Karma log under Between runs keeps it, and × there undoes it.`:(an&&!an.hidden?an.textContent:'');
+    m.classList.toggle('bad-text',!ok); m.hidden=!m.textContent;}
+  const f=document.querySelector(`[data-advraise="${CSS.escape(id)}"]`); if(f) f.focus({preventScroll:true});});
 function karmaShort(c){const a=karmaAvail(); if(c<=a) return false; const n=$('advNote'); if(n){n.textContent=`That costs ${c} Karma and only ${a} is available.`; n.hidden=false;} return true;}
 function spellPaid(p){let f=p.lid?((S.adv||[]).find(a=>a.kind==='spell'&&a.lid===p.lid)||{}).cost:p.base; if(f==null) return null; (S.adv||[]).forEach(a=>{if(a.kind==='spellF'&&a.name===p.name) f=Math.max(+f,+a.to);}); return +f;}
 function karmaSpentLog(){return (S.adv||[]).reduce((a,x)=>a+(+x.cost||0),0);}
@@ -2248,7 +2253,7 @@ function renderExtras(){
   $('advAvail').textContent=`${avail} Good Karma available`;
   // the Karma card's budget line and raise table (the runner tab in the build's look, the player, 2026-12-03)
   {const kb=$('kaBudget'); if(kb) kb.innerHTML=`<div class="row" style="justify-content:space-between"><span class="small"><b>Good Karma to spend</b></span><span class="pill${avail<0?' bad':''}">${avail}</span></div><span class="note">${+S.kEarned||0} earned · ${(+S.kEarned||0)-avail} spent</span>`;
-   const at=$('advTable'); if(at) at.innerHTML=advTableHTML(tg,avail);}
+}
   {const rb=$('racialBody'); if(rb) rb.innerHTML=racialHTML();}
   {const show=S.magic!=='none'&&booksOn().gr; $('initBox').hidden=!show; if(show){const g=initGrade(), nx=g+1, keep=$('initHow').value||'self';
     $('initHow').innerHTML=Object.entries(INIT_HOW).map(([k,[m,l]])=>`<option value="${k}" ${k===keep?'selected':''}>Grade ${nx}: ${l} · ${initCost(nx,k)} Karma${initCost(nx,k)>avail?' (not enough Karma)':''}</option>`).join('');
@@ -2276,7 +2281,7 @@ function renderExtras(){
   const wm=woundMods();
   $('woundNote').innerHTML=S.phys>10+natBody()?`<b class="bad-text">Dead.</b> Physical damage went more than Body (${natBody()}) boxes past the track (p. 111).`:S.phys>10?`<b class="bad-text">Dying:</b> ${S.phys-10} of ${natBody()} overflow boxes. Unattended, +1 box every 10 minutes; first aid or a trauma patch stabilizes (p. 111, 115). A Deadly wound means a Body Test for lasting damage once treated (p. 113): record any under Lasting injuries.`:S.phys>=10?'<b>Deadly:</b> unconscious. Once treated, make the Body Test for lasting damage (p. 113) and, for the Awakened, the Magic loss check (p. 115).':wm.out?'<b>Out of action</b>: unconscious (p. 112).':wm.m?`<b>Wound modifier +${wm.m}</b> to target numbers and <b>−${wm.m}</b> to Reaction for Initiative. Stun and Physical add together (p. 112).${wm.pain?` Pain Resistance ignores the first ${wm.pain} boxes.`:''}`:'Uninjured. Boxes 1, 3, 6 and 10 mark Light (+1), Moderate (+2), Serious (+3) and Deadly. Stun and Physical modifiers add together.';
   // roster
-  {const w=$('gPayWrap'); if(w) w.hidden=!S.established;}
+  {const w=$('gPayWrap'); if(w) w.hidden=!S.established||!!S.entering;}
   const ro=roster(); $('rosterSel').innerHTML=(ro.some(c=>c.id===S.id)?'':`<option value="${S.id}" selected>New runner (not saved until you fill something in)</option>`)+ro.map(c=>`<option value="${c.id}" ${c.id===S.id?'selected':''}>${esc(c.label)}</option>`).join('');
 }
 function fillSpells(){const c=$('spCat').value;$('spName').innerHTML=SPELLS[c].filter(x=>bookOn(x[4]||'core')).slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([n,m,lv,ty,src])=>`<option value="${esc(n)}">${esc(n)}${src&&src!=='core'?` (${src==='gr'?'Grimoire':'Awakenings'})`:''}</option>`).join('');spPreview();}
@@ -3052,7 +3057,7 @@ function calc(P,C,E){
    if(L.full){ if(L.gyro) add(label,'Gyromount cyberarm (recoil comp 3, up to LMGs)'+pt,gC(260000,pg),gE(1.5,pg),gPg('CT p. 33',pg)); else add(label,(k==='arm'?'Cyberarm':'Cyberleg')+pt,gC(100000,pg),gE(1,pg),gPg('CT p. 30',pg)); }
    else { if(L.fore) add(label,(k==='arm'?'Cyber forearm':'Cyber lower leg')+pt,gC(70000,pg),gE(.65,pg),gPg('CT p. 30',pg)); if(L.hand) add(label,(k==='arm'?'Cyberhand':'Cyberfoot')+pt,gC(45000,pg),gE(.35,pg),gPg('CT p. 30',pg)); }
    const limbPrice=(L.full?(L.gyro?260000:100000):0)+(L.fore?70000:0)+(L.hand?45000:0);
-   if(L.cover){ if(!any(L)) bad.push(`${label}: covering needs a cyberlimb`); else add(label,'Semi-natural covering (+3 TN to spot it)',limbPrice*.1,0,'CT p. 30'); }
+   if(L.cover){ if(!any(L)) bad.push(`${label}: covering needs a cyberlimb`); else add(label,'Semi-natural covering (+3 TN to spot it)',Math.round(gC(limbPrice,pg)*.1),0,'CT p. 30'); } // 10% of the part's price at its grade (the player, 2026-12-04; G-16)
    if(L.mag){ if(!any(L)) bad.push(`${label}: the magnetic system needs a cyberlimb`); else add(label,'Magnetic system (holds 25 kg of ferrous metal)',2800,0,'CT p. 32'); }
    // enhancements
    const types=[]; if(L.full&&+L.str) types.push('str'); if(L.full&&+L.qui) types.push('qui'); const pairBody=k==='arm'?+P.bodyArms||0:+P.bodyLegs||0; if(L.full&&pairBody) types.push('bod');
@@ -3962,7 +3967,8 @@ function render(){
   $('prioBody').innerHTML=CATS.map(([c,label])=>`<tr><th class="cat" scope="row">${label}</th>${LETTERS.map(L=>`<td class="cell"><button class="pick ${used[L]&&used[L]!==c?'taken':''}" data-cat="${c}" data-l="${L}" aria-pressed="${S.prio[c]===L}"><b>${L}</b>${esc(cellLabel(c,L))}</button></td>`).join('')}</tr>`).join('');
   // letters left and what's still to pick, under the card title (walkthrough item 12, layout rule 3)
   {const P=S.prio||{}, used=Object.values(P).filter(Boolean), left=['A','B','C','D','E'].filter(L=>!used.includes(L)), open=[['race','Race'],['magic','Magic'],['attr','Attributes'],['skills','Skills'],['res','Resources']].filter(([c])=>!P[c]).map(x=>x[1]);
-   $('prioBudget').innerHTML=`<div class="row" style="justify-content:space-between"><span class="small"><b>Letters left</b></span><span class="pill ${left.length?'':'ok'}">${left.join(' ')||'none'}</span></div>`+(open.length?`<p class="note budnote">Still to pick: ${open.join(', ')}</p>`:'');}
+   const pb=$('prioBudget'); pb.hidden=!!S.established; pb.innerHTML=S.established?'':`<div class="row" style="justify-content:space-between"><span class="small"><b>Letters left</b></span><span class="pill ${left.length?'':'ok'}">${left.join(' ')||'none'}</span></div>`+(open.length?`<p class="note budnote">Still to pick: ${open.join(', ')}</p>`:'');
+   $('prioNote').textContent=S.established?'Optional for an existing runner: fill these in if you know how the runner was built. Nothing else depends on them.':'Pick one letter per category. Each letter can be used once; picking a letter that\'s taken clears it from the other category.';}
   // identity
   $('fName').value=S.name; $('fHandle').value=S.handle; $('fTradition').value=S.tradition; $('fConcept').value=S.concept;
   // layout rules 2 and 3: hermetics get an optional Tradition note; a shaman's totem is the Totem picker just below, so no second box
@@ -3971,8 +3977,8 @@ function render(){
    {const n=$('fMagicNote'), L=S.prio.res, lab=(MAGIC_TYPES.find(m=>m[0]===S.magic)||['',''])[1]; if(n){n.hidden=!isMagician();
      n.textContent=!isMagician()?'':L?`${lab}: ${FORCE[L]} Force Points from Resources ${L}, for spells and bonding foci (p. 46). Spend them under Spells and powers.`:`${lab}: Force Points come from your Resources priority (p. 46). Pick it under Priorities.`;}}
    const el=$('fElemLab'); if(el){el.style.display=S.magic==='elemadept'?'':'none'; $('fElement').innerHTML='<option value="">Choose…</option>'+ELEMENTS.map(x=>`<option ${S.element===x?'selected':''}>${x}</option>`).join('');}}
-  $('fRace').innerHTML=Object.keys(RACES).filter(r=>!RACES[r].base||S.optMeta||r===S.race).map(r=>`<option value="${r}" ${r===S.race?'selected':''}>${r}${raceAllowed(r)?'':' (not allowed at this priority)'}</option>`).join('');
-  $('fMagic').innerHTML=MAGIC_TYPES.filter(([v])=>v!=='elemadept'||booksOn().gr||S.magic===v).map(([v,l])=>`<option value="${v}" ${v===S.magic?'selected':''}>${l}${magicAllowed(v)?'':' (needs a different Magic priority)'}</option>`).join('');
+  $('fRace').innerHTML=Object.keys(RACES).filter(r=>!RACES[r].base||S.optMeta||r===S.race).map(r=>`<option value="${r}" ${r===S.race?'selected':''}>${r}${S.established||raceAllowed(r)?'':' (not allowed at this priority)'}</option>`).join('');
+  $('fMagic').innerHTML=MAGIC_TYPES.filter(([v])=>v!=='elemadept'||booksOn().gr||S.magic===v).map(([v,l])=>`<option value="${v}" ${v===S.magic?'selected':''}>${l}${S.established||magicAllowed(v)?'':' (needs a different Magic priority)'}</option>`).join('');
   $('raceTraits').textContent=R().traits;
   $('optMeta').checked=!!S.optMeta; $('optEF').checked=!!S.optEF; $('efBox').hidden=!S.optEF;
   if(S.optEF){const grp=(arr,lab)=>`<optgroup label="${lab}">${arr.map(e=>`<option value="${esc(e[0])}" title="${esc((EF_DESC[e[0]]||[''])[0])}">${esc(e[0])} (${e[2]===e[3]?(e[2]>0?'+':'')+e[2]:(e[2]>0?'+'+e[2]+' to +'+e[3]:e[3]+' to '+e[2])})</option>`).join('')}</optgroup>`;
@@ -3980,7 +3986,7 @@ function render(){
     $('efBody').innerHTML=(S.ef||[]).map((x,i)=>{const d=EFDB[x.n]||{g:'',min:x.v,max:x.v,note:'',edge:x.v>0};const fixed=d.min===d.max;
       return `<tr><td><b>${esc(x.n)}</b> <span class="pg">${esc(d.dpg||'')}</span><div class="mut sm">${esc(d.g)}</div>${d.desc?`<div class="gstat" style="max-width:36rem">${esc(d.desc)}</div>`:''}</td><td>${d.edge?'Edge':'Flaw'}</td><td class="n">${fixed?(efVal(x)>0?'+':'')+efVal(x)+(efVal(x)!==+x.v?' <span class="note">(magically active)</span>':''):d.steps?`<select id="ef_v_${i}" data-ef="${i}" aria-label="${esc(x.n)} value">${d.steps.map(v=>`<option value="${v}" ${+x.v===v?'selected':''}>${v>0?'+':''}${v}</option>`).join('')}</select>`:`<input type="number" id="ef_v_${i}" data-ef="${i}" min="${Math.min(d.min,d.max)}" max="${Math.max(d.min,d.max)}" value="${x.v}" aria-label="${esc(x.n)} value">`}</td><td><input id="ef_t_${i}" data-ef="${i}" data-f="note" value="${esc(x.note||'')}" placeholder="${esc(d.note||'Details (which attribute, skill, allergen…)')}"></td><td><button class="del" data-efdel="${i}" aria-label="Remove ${esc(x.n)}">×</button></td></tr>`;}).join('')||'<tr><td colspan="5" class="note">None picked.</td></tr>';
     const ed=(S.ef||[]).filter(x=>efVal(x)>0).reduce((a,x)=>a+efVal(x),0), fl=(S.ef||[]).filter(x=>efVal(x)<0).reduce((a,x)=>a+efVal(x),0), net=ed+fl;
-    $('efBudget').innerHTML=`<span>Edges <b>+${ed}</b> · Flaws <b>${fl}</b> · <span class="${net?'bad-text':''}">Net <b>${net>0?'+':''}${net}</b> ${net?'(must be 0)':'✓'}</span></span>`;
+    $('efBudget').innerHTML=`<span>Edges <b>+${ed}</b> · Flaws <b>${fl}</b>${S.established?'':` · <span class="${net?'bad-text':''}">Net <b>${net>0?'+':''}${net}</b> ${net?'(must be 0)':'✓'}</span>`}</span>`;
     efPreview();}
   // attributes
   const aBudget=S.prio.attr?ATTR_PTS[S.prio.attr]:0;
@@ -3997,23 +4003,44 @@ function render(){
       int:[RC,CP,mx&&mx.vr2&&mx.pool!=null?`Hacking Pool ${fx('hp',mx.pool)} (VR2 p. 18)`:''],
       wil:[CP,isMagician()?'Resists spell Drain (p. 128)':'']};})();
   window.SR2AFX=AFX;
+  // three ways to show the table (buildMode): creation points, the ratings typed from a sheet, or the ratings with Raise buttons
+  const BM=buildMode(), RT=BM==='play'?advTargets():[], KAV=karmaAvail();
+  {const hd=BM==='new'?'<tr><th>Attribute</th><th class="n">Points</th><th class="n">Race</th><th class="n">Rating</th><th class="n">Max</th></tr>':
+     `<tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th>${BM==='play'?'<th class="n">Raise</th>':''}</tr>`; if($('attrHead').dataset.h!==hd){$('attrHead').innerHTML=hd; $('attrHead').dataset.h=hd;}}
   $('attrBody').innerHTML=ATTRS.map(([k,l])=>{const p=+S.attrs[k]||0;aSpent+=p;const m=R().mod[k]||0;const f=attrFinal(k),mx=attrMax(k);const bad=f>mx||f<1||p<1;
-    const line=(AFX[k]||[]).filter(Boolean).join(' · ');
-    return `<tr><td>${l}${line?`<small class="afx">${line}</small>`:''}</td><td class="n"><input type="number" min="1" max="9" id="a_${k}" data-attr="${k}" value="${p}" aria-label="${l} points"></td><td class="n">${m?(m>0?'+':'')+m:'<span class="note">—</span>'}</td><td class="n big ${bad?'bad-text':''}">${f}${augAttr(k)!==f?` <span class="note">(${augAttr(k)})</span>`:''}</td><td class="n">${mx}</td></tr>`;}).join('');
-  $('attrBudget').innerHTML=budgetHTML('Attribute points',aSpent,aBudget,false,!!S.established);
+    const line=(AFX[k]||[]).filter(Boolean).join(' · '), name=`<td>${l}${line?`<small class="afx">${line}</small>`:''}</td>`;
+    if(BM==='enter'){const cap=Math.floor(mx*1.5), up=advFor('attr',k);
+      return `<tr>${name}<td class="n" data-l="Rating"><input type="number" min="1" max="${cap+6}" id="a_${k}" data-attrr="${k}" value="${f}" aria-label="${l} rating"${f>cap||f<1?' class="bad-text"':''}>${up>f?`<small class="note">raised to ${up} with Karma</small>`:''}</td><td class="n" data-l="Racial max">${mx}</td></tr>`;}
+    if(BM==='play'){const n=attrNow(k), a=augAttr(k), x=RT.find(t=>t.id==='attr:'+k);
+      return `<tr>${name}<td class="n big" data-l="Rating">${a>n?`${a} <span class="note">(natural ${n})</span>`:n}</td><td class="n" data-l="Racial max">${mx}</td><td class="n advb">${x?raiseBtn(x,KAV):''}</td></tr>`;}
+    return `<tr>${name}<td class="n" data-l="Points"><input type="number" min="1" max="9" id="a_${k}" data-attr="${k}" value="${p}" aria-label="${l} points"></td><td class="n" data-l="Race">${m?(m>0?'+':'')+m:'<span class="note">—</span>'}</td><td class="n big ${bad?'bad-text':''}" data-l="Rating">${f}${augAttr(k)!==f?` <span class="note">(${augAttr(k)})</span>`:''}</td><td class="n" data-l="Max">${mx}</td></tr>`;}).join('');
+  {const ab=$('attrBudget'); ab.hidden=!!S.established; ab.innerHTML=S.established?'':budgetHTML('Attribute points',aSpent,aBudget,false,false);
+   const an=$('attrNote'); an.hidden=BM==='new'; an.textContent=BM==='enter'?'Type each rating as it is on the sheet, racial modifiers and Karma raises included. A rating above the racial maximum is fine when it was raised with Karma, up to 1.5 times the maximum (p. 190).':BM==='play'?'A raise costs Good Karma: the new rating, or double above the racial maximum, which needs the GM’s approval (p. 190).':'';
+   if(BM!=='play'){$('attrMsg').hidden=true; $('skMsg').hidden=true;}}
   // skills
   const sBudget=S.prio.skills?SKILL_PTS[S.prio.skills]:0; let sSpent=(S.langs||[]).filter(L=>!L.karma).reduce((a,L)=>a+(+L.rating||0),0);
   // what a skill feeds or caps, one short line, only where it applies (walkthrough item 13a, layout rules 2 and 5). Pages checked
   // 2026-11-25: Combat Pool per attack up to the skill (core p. 84); Control Pool per test up to the skill, rig only (p. 85);
   // core Hacking Pool = Computer + Reaction (p. 85); Magic Pool = Sorcery (p. 85).
   const SKFX=(()=>{let mx=null; try{mx=matrixInfo();}catch(e){} const vcr=gearLevel('body:Vehicle Control Rig');
-    return (sk,i)=>{const cat=(SKILLDB[sk.name]||{}).cat, rr=skillRatings(sk);
+    return (sk,i,noRR)=>{const cat=(SKILLDB[sk.name]||{}).cat, rr=noRR?'':skillRatings(sk);
       if(cat==='Combat'&&sk.name!=='Demolitions') return `Attacks roll its rating; Combat Pool adds up to that many dice (p. 84)${rr?': '+rr:''}`;
       if(cat==='Vehicle'&&vcr) return `With your rig, Control Pool adds up to its rating on a control test (p. 85)${rr?': '+rr:''}`;
       if(sk.name==='Computer'&&mx&&!mx.vr2&&mx.pool!=null) return `Hacking Pool <b data-fx="k:hp">${mx.pool}</b> with Reaction (p. 85)`;
       if(/^Sorcery/.test(sk.name||'')&&isMagician()) return `Magic Pool <b data-fx="k:mp">${bestRating(/^sorcery/i)+powerFoci()}</b> (p. 85)`;
       return '';};})();
-  $('skillBody').innerHTML=S.skills.map((s,i)=>{sSpent+=(+s.rating||0);const over=(+s.rating||0)>6;
+  {const hd=BM==='play'?'<tr><th>Skill</th><th>Ratings</th><th class="n">Raise</th></tr>':`<tr><th>Skill</th><th class="n">${BM==='new'?'Bought':'Rating'}</th><th>Narrowed</th><th>Concentration</th><th>Specialization</th><th>Ratings</th><th></th></tr>`;
+   if($('skHead').dataset.h!==hd){$('skHead').innerHTML=hd; $('skHead').dataset.h=hd;}
+   $('skNote').textContent=BM==='new'?'Rating 6 at most at creation. A concentration drops the general skill by 1 and raises the concentration by 1. A specialization drops the general skill by 2, keeps the concentration at the bought rating, and raises the specialization by 2.':
+     BM==='enter'?'Type each skill at its rating on the sheet: no point budget and no cap of 6 once play has started (p. 43). A concentration or specialization works as at creation: pick it and type the general rating.':
+     'A raise costs Good Karma: 2 × the new rating for a skill, 1.5 × for a concentration, 1 × for a specialization (p. 190). Learn a new skill under Between runs › Karma (p. 191).';
+   $('skBudNote').hidden=!!S.established; $('addSkillRow').hidden=BM==='play'; $('langTbl').inert=BM==='play'; $('addLangRow').hidden=BM==='play'; $('langPlayNote').hidden=BM!=='play';}
+  if(BM==='play'){sSpent=0;
+    const rows=S.skills.filter(s=>s.name).map(s=>{const parts=skillParts(s), btns=parts.map(pt=>{const x=RT.find(t=>t.id===`sk:${s.name}:${pt.part}:${pt.label}`); return x?raiseBtn(x,KAV,parts.length>1?pt.label:''):'';}).join('');
+      const fx=SKFX(s,0,true); return `<tr><td>${esc(s.name)}${fx?`<small class="afx">${fx}</small>`:''}</td><td class="mono small" data-l="Ratings">${esc(skillRatings(s))}</td><td class="n advb"><div class="advbs">${btns}</div></td></tr>`;})
+      .concat(Object.entries(advSkills()).map(([n,r])=>{const x=RT.find(t=>t.id==='ns:'+n); return `<tr><td>${esc(n)}<small class="afx">Learned with Karma</small></td><td class="mono small" data-l="Ratings">${r}</td><td class="n advb">${x?raiseBtn(x,KAV):''}</td></tr>`;}));
+    $('skillBody').innerHTML=rows.join('')||`<tr><td colspan="3" class="note">No skills on the sheet.</td></tr>`;}
+  else $('skillBody').innerHTML=S.skills.map((s,i)=>{sSpent+=(+s.rating||0);const over=!S.established&&(+s.rating||0)>6;
     const known=SKILLDB[s.name]; const nameSel=known?s.name:(s.name||s._otherName?OTHER:'');
     const nameOpts=`<option value="" ${!nameSel?'selected':''}>Choose a skill…</option>`+CATORDER.map(c=>`<optgroup label="${c}">${SKILLS.filter(k=>SKILLDB[k].cat===c).map(k=>`<option ${k===s.name?'selected':''}>${esc(k)}</option>`).join('')}</optgroup>`).join('')+`<option value="${OTHER}" ${nameSel===OTHER?'selected':''}>Other (type it in)</option>`;
     const concs=known?Object.keys(known.concs):[];
@@ -4029,11 +4056,11 @@ function render(){
       } else specField=`<input id="s_s_${i}" aria-label="Specialization" data-sk="${i}" data-f="spec" value="${esc(s.spec)}" placeholder="${esc(sp||'Type it')}" style="width:9.375rem">`;
     }
     return `<tr><td><select id="s_ns_${i}" aria-label="Skill" data-sk="${i}" data-f="nameSel" style="width:10rem">${nameOpts}</select>${nameSel===OTHER?`<input id="s_name_${i}" data-sk="${i}" data-f="name" value="${esc(s.name)}" placeholder="Skill name" style="width:10rem;margin-top:4px">`:''}${(()=>{const t=SKFX(s,i); return t?`<small class="afx">${t}</small>`:'';})()}</td>
-    <td class="n"><input type="number" min="1" max="6" id="s_r_${i}" aria-label="Rating bought" data-sk="${i}" data-f="rating" value="${s.rating||1}" class="${over?'bad-text':''}"></td>
+    <td class="n" data-l="${S.established?'Rating':'Bought'}"><input type="number" min="1" max="${S.established?12:6}" id="s_r_${i}" aria-label="${S.established?'Rating':'Rating bought'}" data-sk="${i}" data-f="rating" value="${s.rating||1}" class="${over?'bad-text':''}"></td>
     <td><select id="s_n_${i}" aria-label="Narrowed" data-sk="${i}" data-f="narrow"><option value="none" ${s.narrow==='none'?'selected':''}>General</option><option value="conc" ${s.narrow==='conc'?'selected':''}>Concentration</option><option value="spec" ${s.narrow==='spec'?'selected':''}>Specialization</option></select></td>
     <td>${concField}</td><td>${specField}</td>
     <td class="mono small">${esc(skillRatings(s))}</td><td><button class="x" data-del="skills" data-i="${i}" aria-label="Remove skill">×</button></td></tr>`;}).join('') || `<tr><td colspan="7" class="note">No skills yet. Add one to start spending points.</td></tr>`;
-  $('skillBudget').innerHTML=budgetHTML('Skill points',sSpent,sBudget,false,!!S.established);
+  {const sb=$('skillBudget'); sb.hidden=!!S.established; sb.innerHTML=S.established?'':budgetHTML('Skill points',sSpent,sBudget,false,false);}
   // magic
   const card=$('magicCard'); card.hidden=S.magic==='none';
   const magicRating=magicNow();
@@ -4176,7 +4203,7 @@ function summary(magicRating,rSpent,rBudget){
   // also(line, step…): a Checklist line that involves a second step names it too, so both steps show it and neither folds
   const also=(x,...st)=>{x.also=st.filter(Boolean); return x;};
   const iss=[]; const nb=!S.established; iss.st='rules'; {const tg=a=>{for(const x of a){if(x&&x.length<3) x[2]=iss.st;} return a;}, P=iss.push, U=iss.unshift; iss.push=function(...a){return P.apply(this,tg(a));}; iss.unshift=function(...a){return U.apply(this,tg(a));};}
-  iss.st='rules'; if(!nb) iss.push(['info','Established runner: creation-only limits (priorities, point totals, Resources, rating 6 and Force 6 caps, starting skills) aren’t checked.']);
+  iss.st='rules'; if(!nb) iss.push(['info','Existing runner: the creation limits (priorities, point totals, Resources, ratings and Force of 6 at most, starting skills) aren’t checked. The other rules are.']);
   const missing=CATS.filter(([c])=>!S.prio[c]).map(([,l])=>l);
   iss.st='prio'; if(nb&&missing.length) iss.push(['warn',`Pick a priority for ${missing.join(', ')}.`]);
   iss.st='id'; if(nb&&S.optEF&&(S.ef||[]).length&&efNet()!==0) iss.push(['bad',`Edges and Flaws add up to ${efNet()>0?'+':''}${efNet()}; with priorities they must net to zero (SRC p. 22).`]);
@@ -4199,7 +4226,10 @@ function summary(magicRating,rSpent,rBudget){
   iss.st='prio'; if(nb&&S.magic==='none'&&S.prio.magic&&['A','B'].includes(S.prio.magic)) iss.push(also(['warn',`Magic ${S.prio.magic} is assigned but the character is mundane. That priority is wasted.`],'id'));
   iss.st='attr'; const aBudget=S.prio.attr?ATTR_PTS[S.prio.attr]:0; const aSpent=ATTRS.reduce((a,[k])=>a+(+S.attrs[k]||0),0);
   if(nb&&aBudget&&aSpent!==aBudget) iss.push([aSpent>aBudget?'bad':'warn',`Attribute points: ${aSpent} of ${aBudget} spent.`]);
-  ATTRS.forEach(([k,l])=>{const f=attrFinal(k);if(f>attrMax(k)) iss.push(['bad',`${l} ${f} is over the racial maximum of ${attrMax(k)}.`]); if(f<1||(+S.attrs[k]||0)<1) iss.push(['bad',`${l} must be at least 1.`]);});
+  ATTRS.forEach(([k,l])=>{const f=attrFinal(k), mx=attrMax(k);
+    if(nb){if(f>mx) iss.push(['bad',`${l} ${f} is over the racial maximum of ${mx}.`]);}
+    else if(f>advFor('attr',k)){if(f>Math.floor(mx*1.5)) iss.push(['warn',`${l} ${f} is past 1.5 × the racial maximum (${Math.floor(mx*1.5)}). The book says GMs should discourage this (p. 190).`]); else if(f>mx) iss.push(['info',`${l} ${f} is above the racial maximum of ${mx}: fine when it was raised with Karma and the GM approved it (p. 190).`]);}
+    if(f<1||(nb&&(+S.attrs[k]||0)<1)) iss.push(['bad',`${l} must be at least 1.`]);});
   ATTRS.forEach(([k,l])=>{const a=advFor('attr',k), mx=attrMax(k); if(a>Math.floor(mx*1.5)) iss.push(['warn',`${l} ${a} is past 1.5 × the racial maximum (${Math.floor(mx*1.5)}). The book says GMs should discourage this (p. 190).`]); else if(a>mx) iss.push(['info',`${l} ${a} is above the racial maximum of ${mx}: needs GM approval and costs double Karma (p. 190).`]);});
   iss.st='skills'; const sBudget=S.prio.skills?SKILL_PTS[S.prio.skills]:0; const sSpent=S.skills.reduce((a,s)=>a+(+s.rating||0),0)+(S.langs||[]).reduce((a,L)=>a+(+L.rating||0),0);
   if(nb&&sBudget&&sSpent!==sBudget) iss.push([sSpent>sBudget?'bad':'warn',`Skill points: ${sSpent} of ${sBudget} spent.`]);
@@ -4322,6 +4352,7 @@ document.addEventListener('input',e=>{
   if(t.dataset&&t.dataset.gstk!==undefined){if(!(+t.value>=1)) return; gunStackSet(+t.dataset.gstk,+t.value); rerenderSoon(t); return;}
   if(t.id==='lifeM'){if(!S.life) return; S.life.m=Math.max(1,Math.floor(+t.value||1)); rerenderSoon(t); return;}
   if(t.dataset.attr){S.attrs[t.dataset.attr]=+t.value;rerenderSoon();return;}
+  if(t.dataset.attrr){const k=t.dataset.attrr; S.attrs[k]=(+t.value||0)-(R().mod[k]||0); rerenderSoon(); return;}
   if(t.dataset.inj){S.inj=S.inj||{}; S.inj[t.dataset.inj]=t.dataset.inj==='note'?t.value:Math.max(0,Math.floor(+t.value||0)); rerenderSoon(t); return;}
   if(t.dataset.sk!==undefined){if(t.tagName==='SELECT') return; const s=S.skills[+t.dataset.sk];s[t.dataset.f]=t.dataset.f==='rating'?+t.value:t.value;rerenderSoon(t);return;}
   if(t.dataset.pw!==undefined){const p=S.powers[+t.dataset.pw];const f=t.dataset.f; if(t.tagName==='SELECT') return; p[f]=['cost','n'].includes(f)?+t.value:t.value;rerenderSoon(t);return;}
@@ -4437,7 +4468,7 @@ let PAYSNAP=null, PAYARM=false, PAYMSG='';
 const gearVal=g=>Math.round((+g.cost||0)*(+g.qty||1));
 function payCheck(){
   const snap=new Map(S.gear.map(g=>[g,[gearVal(g),+g.qty||1]]));
-  if(PAYARM&&PAYSNAP&&PAYSNAP._S===S&&S.established&&$('gPay')&&$('gPay').checked&&S.nuyenNow!==''&&S.nuyenNow!=null){
+  if(PAYARM&&PAYSNAP&&PAYSNAP._S===S&&S.established&&!S.entering&&$('gPay')&&$('gPay').checked&&S.nuyenNow!==''&&S.nuyenNow!=null){
     let before=0,after=0; PAYSNAP.forEach(v=>before+=v[0]); snap.forEach(v=>after+=v[0]); const net=after-before;
     if(net>0){const parts=[]; S.gear.forEach(g=>{const v=snap.get(g), p=PAYSNAP.get(g), nm=(GEARDB[g.key]||{}).n||g.name||'item'; if(!p){if(v[0]>0) parts.push(nm+(v[1]>1?' ×'+v[1]:''));} else if(v[0]>p[0]) parts.push(v[1]>p[1]?`${v[1]-p[1]} more ${nm}`:`${nm} (upgrade)`);});
       const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
