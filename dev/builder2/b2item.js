@@ -169,7 +169,8 @@ function gbSet(g,s,k,from){g.build=g.build||{}; g.buildOwn=g.buildOwn||{}; const
   if(from==='gear'){partFromGear(k); g.buildOwn[s]=true;}
   else if(Array.isArray(from)){const w=S.gear[from[0]]; if(w&&w.build&&w.build[from[1]]===k){delete w.build[from[1]]; if(w.buildOwn) delete w.buildOwn[from[1]];} g.buildOwn[s]=true;}
   else delete g.buildOwn[s];
-  g.build[s]=k; if(!Object.keys(g.buildOwn).length) delete g.buildOwn;}
+  g.build[s]=k; if(!Object.keys(g.buildOwn).length) delete g.buildOwn;
+  if(g.plan&&g.plan[s]===k){delete g.plan[s]; if(!Object.keys(g.plan).length) delete g.plan;}}
 // which loaded ammo a gun can take: tracers need a gun that can fire full auto (FoF p. 51); stun rounds only fit
 // large-bore guns such as shotguns (core p. 241), and the book names no others, so anything else is the GM's call
 function ammoNo(k,g,G){const modes=String((G&&G.w&&G.w[3])||'');
@@ -207,7 +208,7 @@ function gunBuild(g,gi){const G=gunInfo(g); if(!G) return '<p class="note">This 
   const groups=G.slots.map(s=>{const lab=GSLOT[s]||s;
     if(intBy[s]) return grp(s,lab,'built in',`<li class="vck fac"><div class="vck-h"><b>${esc(intBy[s].join(', '))}</b><span class="vck-tag">Built in</span></div></li>`);
     const {out,no}=GB.accFor(o,s); if(!out.length&&!no.length) return '';
-    const cur=B[s]&&out.some(x=>x.k===B[s])?B[s]:'';
+    const cur=B[s]&&out.some(x=>x.k===B[s])?B[s]:'', pl=(g.plan||{})[s];
     const li=(k,j,dis,why,tag)=>{const a=GB.ACC[k]||{}, on=k===cur, id=`ipgb_${gi}_${s}_${j}`, mine=tag==='mine';
       return `<li class="vck ${on?'on':dis?'no':'off'}${mine?' mine':''}"><div class="vck-h"><label><input type="radio" name="ipgb_${gi}_${s}" id="${id}" data-ipgb="${gi}" data-slot="${s}" value="${esc(k)}"${mine?' data-own="1"':''}${on?' checked':''}${dis?' disabled':''}> <b>${esc(GB.accName(k))}</b></label>${mine?'<span class="vck-tag own">Yours</span>':''}<span class="vck-p">${esc(a.pg||'')}</span></div>`+
         `<div class="vck-c">${dis?`<span class="vck-w">${esc(why)}</span>`:on?`<span class="vck-n">On this gun</span>`:mine?`<span class="vck-n">In your gear${(()=>{const n=looseOf(k).reduce((a,[x])=>a+(+x.qty||1),0), st=looseOf(k).every(([x])=>x.at); return ` (${n})${st?' · in the Stash':''} · no cost to fit`;})()}</span>`:`<span class="vck-n">${fmt(GB.accPrice(o,k))}¥${GB.accShort(k)?' · '+esc(GB.accShort(k)):''}</span>`}</div>`+
@@ -221,7 +222,7 @@ function gunBuild(g,gi){const G=gunInfo(g); if(!G) return '<p class="note">This 
         (ask?`<div class="vck-ask" role="alertdialog" aria-label="Move the ${esc(GB.accName(k))}"><p>Take the ${esc(GB.accName(k))} off your ${wn} and fit it here? Nothing is bought; the ${wn} loses it.</p><button type="button" class="primary" data-ipgbyes="${esc(id)}">Move it here</button><button type="button" class="ghost" data-ipgbno>Keep it where it is</button></div>`:'')+`</li>`;}).join('');
     const shop=GBMODE==='all'?out.filter(x=>x.k===cur||!mineK.includes(x.k)).map((x,j)=>li(x.k,j)).join('')+(GBHIDE?'':no.map((x,j)=>li(x.k,'x'+j,1,x.why)).join('')):(cur&&!mineK.includes(cur)?li(cur,'c'):'');
     const list=none+mineK.map((k,j)=>li(k,'m'+j,0,'','mine')).join('')+away+shop;
-    return grp(s,lab,`${cur?GB.accName(cur):'free'}${mineK.length?` · ${mineK.length} yours`:''}${elsewhere.length?` · ${elsewhere.length} on other guns`:''}${GBMODE==='all'?` · ${out.length} fit`:''}`,list);}).join('');
+    return grp(s,lab,`${pl&&pl!==cur?'planned: '+GB.accName(pl)+' (on the Marketplace list) · ':''}${cur?GB.accName(cur):'free'}${mineK.length?` · ${mineK.length} yours`:''}${elsewhere.length?` · ${elsewhere.length} on other guns`:''}${GBMODE==='all'?` · ${out.length} fit`:''}`,list);}).join('');
   const ammos=AMMOS.filter(k=>GEARDB[k]&&bookOn(GEARDB[k].src));
   const ammo=grp('ammo','Loaded ammo',GEARDB[G.am]?GEARDB[G.am].n.replace(/ \(10( rounds)?\)/,''):'',ammos.map((k,j)=>{const it=GEARDB[k], on=k===G.am, why=ammoNo(k,g,G), dis=!!why&&!on; if(dis&&GBHIDE) return '';
     return `<li class="vck ${on?'on':dis?'no':'off'}"><div class="vck-h"><label><input type="radio" name="ipga_${gi}" id="ipga_${gi}_${j}" data-ipga="${gi}" value="${esc(k)}"${on?' checked':''}${dis?' disabled':''}> <b>${esc(it.n.replace(/ \(10( rounds)?\)/,''))}</b></label><span class="vck-p">${esc(pgc(it.pg))}</span></div><div class="vck-c">${why?`<span class="vck-w">${on?'Doesn\u2019t fit this gun. ':''}${esc(why)}</span>`:`<span class="vck-n">${fmt(gv(it.c,0))}¥ per 10 · buy the rounds themselves in the shop</span>`}${ammoFx(k)}</div></li>`;}).join(''));
@@ -619,7 +620,7 @@ document.addEventListener('change',e=>{const t=e.target, P=$i('b2item'); if(!P||
   const sel=sig(t); if(sel) setTimeout(()=>refocus(sel),0);},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&IP.open){e.preventDefault(); close();}});
 // redraw: the wrapped render (window.__sr2.render is the page's own, from before the modules wrapped it); checks use it
-window.SR2IP={open:(gi,sec)=>open(gi==null?deckGi():gi,sec||'built'),close,state:IP,deckGi,kindOf,redraw:()=>render(),gloss:glossApply};
+window.SR2IP={open:(gi,sec)=>open(gi==null?deckGi():gi,sec||'built'),close,setView:v=>{GBMODE=v==='mine'?'mine':'all'; CB_VIEW=GBMODE; if(IP.open) draw();},state:IP,deckGi,kindOf,redraw:()=>render(),gloss:glossApply};
 // a saved runner is drawn once before this module wraps render (page load): draw again now, so the deck row is added and Rigging
 // switches to its summary table (it checks for window.SR2IP)
 try{render();}catch(err){console.error(err);}

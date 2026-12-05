@@ -315,3 +315,25 @@ a.glink{display:inline-flex;align-items:center;min-height:24px}
   .b2vp.b2whysh>.b2pan{border-radius:var(--radius) var(--radius) 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .b2vpan{z-index:61}
 }
+/* custom modifiers (CM, 2026-12-04; rulings T-25): the chip ends the vitals line; changed numbers are amber */
+.b2vrow .b2vcm{display:inline-flex;align-items:center;justify-content:center;min-width:3rem;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted)}
+.b2vrow .b2vcm b{font-family:var(--mono);font-size:var(--t-sm)}
+.b2vrow .b2vcm.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.b2cmv>b,.b2cmv .b2vs>b,b.b2cmv{color:var(--warn)}
+.b2cmtag{background:var(--warn-soft);color:var(--warn)}
+.b2cmf{margin:0 0 12px;border-color:var(--warn)}
+.b2cmf .b2ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
+.b2rh .b2cmto{flex:none;min-height:24px;min-width:24px;margin:-2px 0;padding:0 8px;border:1px solid var(--warn);border-radius:999px;background:var(--warn-soft);color:var(--warn);font:600 var(--t-xs)/1 var(--f-body);letter-spacing:0;text-transform:none}
+.b2cmnote{margin:0 0 8px;padding:8px 12px;border-radius:var(--radius);background:var(--warn-soft);color:var(--warn)}
+.b2cmp .b2r button{flex:none}
+@media (max-width:40em){.b2vrow .b2vcm{min-height:44px}.b2rh .b2cmto{min-height:44px;min-width:44px}.b2cmp button,.b2cmf button{min-height:44px}}
+
+/* Game night › Sheet (2026-12-04): read-only cards; the phone tabs for Attack and Got hit don't apply here */
+body.b2sheet .b2ntabs{display:none}
+.b2shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(18rem,1fr));gap:16px;align-items:start}
+.b2shp .b2r small{color:var(--muted)}
+.b2shn{margin:0 0 12px}
+/* After the session: the totals and the nuyen log, moved from the old Between runs › Karma and Nuyen tabs */
+#b2afBooks{display:none}
+body.b2af #b2afBooks{display:block}
+#b2afBooks #playBooks .grid2{margin-bottom:8px}

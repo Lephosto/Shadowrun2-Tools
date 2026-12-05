@@ -64,7 +64,7 @@ body.b2one #b2stepnav{display:flex;gap:8px;position:sticky;bottom:0;z-index:13;p
 @media (max-width:40em){.b2brt button{min-height:44px}} /* phones: 44px taps (layout rule 6) */
 .b2brt button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
 #sec-between{display:none}
-body.b2bd #sec-between{display:block}
+body.b2bd #sec-play,body.b2bd #sec-stash{display:none!important}
 /* a runner still being made (item 18): step 10 is Save and finish, with Stash and Save and share only */
 body.b2bd.b2cre #sec-between,body.b2bd.b2cre #sec-play{display:none!important}
 body.b2bd.brt-karma #sec-play .brn,body.b2bd.brt-money #sec-play .brk{display:none!important}

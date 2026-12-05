@@ -581,7 +581,7 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
   const r=it.r?Math.min(hi,Math.max(lo,+SH.rate||lo)):undefined, C0=chosen(it,priceAt(it,r),essAt(it,r)), c=C0.c, e=C0.e, bad=over6(it), g0={key:k,cat:k.split(':')[0]}, build=['deck','veh','gun','hb','arm','cb'].includes(kind(g0))||!!DSTAT[k];
   return `<div class="shp-d">`+
     `<div class="shp-dh"><b>${H(it.n)}</b>${owned(k)?'<span class="own">You own one</span>':''}</div>`+
-    `<span class="shp-st">${H(statLine(k,it))}</span>`+
+    `<span class="shp-st">${H(statLine(k,it))}</span>`+tpFold(k,it,r,c)+
     // buying comes first, right under the stat line; the write-up follows, so a long description never pushes Add out of reach
     (mkMode()?mkBuyHTML(k,it,r,c,e,lo,hi):augBlock(k)||(cbPlanned(k)?cbBuyHTML(k):(`<div class="shp-buy">`+
     (it.r&&!bad?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
@@ -641,6 +641,21 @@ function draw(){let p=$('b2shop');
   p.hidden=false; document.body.classList.add('b2shopon'); restore();
   if(fk){const e=p.querySelector(fk); if(e&&document.activeElement!==e) e.focus({preventScroll:true});}
   if(hadQ){const n=$('shopQ'); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){}}}
+// table prices (2026-12-04; rulings T-24): the player sets the price their table uses for this item on this runner, with a note;
+// the book price stays beside it and in the catalogue. A fold, not a popover: it's a small form (popover rule 3).
+function tpFold(k,it,r,c){if(typeof tpOf!=='function') return ''; const rr=it.r?r:'', tp=tpOf(k,rr), book=typeof gv==='function'?gv(it.c,it.r?r:0):c;
+  return (tp?`<span class="shp-tp">Table price ${fmtY(tp.p)} · book ${fmtY(book)}${tp.note?' · '+H(tp.note):''}</span>`:'')+
+   `<details class="shp-tpf"${SH.tpOpen===k?' open':''} data-shoptpd="${H(k)}"><summary>Table price${tp?'':' (your GM’s ruling)'}</summary><div class="shp-tpg"><label for="shopTp">Price at your table, each${it.r?' at '+H(it.r[2]||'Rating')+' '+r:''} (¥)<input id="shopTp" type="number" min="0" step="1" value="${tp?tp.p:''}" placeholder="${book}"></label>`+
+   `<label for="shopTpN">Why (the ruling)<input id="shopTpN" maxlength="80" value="${H(tp?tp.note:'')}" placeholder="GM: uses the SSC table price"></label>`+
+   `<button type="button" class="primary" data-shoptp="${H(k)}" data-r="${H(rr)}">Use this price</button>${tp?`<button type="button" class="ghost" data-shoptpclr="${H(k)}" data-r="${H(rr)}">Back to the book price</button>`:''}</div>`+
+   `<p class="note">On this runner only: nothing in the catalogue or on any other runner changes. Gear already bought keeps what was paid.</p></details>`;}
+document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.dataset&&d.dataset.shoptpd!=null){SH.tpOpen=d.open?d.dataset.shoptpd:null;}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-shoptp],[data-shoptpclr]'); if(!b||!b.closest('#b2shop')) return;
+  const k=b.dataset.shoptp||b.dataset.shoptpclr, r=b.dataset.r, key=typeof tpKey==='function'?tpKey(k,r):k+'|'+r;
+  if(b.dataset.shoptpclr){if(S.tprice) delete S.tprice[key]; SH.msg='Back to the book price on this runner.';}
+  else {const v=Math.round(+((document.getElementById('shopTp')||{}).value)); if(!isFinite(v)||v<0||(document.getElementById('shopTp')||{}).value===''){SH.msg='Type a price of 0 or more first.'; draw(); return;}
+    const d=new Date(); S.tprice=S.tprice&&typeof S.tprice==='object'?S.tprice:{}; S.tprice[key]={p:v,note:String((document.getElementById('shopTpN')||{}).value||'').trim().slice(0,80),d:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}; SH.msg='Table price set on this runner.';}
+  render(); draw(); const f=document.querySelector('#b2shop [data-shoptpd] summary'); if(f) f.focus({preventScroll:true});});
 function open(sect,q){SH.open=true; SH.fopen=false; if(sect&&sect!==SH.sect){SH.ff={}; if(sect==='ware') SH.prevSect=SH.sect;} if(sect) SH.sect=sect; SH.q=q||''; SH.sel=null; SH.msg=''; if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close(); draw(); const f=$('shopQ'); if(f) f.focus();}
 function close(){leaveWork(); SH.open=false; const mkt=SH.to==='market'; SH.to=null; draw(); if(mkt&&typeof render==='function') render(); const b=$(SH.from||'shopOpen')||$('shopOpen'); if(b&&!b.hidden) b.focus();}
 // opened from a Suggested gear card: say it's a suggestion and offer everything in the section (the player, 2026-12-01)

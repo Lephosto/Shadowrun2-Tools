@@ -66,7 +66,8 @@ function rowFrom(x){const it=GEARDB[x.key]; const row={key:x.key,qty:Math.max(1,
 function upIndex(x){let i=+(x.up&&x.up.gi); if(!(S.gear[i]&&S.gear[i].key===x.key)) i=S.gear.findIndex(g=>g.key===x.key); return i;}
 // list prices: the Builder's own pricing on a copy of the sheet, so build-outs and deck options priced by the runner's own deck come out the same as in Gear
 function priceAll(lines){const res=new Map(), keep=S; try{S=clone(keep); syncGear(); const base=new Map();
-    lines.forEach(L=>{const x=L.it; if(x.up&&x.vb){const i=upIndex(x); if(i<0){res.set(L.id,{err:'the vehicle isn’t on this runner'}); return;} const g=S.gear[i]; if(!base.has(i)) base.set(i,(+g.cost||0)*(+g.qty||1)); g.vb=clone(x.vb); delete g.vb.own; res.set(L.id,{upi:i});}
+    lines.forEach(L=>{const x=L.it; if(x.up&&(x.hb||x.gel)&&!x.vb){const i=upIndex(x); if(i<0){res.set(L.id,{err:'it isn’t on this runner any more'}); return;} const g=S.gear[i]; if(!base.has(i)) base.set(i,(+g.cost||0)*(+g.qty||1)); if(x.hb) g.hb=clone(x.hb); if(x.gel) g.gel=true; res.set(L.id,{upi:i}); return;}
+      if(x.up&&x.vb){const i=upIndex(x); if(i<0){res.set(L.id,{err:'the vehicle isn’t on this runner'}); return;} const g=S.gear[i]; if(!base.has(i)) base.set(i,(+g.cost||0)*(+g.qty||1)); g.vb=clone(x.vb); delete g.vb.own; res.set(L.id,{upi:i});}
       else if(x.key&&GEARDB[x.key]){const row=rowFrom(x); S.gear.push(row); res.set(L.id,{row});}
       else if(x.name) res.set(L.id,{list:Math.max(0,Math.round(+x.cost||0)),ess:0,name:String(x.name)});
       else res.set(L.id,{err:'this Builder doesn’t know it'});});
@@ -84,7 +85,7 @@ function openRoll(key,sk){const M=mk(); for(let i=M.log.length-1;i>=0;i--){const
 function lineInfo(L,P,s){const x=L.it, p=P.get(L.id)||{err:'not priced'}, it=x.key?GEARDB[x.key]:null; const o={L,x,it,p,name:p.name||(it?it.n:x.name)||'?',list:p.list||0,ess:p.ess||0};
   o.rec=x.key&&!p.up?avRec(x.key,p.r):null; o.si=o.rec&&o.rec.si?o.rec.si:1; o.street=p.up||!it?o.list:Math.round(o.list*o.si);
   const sk=L.src||srcKey(s); o.sk=sk; o.roll=x.key?openRoll(x.key,sk):null; const kind=p.err?'err':p.up?'up':!it?'own':o.rec?o.rec.k:'none'; o.kind=kind;
-  if(kind==='always'||kind==='pay'||kind==='up'||kind==='own'){o.ready=true; o.status=kind==='up'?'Workshop job on a vehicle you own: no availability roll':kind==='own'?'Your own line: no availability roll':avText(o.rec);}
+  if(kind==='always'||kind==='pay'||kind==='up'||kind==='own'){o.ready=true; o.status=kind==='up'?'Workshop job on something you own: no availability roll':kind==='own'?'Your own line: no availability roll':avText(o.rec);}
   else if(o.roll){o.ready=o.roll.k>0||o.roll.kind==='gmok'; o.status=o.roll.kind==='gmok'?'The GM says it’s available ('+o.roll.d+')':o.roll.k>0?`Found by ${o.roll.who}: about ${o.roll.time}, rolled ${o.roll.d}`:`Not available from ${o.roll.who} right now (rolled ${o.roll.d})`;
     if(o.roll.neg){o.street=Math.max(0,Math.round(o.street*(1-0.05*o.roll.neg.net)));}}
   else if(kind==='ok'&&o.rec.tn!=null){const S2=srcSkill(s); o.tn=o.rec.tn+(S2?S2.tn:0)+(mk().rate&&it&&it.r&&!o.rec.rated?Math.floor((+p.r||0)/2):0); o.dice=S2?S2.r:0; o.odds=S2?odds(o.tn,o.dice):0; o.status=`Needs a roll: ${avText(o.rec)}`;}
@@ -107,7 +108,7 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
     const act=o.roll&&!o.ready?`<button type="button" class="ghost" data-mka="retry" data-id="${c.id}">The GM allows a new try</button>`:o.gmonly&&!o.roll?`<button type="button" class="ghost" data-mka="gmok" data-id="${c.id}">The GM says it’s available</button>`:'';
     const own=o.x.key?S.gear.filter(g=>g.key===o.x.key).reduce((a,g)=>a+(+g.qty||1),0):0, addon=o.x.key&&typeof GB!=='undefined'&&GB.ACC&&GB.ACC[o.x.key];
     const tick=o.ready?`<label class="mksel"><input type="checkbox" data-mksel="${c.id}" ${c.skip?'':'checked'} aria-label="Buy ${esc(o.name)}"></label>`:'<span class="mksel"></span>';
-    return `<div class="mkline${o.ready?' ok':o.roll?' no':''}${c.skip?' off':''}" data-mkline="${c.id}">${tick}<div class="mkname"><b>${esc(o.name)}</b>${o.x.key&&typeof DESC!=='undefined'&&DESC[o.x.key]?`<span class="mkdesc">${esc(DESC[o.x.key][0])}</span>`:''}<small>${esc([o.it?o.it.pg||'':'',c.from||''].filter(Boolean).join(' · '))}</small>${own?`<small class="mkown">Already on the sheet: ${own}</small>`:''}${addon?'<small class="mkown">Gun add-on: it arrives loose; fit it with Fit to on its Gear row (no extra cost).</small>':''}</div>
+    return `<div class="mkline${o.ready?' ok':o.roll?' no':''}${c.skip?' off':''}" data-mkline="${c.id}">${tick}<div class="mkname"><b>${esc(o.name)}</b>${o.x.want?`<span class="b2tag mkwant">${o.x.up?'Workshop job':'Wanted'} for ${esc(o.x.want.host||'')}</span>`:''}${o.x.key&&typeof tpOf==='function'&&tpOf(o.x.key,o.x.r!=null?o.x.r:(o.it&&o.it.r?o.it.r[0]:''))?`<span class="b2tag mktp">Table price</span>`:''}${o.x.key&&typeof DESC!=='undefined'&&DESC[o.x.key]?`<span class="mkdesc">${esc(DESC[o.x.key][0])}</span>`:''}<small>${esc([o.it?o.it.pg||'':'',c.from||''].filter(Boolean).join(' · '))}</small>${own?`<small class="mkown">Already on the sheet: ${own}</small>`:''}${addon?'<small class="mkown">Gun add-on: it arrives loose; fit it with Fit to on its Gear row (no extra cost).</small>':''}</div>
       <div class="mkrest"><div class="mkctl">${r}${q}</div>
       <div class="mknums"><span><small>List</small><b>${fmt(o.list)}¥</b></span><span><small>Street ×</small><b>${o.p.up||!o.it?'—':String(o.si).replace(/^0\./,'.')}</b></span><span><small>Price</small><b class="mkprice">${fmt(o.street)}¥</b></span>${o.tn!=null&&!o.roll?`<span><small>TN · odds</small><b>${o.tn} · ${pct(o.odds)}</b></span>`:''}</div>
       <div class="mkstat"><span>${esc(o.status)}</span>${o.roll&&o.roll.neg?`<small>Haggled: ${o.roll.neg.net>0?'you won by '+o.roll.neg.net+', −'+5*o.roll.neg.net+'%':o.roll.neg.net<0?'they won by '+(-o.roll.neg.net)+', +'+(-5*o.roll.neg.net)+'%':'even, no change'}</small>`:''}${act}</div></div>
@@ -126,7 +127,7 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
       <button type="button" class="primary mkbuy" data-mka="buy" ${!ready.length||have==null||cost>have?'disabled':''}>Buy ${ready.length} line${ready.length===1?'':'s'} · ${fmt(cost)}¥</button>
       <small class="note">Buy each line once it turns up; untick a line to leave it for later. Logged in the nuyen log; Undo is under History.</small>
       <details class="mkfree"><summary>Add without paying (loot, a gift)</summary><label class="b2f"><span class="b2k">Where it came from</span><input data-mkt="freeNote" value="${esc(M.freeNote||'')}" placeholder="Off the guards on last night’s run"></label>
-        <button type="button" class="ghost" data-mka="free" ${rows.length?'':'disabled'}>Add all ${rows.length} line${rows.length===1?'':'s'} free</button><small class="note">No rolls and no money; the History shows where it came from.</small></details></section>`;
+        <button type="button" class="ghost" data-mka="free" ${rows.length?'':'disabled'}>Add all ${rows.length} line${rows.length===1?'':'s'} free</button><small class="note">No rolls and no money; the History shows where it came from.</small></details>${tpHTML()}</section>`;
   const main=`<section class="b2pan mkcart" aria-labelledby="mkT"><div class="b2h mkhd"><h2 id="mkT">Shopping list <span class="pg">core p. 184–185</span></h2><span class="note">${rows.length} line${rows.length===1?'':'s'}</span><button type="button" class="primary" id="mkShop" data-mka="shop">Browse the shop</button></div>
       <p class="note mkhow">Find gear in the shop (sections, filters and what each item does) and put it on this list, or send it from the Gear Locker. ${lockerLink()}</p>
       <div class="mkadd"><label class="b2f mkgrow"><span class="b2k">Add by name</span><input list="mkNames" data-mkt="addName" value="${esc(M.addName||'')}" placeholder="Trauma patch, smartlink, ammo…"></label><button type="button" class="ghost" data-mka="addname">Add</button>
@@ -204,6 +205,10 @@ function histPush(note,amt,before){const M=mk(); const h={id:uid(),d:day(),note,
 function nyPush(amt,note,hid){S.nyLog=S.nyLog||[]; S.nyLog.push({d:day(),amt,note,mk:hid});}
 function act(a,id){const M=mk(); M.msg=''; const s=curSrc();
   if(a==='shop'){if(window.SR2SHOP&&SR2SHOP.openMarket) SR2SHOP.openMarket(); return;}
+  if(a==='creshop'){if(window.SR2SHOP&&SR2SHOP.open) SR2SHOP.open(); return;}
+  if(a==='tpdel'){if(S.tprice&&id) delete S.tprice[id]; M.tpAsk=false; render(); return;}
+  if(a==='tpall'){M.tpAsk=!M.tpAsk; M_FOCUS=M.tpAsk?'[data-mka="tpallyes"]':'[data-mka="tpall"]'; render(); const f=document.querySelector('#b2market '+M_FOCUS); if(f) f.focus(); return;}
+  if(a==='tpallyes'){S.tprice={}; M.tpAsk=false; M.msg='Back to book prices: every table price on this runner is cleared.'; render(); return;}
   if(a==='rm'){M.cart=M.cart.filter(c=>c.id!==id);}
   else if(a==='addname'){const t=String(M.addName||'').trim().toLowerCase(); const k=Object.keys(GEARDB).find(k=>GEARDB[k]&&GEARDB[k].n.toLowerCase()===t&&itemVisible(GEARDB[k])&&!GEARDB[k].legacy)||Object.keys(GEARDB).find(k=>GEARDB[k]&&GEARDB[k].n.toLowerCase().startsWith(t)&&t.length>2&&itemVisible(GEARDB[k])&&!GEARDB[k].legacy);
     if(!k) M.msg='No item by that name in the books in play.'; else {addItems([{key:k,qty:1}],'added by name'); M.addName='';}}
@@ -255,11 +260,23 @@ function bind(){if(BOUND) return; BOUND=true; const root=()=>document.getElement
     else if(d.mkfp!=null){if(t.checked) M.f.pick[d.mkfp]=1; else delete M.f.pick[d.mkfp];} else if(d.mkfq!=null) M.f.pick[d.mkfq]=Math.max(1,Math.round(+t.value||1));
     else if(d.mkfs) M.f[d.mkfs]=t.value; else if(d.mkfc) M.f[d.mkfc]=t.checked; else return;
     render();});}
-function draw(){const R=document.getElementById('b2market'); const tb=document.querySelector('#b2tabs [data-tab="market"]'); if(tb) tb.hidden=!S.established;
-  if(!R) return; const on=document.body.classList.contains('b2mk'); if(!on) return; if(!S.established){R.innerHTML='<p class="note">The Marketplace is for established runners: tick Established on the Build tab first. While building, gear is bought at list price from Resources.</p>'; return;}
+let M_FOCUS=null;
+function draw(){const R=document.getElementById('b2market'); const tb=document.querySelector('#b2tabs [data-tab="market"]'); if(tb) tb.hidden=false;
+  if(!R) return; const on=document.body.classList.contains('b2mk'); if(!on) return; if(!S.established){bind(); const o=new Set([...R.querySelectorAll('details')].filter(d=>d.open).map(d=>d.className)); R.innerHTML=creHTML(); R.querySelectorAll('details').forEach(d=>{if(o.has(d.className)) d.open=true;}); const f=M_FOCUS&&R.querySelector(M_FOCUS); if(f) f.focus(); M_FOCUS=null; return;}
   bind(); const a=document.activeElement, keep=a&&R.contains(a)?(a.dataset&&Object.keys(a.dataset).map(k=>k+'='+a.dataset[k]).join('&')):null, pos=a&&typeof a.selectionStart==='number'?a.selectionStart:null;
   const openD=new Set([...R.querySelectorAll('details')].filter(d=>d.open).map(d=>d.className)), shutD=new Set([...R.querySelectorAll('details')].filter(d=>!d.open).map(d=>d.className));
   R.innerHTML=html(); R.querySelectorAll('details').forEach(d=>{if(openD.has(d.className)) d.open=true; else if(shutD.has(d.className)) d.open=false;});
   if(keep){const sel='['+keep.split('&').map(p=>{const [k,v]=p.split('='); return 'data-'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+'="'+v+'"';}).join('][')+']'; const el=R.querySelector(sel); if(el){el.focus(); try{if(pos!=null&&el.setSelectionRange) el.setSelectionRange(pos,pos);}catch(e){}}}}
+// table prices on this runner (T-24): the list, with the book price beside each; "Back to book prices" for a move to another table
+function tpHTML(){const T=S.tprice&&typeof S.tprice==='object'?S.tprice:{}, K=Object.keys(T).filter(k=>T[k]&&isFinite(+T[k].p)); const M=mk();
+  const rows=K.map(k=>{const [key,r]=k.split('|'), it=GEARDB[key]; if(!it) return ''; const book=typeof gv==='function'?gv(it.c,r===''?0:+r):0;
+    return `<div class="mktpr"><span><b>${esc(it.n)}${r!==''?' '+esc((it.r||[])[2]||'Rating')+' '+esc(r):''}</b><small>table ${fmt(T[k].p)}¥ · book ${fmt(book)}¥${T[k].note?' · '+esc(T[k].note):''}${T[k].d?' · '+esc(T[k].d):''}</small></span><button type="button" class="ghost" data-mka="tpdel" data-id="${esc(k)}" aria-label="Back to the book price for ${esc(it.n)}">Book price</button></div>`;}).join('');
+  return `<details class="mktpd"${K.length?'':''}><summary>Table prices on this runner${K.length?' ('+K.length+')':''}</summary><p class="note">A price your table uses instead of the book’s, usually after a GM ruling. Set one from an item in the shop (Table price, under its price). It stays on this runner only; nothing in the catalogue changes.</p>${rows||'<p class="note">None set: every price is the book’s.</p>'}
+   ${K.length?`<div class="b2row"><button type="button" class="ghost" data-mka="tpall" aria-expanded="${!!M.tpAsk}">Back to book prices</button></div>${M.tpAsk?`<div class="mkask" role="alertdialog" aria-label="Back to book prices"><p>Clear all ${K.length} table price${K.length>1?'s':''} on this runner, for a move to another table? What you already own keeps what you paid.</p><button type="button" class="primary" data-mka="tpallyes">Clear them</button><button type="button" class="ghost" data-mka="tpall">Keep them</button></div>`:''}`:''}</details>`;}
+// a runner still being made: the same shop at list price, paid from Resources (core p. 46); availability doesn't apply yet
+function creHTML(){const c=S._calc||{}, left=c.resLeft!=null?c.resLeft:null, M=mk();
+  return `<div class="mkcre"><section class="b2pan"><div class="b2h"><h3>Marketplace: creation</h3><span class="note">list prices from Resources</span></div>
+   <p class="note">While a runner is being made, gear is bought at list price from Resources, with no availability rolls and ratings of 6 at most (core p. 46). Once the runner is in play, this page finds things through fixers and contacts, at street price from nuyen on hand (core p. 184–185).</p>
+   ${left!=null?`<p class="mkcrel">Resources left: <b>${fmt(left)}¥</b></p>`:''}<div class="b2row"><button type="button" class="primary" data-mka="creshop">Open the shop</button></div>${M.msg?`<p class="note" role="status">${esc(M.msg)}</p>`:''}${tpHTML()}</section></div>`;}
 window.SR2MK={draw,fromSend,addItems,priceAll,avRec,avLine,CTTRADE,mk};
 })();

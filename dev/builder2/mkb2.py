@@ -10,7 +10,8 @@ mjs=open('builder2/b2market.js').read()  # the Marketplace tab (2026-11-23), wit
 if mjs.count('/*AVAIL*/{}')!=1: sys.exit('b2market.js: AVAIL placeholder not found once')
 js+='\n'+mjs.replace('/*AVAIL*/{}',open('gear/avail_data.json').read().strip()); css+='\n'+open('builder2/b2market.css').read()
 js+='\n'+open('builder2/b2prog.js').read(); css+='\n'+open('builder2/b2prog.css').read()  # the Progression tab (2026-12-04): every Good Karma spend in one place
-js+='\n'+open('builder2/b2item.js').read(); css+='\n'+open('builder2/b2item.css').read()  # one home for each item, stage 1: decks (2026-11-24)
+js+='\n'+open('builder2/b2item.js').read(); css+='\n'+open('builder2/b2item.css').read()
+js+='\n'+open('builder2/b2work.js').read(); css+='\n'+open('builder2/b2work.css').read()  # the Workshop tab (2026-12-04): fit, swap and remove parts on what the runner owns  # one home for each item, stage 1: decks (2026-11-24)
 import os as _os
 # Gear shop prototype (walkthrough item 17): only the preview builds, SHOP=A (docked) or SHOP=B (wide); normal builds leave it out
 _SHOP=_os.environ.get('SHOP','B')  # Shop A retired 2026-11-28; B is the Builder's gear shop

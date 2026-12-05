@@ -530,7 +530,7 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
 
 
       <section class="card ses" id="sec-play" data-step="between" data-jump="In play">
-        <h2>In play</h2>
+        <h2>Ammo and injuries</h2>
         <div class="budget" id="kaBudget" hidden></div>
         <div class="grid2">
           <div><h3>Physical</h3><div class="track" id="trkPhys"></div></div>
@@ -542,6 +542,7 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
           <div class="injg" id="injFields"></div>
           <label for="injNote">Other lasting damage (a lost limb or eye, a failing transplant)<input id="injNote" data-inj="note" placeholder="e.g. right arm mangled, cyberarm fitted"></label>
         </details>
+        <div id="playBooks">
         <div class="grid2">
           <label for="kEarned">Good Karma earned<input id="kEarned" type="number" min="0"></label>
           <label for="kSpent">Other Karma spent<input id="kSpent" type="number" min="0"></label>
@@ -552,10 +553,10 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
         <p class="note">Log a run payout or a purchase. Nuyen on hand updates, and × undoes an entry.</p>
         <div class="picker"><label for="nyAmt">Amount (¥)<input id="nyAmt" type="number" min="0" step="1" style="width:8rem" placeholder="50000"></label><label for="nyNote" class="grow">For<input id="nyNote" placeholder="Run payout, shopping list…"></label><span style="display:flex;gap:8px"><button id="nyAdd" class="primary">Add</button><button class="primary" id="nySpend">Spend</button></span></div>
         <div class="tbl"><table><thead><tr><th>Date</th><th>For</th><th class="n">¥</th><th></th></tr></thead><tbody id="nyLog"></tbody></table></div>
+        </div>
         <h3>Ammo <span class="pg">p. 95</span></h3>
         <p class="note">Bought ammo is the pool. Loading the gun or filling clips takes rounds from it, and firing uses them up. Raise the ammo quantity in the gear list when you buy more.</p>
         <div id="ammoTrack"></div>
-        <p class="note brk" id="kaToPg">Good Karma is spent in Progression: raises, new skills and languages, spell Force, foci and initiation. <button type="button" class="ghost" data-pggo="">Open Progression</button></p>
         <label for="fNotes">Notes<textarea id="fNotes" rows="4" placeholder="Background, gear notes, GM rulings"></textarea></label>
       </section>
 
@@ -563,7 +564,7 @@ small{font-size:var(--t-xs)} /* the browser's own 'smaller' lands between the si
       <section id="sec-prog" class="pgwrap" aria-label="Progression">
         <nav class="pgnav" id="pgNav" aria-label="Progression sections"></nav>
         <div class="pgmain">
-          <div class="pgtop"><div class="budget" id="pgBudget"></div><p class="note" id="pgMsg" role="status" hidden></p></div>
+          <div class="pgtop"><div class="budget" id="pgBudget"></div><p class="note" id="pgMsg" role="status" hidden></p><p class="note pgtry" id="pgTry"></p></div>
           <p class="note">Every choice shows its cost and what it changes before you take it. A choice that breaks a rule opens a box under its row: with the GM's OK it goes ahead, logged with the note. Lower takes back that row's latest raise and returns its Karma.</p>
           <section class="card" id="pg-attr"><h2>Attributes <span class="pg">p. 190</span></h2>
             <p class="note">A point costs the new rating. Above the racial maximum it costs double and needs the GM's OK; past 1.5 × the maximum, the book asks GMs to discourage it.</p>
@@ -1294,7 +1295,10 @@ function spareOK(k){const it=GEARDB[k]; return !!it&&!it.managed&&!it.legacy&&(i
 function spareKey(k){const sk='spare:'+k, it=GEARDB[k]; if(!GEARDB[sk]&&it) GEARDB[sk]={n:it.n+' (spare, not installed)',c:it.c,r:it.r,e:0,cat:it.cat,src:it.src,pg:it.pg,s:'Not installed: no Essence, Body Index or effects until it is',legacy:true,spareOf:k}; return sk;}
 function gelOK(it){return !!it&&it.cat==='armor'&&/^\+?\d+\/\+?\d+/.test(it.s||'')&&!/Hardened/.test(it.s||'');}
 const KEYFIX={'elec:BattleTac Master Unit':'elec:Tacticom Master Unit','elec:BattleTac Portable Master Unit':'elec:Tacticom Portable Master Unit','elec:BattleTac Personal Comm Unit':'elec:Tacticom Personal Comm Unit'}; // FoF p. 58 units are the Phillips Tacticom, not BattleTac
-function syncGear(){S.gear.forEach(g=>{if(g&&KEYFIX[g.key]) g.key=KEYFIX[g.key]; if(g&&/^spare:/.test(g.key||'')) spareKey(g.key.slice(6));}); vehSync(); gunSplit(); if(typeof cbSync==='function') cbSync(); deckEnforce(); S.gear.forEach(g=>{const it=g.key&&GEARDB[g.key]; if(!it) return; if(WSTAT[g.key]) migrateAcc(g); const r=it.r?Math.min(it.r[1],Math.max(it.r[0],+g.r||it.r[0])):0; g.r=it.r?r:undefined; g.cat=it.cat; g.name=it.n+(it.r?` (${it.r[2]} ${r})`:''); g.cost=gv(it.c,r); g.ess=+gv(it.e,r)||0;
+// table prices (2026-12-04; rulings T-24): set by the player on this runner, usually after a GM ruling; the book price stays in the catalogue
+function tpKey(k,r){return k+'|'+(r==null||r===''?'':+r);}
+function tpOf(k,r){const T=S&&S.tprice; if(!T||typeof T!=='object') return null; const x=T[tpKey(k,r)]; return x&&isFinite(+x.p)&&+x.p>=0?{p:+x.p,note:x.note||'',d:x.d||''}:null;}
+function syncGear(){S.gear.forEach(g=>{if(g&&KEYFIX[g.key]) g.key=KEYFIX[g.key]; if(g&&/^spare:/.test(g.key||'')) spareKey(g.key.slice(6));}); vehSync(); gunSplit(); if(typeof cbSync==='function') cbSync(); deckEnforce(); S.gear.forEach(g=>{const it=g.key&&GEARDB[g.key]; if(!it) return; if(WSTAT[g.key]) migrateAcc(g); const r=it.r?Math.min(it.r[1],Math.max(it.r[0],+g.r||it.r[0])):0; g.r=it.r?r:undefined; g.cat=it.cat; g.name=it.n+(it.r?` (${it.r[2]} ${r})`:''); g.cost=gv(it.c,r); g.ess=+gv(it.e,r)||0; {const tp=tpOf(g.key,it.r?r:''); if(tp){g.cost=tp.p; g.tp=true;} else delete g.tp;}
   if(MUSCLE_CY[g.key]&&r){const n=muscleN(g); g.cyN=n; if(n>0){const f=Math.max(0,1-.2*n); g.cost=r*Math.ceil(gv(it.c,r)/r*f-1e-9); if(g.ess>0) g.ess=r*Math.ceil(g.ess/r*f*100-1e-9)/100;}}
   if(it.bi!=null){g.bi=+gv(it.bi,r)||0; if(g.cultured&&!it.neural){g.bi=Math.round(g.bi*.75*1000)/1000; g.cost*=4;} g.ess=0;}
   else if(g.grade&&g.grade!=='std'&&CYBER_GRADES[g.grade]&&gradeable(it)){const G=CYBER_GRADES[g.grade]; g.cost=g.cost*G[2]; if(g.ess>0) g.ess=Math.max(.05,Math.ceil(g.ess*G[1]*100-1e-9)/100); g.name+=' · '+G[0];}
@@ -4837,6 +4841,9 @@ function gearImport(p){const added=[],skipped=[],byIx={},links=[],upd=[]; const 
       if(!t&&!(x.up.cid&&x.up.cid!=='b:'+S.id)) t=S.gear.find(g=>g.key===x.key)||null;
       if(!t){skipped.push(`work on ${x.up.who||'another runner'}’s ${it?it.n:'vehicle'} (open that runner, or buy the vehicle first)`); return;}
       t.vb=JSON.parse(JSON.stringify(x.vb)); delete t.vb.own; upd.push(t); added.push((it?it.n:'Vehicle')+': new work'); return;}
+    // Workshop work on something the runner owns (2026-12-04): options on an implant, gel packs on armor
+    if(x&&x.key&&x.up&&(x.hb||x.gel)){const it=GEARDB[x.key]; let t=S.gear[+x.up.gi]; if(!(t&&t.key===x.key)) t=S.gear.find(g=>g.key===x.key)||null; if(!t){skipped.push(`work on ${it?it.n:'an item'} the runner no longer has`); return;}
+      if(x.hb) t.hb=JSON.parse(JSON.stringify(x.hb)); if(x.gel) t.gel=true; upd.push(t); added.push((it?it.n:'Item')+': new work'); return;}
     if(x&&x.key){const it=GEARDB[x.key]; if(!it){skipped.push(String(x.key).split(':').slice(1).join(':'));return;}
       const row={key:x.key,qty:Math.max(1,Math.min(9999,Math.floor(+x.qty||1)))}; if(x.r!=null&&isFinite(+x.r)) row.r=+x.r;
       if(x.build&&typeof x.build==='object') row.build=JSON.parse(JSON.stringify(x.build));

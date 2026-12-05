@@ -74,6 +74,8 @@ function pgDraw(){const wrap=$('b2prog'); const tb=document.querySelector('#b2ta
   const T=advTargets(), av=karmaAvail(), f=document.activeElement, fk=f&&wrap.contains(f)?(f.id||[...f.attributes].filter(a=>/^data-pg/.test(a.name)).map(a=>a.name+'='+a.value).join('|')):'';
   $('pgBudget').innerHTML=pgBudgetHTML();
   {const m=$('pgMsg'); m.textContent=PG.msg||''; m.hidden=!PG.msg;}
+  // Practice, idea 1 (2026-12-04; page plan): try a spend on a copy first, with the practice session the Builder already has
+  {const t=$('pgTry'); if(t) t.innerHTML=(()=>{const on=window.SR2B2&&SR2B2.practicing&&SR2B2.practicing(); return on?'Practice session: what you change here is undone when you end practice, unless you keep it.':'Not sure yet? <button type="button" class="ghost" data-b2a="prac">Try it first</button> starts a practice session: change things, roll with them on Game night, then end practice to put the runner back.';})();}
   // attributes
   $('pgAttrBody').innerHTML=ATTRS.map(([k,l])=>{const x=T.find(t=>t.id==='attr:'+k), n=attrNow(k), a=augAttr(k), mx=attrMax(k);
     const far=x&&/past 1\.5/.test(x.label), over=x&&(far||/above racial max/.test(x.label)), short=x&&x.cost>av, to=x?(x.label.match(/→ (\d+)/)||[])[1]:'';

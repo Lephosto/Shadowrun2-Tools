@@ -1,0 +1,45 @@
+/* Workshop tab (2026-12-04; rulings T-26): the list of what the runner owns, then one item's build-out at full width */
+#b2work{display:none}
+body.b2wk #b2work{display:block}
+body.b2wk .layout,body.b2wk .sesnote,body.b2wk .mbar,body.b2wk #b2gv{display:none!important}
+#b2work .wktop .b2h{flex-wrap:wrap;gap:8px}
+#b2work .wkf{display:inline-flex;gap:4px}
+#b2work .wkf button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand);font-weight:600}
+#b2work .wkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:16px;align-items:start}
+#b2work .wkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+#b2work .wkrow:first-of-type{border-top:0}
+#b2work .wkrow>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#b2work .wkrow small{color:var(--muted)}
+#b2work .wkpl,#b2market .mkwant{background:var(--warn-soft);color:var(--warn)}
+#b2work .wkbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+#b2work .wkplan{color:var(--warn)}
+#b2work #b2item.ip-inline{position:static!important;inset:auto!important;width:auto!important;max-width:none;height:auto!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;z-index:auto!important;overflow:visible!important;transform:none!important}
+#b2work #b2item.ip-inline .ipx{display:none}
+body.b2wkwork #b2ipscrim{display:none!important}
+#b2work #b2item.ip-inline #ipHead>*,#b2work #b2item.ip-inline #ipBody>:not(:is(.ipvb,.ipgb,.iphb,.iparm,.ipcb)),#b2work #b2item.ip-inline #ipFoot>*,#b2work #b2item.ip-inline .ipnote{max-width:44rem}
+@media (min-width:60em){
+  #b2work .ip-inline :is(#deckCard,.ipvb,.ipgb,.iphb,.iparm,.ipcb){display:grid!important;grid-template-columns:minmax(18rem,24rem) minmax(0,1fr);gap:0 24px;align-items:start}
+  #b2work .ip-inline :is(#deckCard,.ipvb,.ipgb,.iphb,.iparm,.ipcb)>:not(.ipcol-side):not(.ipcol-main){grid-column:1/-1}
+  #b2work .ip-inline .ipcol-side{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;max-height:calc(100vh - 8rem);overflow:auto}
+  #b2work .ip-inline .ipcol-side>*{margin-block:0}
+  #b2work .ip-inline .ipcol-main{display:block;min-width:0}
+  #b2work .ip-inline .vcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(18rem,1fr));gap:8px}
+}
+@media (max-width:40em){#b2work .wkrow button,#b2work .wkf button,#b2work .wkbar button{min-height:44px}#b2work .wkgrid{grid-template-columns:1fr}}
+/* Marketplace: creation mode and table prices */
+#b2market .mkcre{max-width:56rem}
+#b2market .mktp{background:var(--accent-soft);color:var(--accent)}
+#b2market .mktpd{margin-top:12px}
+#b2market .mktpr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+#b2market .mktpr>span{display:flex;flex-direction:column;gap:4px}
+#b2market .mktpr small{color:var(--muted)}
+#b2market .mkask{margin-top:8px;padding:12px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-soft)}
+#b2market .mkask button{margin-right:8px}
+@media (max-width:40em){#b2market .mktpr button,#b2market .mkask button{min-height:44px}}
+/* the panel is inline here, so the page keeps its full width (the docked panel's room is for the other pages) */
+@media (min-width:40.0625em){body.b2wkwork.b2ip{padding-right:0}}
+
+/* the build-out's own Mine only / Everything that fits follows the Workshop's filter, so it hides here (one control per setting) */
+#b2work .ip-inline .vseg:has([data-ipgbm]),#b2work .ip-inline .vseg:has([data-cbview]){display:none}
+#b2work .wktry,#b2prog .pgtry{margin:8px 0 0}
+@media (max-width:40em){#b2work .wktry button,#b2prog .pgtry button{min-height:44px}}

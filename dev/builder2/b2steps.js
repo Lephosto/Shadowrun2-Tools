@@ -27,7 +27,7 @@ const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const H=s=>esc(String(s));
 const mqWide=window.matchMedia('(min-width:56.3125em)');
 const wide=()=>mqWide.matches;
-const onBuild=()=>{const c=document.body.classList; return !c.contains('b2gn')&&!c.contains('b2af')&&!c.contains('b2mk');};
+const onBuild=()=>{const c=document.body.classList; return !c.contains('b2gn')&&!c.contains('b2af')&&!c.contains('b2mk')&&!c.contains('b2pg')&&!c.contains('b2wk');};
 const reduced=()=>window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cssPx=n=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n))||0;
 const runner=()=>!!S.established;
@@ -228,8 +228,8 @@ function finish(){const n=leftLines().length; if(!finReady()) return;
   afterFinish();}
 function doneEntering(){S.entering=false; if(typeof establish==='function') establish(true); afterFinish();}
 // after finishing: stay on Between runs, now with its Karma, nuyen, Stash and Save and share tabs
-function afterFinish(){Q.cur='between'; Q.brt='karma'; setWork('between'); keepQ(); render();
-  const b=$('sec-between'); if(b&&b.offsetParent!==null) b.scrollIntoView({block:'start'});
+function afterFinish(){Q.cur='between'; setWork('between'); keepQ(); render();
+  const b=$('sec-export'); if(b&&b.offsetParent!==null) b.scrollIntoView({block:'start'});
   const h=b&&b.querySelector('h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}}
 // ---------- in play: the build locks, with a logged GM correction ----------
 let FIX=null;   // {snap,note} while a correction is open
@@ -272,7 +272,6 @@ function runnerPass(build){const on=build&&runner();
   document.body.classList.toggle('b2run',on);
   const bt=document.querySelector('#b2tabs [data-tab="build"]'); if(bt&&bt.textContent!=='Build') bt.textContent='Build';
   // every card has a title: on the Build tab the In play card is named for the tab it shows
-  const h=document.querySelector('#sec-play>h2'); if(h) h.textContent=build?(Q.brt==='money'?'Nuyen, ammo and damage':'Karma'):'In play';
   // the Karma card's budget line shows where Karma is spent: Between runs › Karma
   {const kb=$('kaBudget'); if(kb) kb.hidden=!(build&&(runner()||played())&&Q.brt==='karma');}
   if(!runner()&&FIX) FIX=null; window.B2FIX=!!FIX;
@@ -286,9 +285,9 @@ function update(){if(busy) return; busy=true; try{
   b.classList.toggle('b2bd',build); b.classList.toggle('b2one',one);
   {const sid=(S&&S.id)||''; if(Q.sid!==sid){Q.sid=sid; Q.left=[]; Q.shut=[]; Q.work=cur(); keepQ();} if(!Q.work) Q.work=cur();}
   const cre=build&&creating(); b.classList.toggle('b2cre',cre);
-  STEPS[STEPS.length-1][1]=creating()?'Save and finish':'Between runs';
-  BRT.forEach(t=>b.classList.toggle('brt-'+t,build&&!cre&&Q.brt===t)); b.classList.toggle('b2ent',build&&entering());
-  moveNotes(cre);
+  STEPS[STEPS.length-1][1]='Save and finish'; // every runner (page plan, 2026-12-04): Karma and nuyen are in After the session, the Stash and ammo on Game night
+  b.classList.toggle('b2ent',build&&entering());
+  moveNotes(true);
   $$('#sec-between [data-brt]').forEach(x=>{const on=x.dataset.brt===Q.brt; x.setAttribute('aria-selected',String(on)); x.tabIndex=on?0:-1;});
   runnerPass(build);
   if(skipped(cur())) setQ(nextFrom(cur(),1)||nextFrom(cur(),-1)||list()[0][0]);
@@ -316,10 +315,8 @@ function mount(){const lay=document.querySelector('.layout'), col=lay&&lay.query
   if(!lay||!col||$('b2steps')) return;
   const nav=document.createElement('nav'); nav.id='b2steps'; nav.className='b2steps'; nav.setAttribute('aria-label','Steps'); lay.insertBefore(nav,lay.firstChild);
   const bar=document.createElement('div'); bar.id='b2stepbar'; col.insertBefore(bar,col.firstChild);
-  // Between runs: a header with four tabs over In play, Stash, Export and Save as text (Build tab only)
-  const br=card('sec-between','between','Between runs');
-  br.innerHTML='<h2>Between runs</h2><div class="b2brt" role="tablist" aria-label="Between runs">'+[['karma','Karma'],['money','Nuyen, ammo and damage'],['stash','Stash'],['save','Save and share']].map(([k,l])=>`<button type="button" role="tab" data-brt="${k}" aria-selected="${k===Q.brt}">${l}</button>`).join('')+'</div>';
-  const sp=$('sec-play'); if(sp) col.insertBefore(br,sp);
+  // step 10 (2026-12-04): Save and share, then Finish the build while making or entering a runner. The old Between runs tabs went:
+  // Karma and nuyen to After the session, the Stash, ammo and injuries to Game night › Gear and ammo, Karma spends to Progression.
   const fin=card('sec-finish','between','Finish the build'); const ex=$('sec-export'); if(ex) ex.after(fin); else col.appendChild(fin);
   const foot=document.createElement('nav'); foot.id='b2stepnav'; foot.setAttribute('aria-label','Step by step'); col.appendChild(foot);
   const sheet=document.createElement('div'); sheet.id='b2stsheet'; sheet.hidden=true; document.body.appendChild(sheet);
@@ -362,7 +359,7 @@ function mount(){const lay=document.querySelector('.layout'), col=lay&&lay.query
   window.addEventListener('scroll',onScroll,{passive:true});
   update();}
 // for checks and for links: show a Between runs tab (on a phone this also opens that step)
-function show(t){if(BRT.includes(t)) Q.brt=t;
+function show(t){if(BRT.includes(t)) Q.brt=t; if(t!=='save'&&BRT.includes(t)&&window.SR2B2){if(t==='stash'&&SR2B2.setGv){SR2B2.setTab('night'); SR2B2.setGv('gear'); return;} SR2B2.setTab(t==='money'?'night':'after'); if(t==='money'&&SR2B2.setGv) SR2B2.setGv('gear'); return;}
   if(document.body.classList.contains('b2one')) Q.cur='between';
   keepQ(); update();}
 window.SR2STEPS={Q,update,go,show,STEPS,creating,finish,closeStep};

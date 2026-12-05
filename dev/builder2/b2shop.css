@@ -188,3 +188,9 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
   #b2shop .shp-hw{flex-wrap:wrap}#b2shop .shp-hw input{order:5;flex:1 1 100%}#b2shop .shp-hw h2{flex:1 1 0;min-width:0;font-size:var(--t-md)}
   #b2shop .shp-dempty{display:none}
 }
+/* table prices (2026-12-04; rulings T-24) */
+#b2shop .shp-tp{display:block;color:var(--accent);font-size:var(--t-sm)}
+#b2shop .shp-tpf{margin:4px 0 8px}
+#b2shop .shp-tpf summary{cursor:pointer;color:var(--muted);font-size:var(--t-sm)}
+#b2shop .shp-tpg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:8px}
+@media (max-width:40em){#b2shop .shp-tpf summary,#b2shop .shp-tpg button{min-height:44px}}
