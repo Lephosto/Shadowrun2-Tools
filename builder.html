@@ -564,7 +564,7 @@ a.glink{display:inline-flex;align-items:center;min-height:24px}
 .b2hit{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.b2hit button{min-height:2.75rem}.b2hit .mono{font-size:var(--t-sm)}.b2hit .note{flex:1 1 100%;margin:0}
 .b2paste{display:flex;gap:8px;align-items:flex-end}.b2paste .b2f{flex:1 1 auto}.b2paste input{font-family:var(--mono);font-size:var(--t-sm);min-height:2.75rem;width:100%}.b2paste button{min-height:2.75rem}
 .b2gh>.note{margin:0}
-#b2tabs .b2ts,#b2who,#b2pracMenu{display:none}
+#b2tabs .b2ts,#b2who,#b2pracMenu,#b2nav,#b2navScrim{display:none}
 @media (max-width:40em){
   .b2vit.open .b2vrow{display:flex;position:absolute;left:0;right:0;top:100%;z-index:16;margin-top:4px;gap:12px 16px;padding:12px;max-height:calc(100vh - var(--jumpH,0px) - 8rem);overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
   .b2vpan{width:100%}
@@ -577,11 +577,27 @@ a.glink{display:inline-flex;align-items:center;min-height:24px}
   #b2night .b2top2{margin-bottom:0}
   #b2night .b2mtp{display:none}#b2night .b2mtp.nton{display:block}#b2night .b2mtp.b2grid.nton{display:grid}
   .b2paste button{min-height:44px}
-  #b2tabs{flex-wrap:nowrap}#b2tabs button{min-width:0;padding:0 8px;white-space:nowrap}
-  #b2tabs .b2tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-  #b2tabs .b2ts{display:inline}
+  #b2tabs{display:none!important}
   #b2pracBtn{display:none!important}
-  .srh.open #b2pracMenu{display:inline-flex;align-items:center;justify-content:center}
+  /* the pages in a drawer from the Menu button (2026-12-04, design board row 14, option B) */
+  body.b2navopen #b2navScrim{display:block;position:fixed;inset:0;z-index:60;border:0;padding:0;background:var(--scrim)}
+  body.b2navopen #b2nav{display:flex;flex-direction:column;gap:4px;position:fixed;top:0;right:0;bottom:0;width:min(20rem,86vw);box-sizing:border-box;z-index:61;padding:12px 12px 16px;background:var(--panel);box-shadow:-8px 0 24px rgba(18,26,42,.18);overflow-y:auto}
+  #b2nav .b2navh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  #b2nav .b2navh button{min-width:44px;min-height:44px}
+  #b2nav .b2navk{padding:8px 8px 0;font:600 var(--t-xs)/1.4 var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  #b2navPages{display:flex;flex-direction:column;gap:4px}
+  #b2navPages [data-tab],#b2navPrac #b2pracMenu{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:56px;padding:4px 8px;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--ink);text-align:left;font:400 var(--t-sm)/1.4 var(--f-body)}
+  #b2navPages [data-tab][aria-current="page"]{border-color:var(--brand);background:var(--brand-soft)}
+  #b2navPages small{color:var(--muted);font-size:var(--t-xs)}
+  #b2navPrac #b2pracMenu{margin-top:4px;border:1px dashed var(--line);font-weight:600}
+  #b2navMore{display:flex;flex-direction:column;gap:8px}
+  #b2nav .srh-tools{display:flex;flex-wrap:wrap;width:100%;box-sizing:border-box}#b2nav .srh-tools a{flex:1 1 auto;justify-content:center;min-height:44px}
+  #b2nav .srh-ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0}
+  #b2nav .srh-ctl>:not(button){grid-column:1/-1}
+  #b2nav .srh-ctl label{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+  #b2nav .srh-ctl label.plain{flex-direction:row;align-items:center;gap:8px}
+  #b2nav .srh-ctl select{width:100%;max-width:none!important}
+  #b2nav .srh-ctl button{min-height:44px}
   #srhSub{display:none}
   #b2who{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;max-width:100%;min-height:44px;padding:0;border:0;background:transparent;color:var(--ink);font:600 var(--t-sm)/1.2 var(--f-body);cursor:pointer;text-align:left}
   #b2who span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -880,6 +896,50 @@ body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2m
 #b2market .mksel{display:flex;align-items:center;min-width:24px;margin:0}#b2market .mksel input{width:24px;height:24px;margin:0}
 .mkline.off{opacity:.65}.mkown{color:var(--muted);font-size:var(--t-xs)}.mkover{color:var(--bad)}
 .mkitems{margin:4px 0 0;padding-left:16px;font-size:var(--t-sm);color:var(--muted)}
+
+/* Progression tab (2026-12-04); approved mockup: Phase 4 design board, row 14 */
+#b2prog{display:none}
+body.b2pg #b2prog{display:block}
+body.b2pg .layout,body.b2pg .sesnote,body.b2pg .mbar,body.b2pg #b2strip,body.b2pg #b2gv{display:none!important}
+.pgwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.pgnav{display:flex;gap:8px;box-sizing:border-box;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto}
+.pgnav a{display:flex;flex-direction:column;justify-content:center;flex:0 0 auto;min-height:var(--tap);padding:4px 12px;border-radius:var(--radius);color:var(--ink);text-decoration:none}
+.pgnav a:hover{background:var(--brand-soft)}
+.pgnav small{color:var(--muted);font-size:var(--t-xs)}
+.pgnavk{display:none;padding:0 8px 4px;font:600 var(--t-xs)/1.4 var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.pgmain{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pgmain>section.card{margin:0;scroll-margin-top:calc(var(--jumpH,0px) + 96px)}
+.pgtop{position:sticky;top:var(--jumpH,0px);z-index:3;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 16px rgba(18,26,42,.08)}
+#pgMsg{margin:0}
+@media (min-width:56.3125em){
+  .pgwrap{grid-template-columns:15rem minmax(0,1fr)}
+  .pgnav{flex-direction:column;gap:4px;padding:12px;position:sticky;top:calc(var(--jumpH,0px) + 12px);overflow:visible}
+  .pgnavk{display:block}
+}
+/* rows: name with what the raise changes, the numbers, then Lower and Raise */
+#b2prog .tbl td.pgact{text-align:right}
+.pgbtns{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.pgbtns button{min-height:var(--tap);white-space:nowrap}
+.pgup{background:var(--panel);border:1px solid var(--brand);color:var(--brand);font-weight:600}
+.pgchip{display:inline-block;padding:0 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font:600 var(--t-xs)/1.8 var(--f-body);white-space:nowrap}
+.pgforce{display:inline-flex;flex-direction:row;align-items:center;gap:4px}
+.pgforce select{min-height:var(--tap)}
+.pgfold{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:12px 16px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-soft);text-align:left}
+.pgfold p{margin:0}
+.pgfold .row{display:flex;flex-wrap:wrap;gap:8px}
+.pgfold .row button{min-height:var(--tap)}
+.pgshort{margin-top:12px}
+tr.pgback td{color:var(--muted)}
+#pgInitBack{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:8px}
+@media (max-width:40em){
+  #pgAttrBody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pgSkillBody tr,#pgMagicBody tr,#advLog tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #b2prog td[data-l]::before{content:attr(data-l) " ";color:var(--muted);font-size:var(--t-xs)}
+  #b2prog td.pgact,#b2prog tr.pgfoldr td{grid-column:1/-1}
+  .pgbtns{justify-content:stretch}
+  .pgbtns button{flex:1 1 9rem}
+  .pgtop{top:var(--jumpH,0px)}
+}
 
 /* Item panel, stage 1: decks (one home for each item). Docked on the right on laptops, a tall sheet on phones */
 .b2item{position:fixed;top:var(--jumpH,0px);right:0;bottom:0;z-index:40;width:min(32rem,42vw);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:16px;background:var(--panel);border-left:1px solid var(--brand);box-shadow:-8px 0 24px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:12px}
@@ -1282,7 +1342,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
         <div class="budget" id="attrBudget"></div>
         <p class="note" id="attrNote" hidden=""></p>
         <div class="tbl"><table><thead id="attrHead"><tr><th>Attribute</th><th class="n">Points</th><th class="n">Race</th><th class="n">Rating</th><th class="n">Max</th></tr></thead><tbody id="attrBody"></tbody></table></div>
-        <p class="note raisemsg" id="attrMsg" role="status" hidden=""></p>
+        <p class="note pglink" id="attrToPg" hidden=""><button type="button" class="ghost" data-pggo="attr">Raise in Progression ›</button></p>
       </section>
 
       <section class="card ses" id="magicCard" data-step="magic" data-jump="Magic">
@@ -1310,7 +1370,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
         <div class="quick" id="skillQuick"></div>
         <p class="note" id="skNote">Rating 6 at most at creation. A concentration drops the general skill by 1 and raises the concentration by 1. A specialization drops the general skill by 2, keeps the concentration at the bought rating, and raises the specialization by 2.</p>
         <div class="tbl"><table><thead id="skHead"><tr><th>Skill</th><th class="n">Bought</th><th>Narrowed</th><th>Concentration</th><th>Specialization</th><th>Ratings</th><th></th></tr></thead><tbody id="skillBody"></tbody></table></div>
-        <p class="note raisemsg" id="skMsg" role="status" hidden=""></p>
+        <p class="note pglink" id="skToPg" hidden=""><button type="button" class="ghost" data-pggo="skills">Raise or learn in Progression ›</button></p>
         <datalist id="skillList"></datalist>
         <div class="row" id="addSkillRow"><button class="primary" id="addSkill">Add skill</button></div>
         <h3>Languages <span class="pg">p. 45, 74</span></h3>
@@ -1420,14 +1480,41 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
         <h3>Ammo <span class="pg">p. 95</span></h3>
         <p class="note">Bought ammo is the pool. Loading the gun or filling clips takes rounds from it, and firing uses them up. Raise the ammo quantity in the gear list when you buy more.</p>
         <div id="ammoTrack"></div>
-        <h3>Spend Good Karma <span class="pg">p. 190</span></h3>
-        <p class="note">Attributes cost the new rating (double above racial max). Skills cost 2 × new rating, concentrations 1.5 ×, specializations and languages 1 ×. Bought raises update the sheet.</p>
-        <p class="note" id="advWhere">Attributes and skills have their own Raise buttons in the Attributes and Skills steps. This list has everything, languages, spell Force and bonding included.</p>
-        <div class="picker"><label for="advPick" class="grow">Pick anything to raise<select id="advPick"></select></label><button id="advBuy" class="primary">Buy</button><span class="pill" id="advAvail"></span></div><p class="note bad-text" id="advNote" role="status" hidden=""></p><details class="racial" id="racialBox"><summary>Racial maximums <span class="pg">p. 43, 190</span></summary><div id="racialBody"></div></details>
-        <div class="picker"><label for="advNewPick" class="grow">Or learn a new skill <span class="pg">p. 191</span><select id="advNewPick"></select></label><label for="advNewName" class="grow" id="advNewNameWrap" hidden=""><span id="advNewNameLab">Name it</span><input id="advNewName" placeholder="Skill name"></label><button class="primary" id="advNew">Learn at rating 1 (1 Karma)</button></div>
-        <div id="initBox" hidden=""><div class="picker"><label for="initHow" class="grow">Initiation <span class="pg">GR p. 38</span><select id="initHow"></select></label><label for="initOrd" id="initOrdWrap">Ordeal <span class="pg">GR p. 39–41</span><select id="initOrd"></select></label><label for="initAsc" id="initAscWrap" hidden="">Attribute given up <span class="pg">GR p. 40</span><select id="initAsc"><option value="">Choose…</option><option value="body">Body</option><option value="quick">Quickness</option><option value="str">Strength</option></select></label><button id="initBuy">Initiate</button></div><p class="note" id="initNote"></p><div class="picker"><label for="initGroup" class="grow">Magical group <span class="pg">GR p. 54</span><input id="initGroup" placeholder="Name, if the runner belongs to one"></label><label for="initCenter" class="grow">Centering Skill <span class="pg">GR p. 42</span><input id="initCenter" placeholder="e.g. Singing 3"></label></div><details class="grpd" id="grpWrap"><summary>The group: joining, founding, astral contact, strictures <span class="pg">GR p. 54–58</span></summary><div id="grpBox"></div></details><div id="initHist"></div></div>
-        <div class="tbl"><table><thead><tr><th>Bought</th><th class="n">Karma</th><th></th></tr></thead><tbody id="advLog"></tbody></table></div>
+        <p class="note brk" id="kaToPg">Good Karma is spent in Progression: raises, new skills and languages, spell Force, foci and initiation. <button type="button" class="ghost" data-pggo="">Open Progression</button></p>
         <label for="fNotes">Notes<textarea id="fNotes" rows="4" placeholder="Background, gear notes, GM rulings"></textarea></label>
+      </section>
+
+      <!-- Progression (2026-12-04): builder2/b2prog.js moves this into its own tab; the bare page keeps it here, the old menus showing -->
+      <section id="sec-prog" class="pgwrap" aria-label="Progression">
+        <nav class="pgnav" id="pgNav" aria-label="Progression sections"></nav>
+        <div class="pgmain">
+          <div class="pgtop"><div class="budget" id="pgBudget"></div><p class="note" id="pgMsg" role="status" hidden=""></p></div>
+          <p class="note">Every choice shows its cost and what it changes before you take it. A choice that breaks a rule opens a box under its row: with the GM's OK it goes ahead, logged with the note. Lower takes back that row's latest raise and returns its Karma.</p>
+          <section class="card" id="pg-attr"><h2>Attributes <span class="pg">p. 190</span></h2>
+            <p class="note">A point costs the new rating. Above the racial maximum it costs double and needs the GM's OK; past 1.5 × the maximum, the book asks GMs to discourage it.</p>
+            <div class="tbl"><table><thead><tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th><th></th></tr></thead><tbody id="pgAttrBody"></tbody></table></div>
+            <details class="racial" id="racialBox"><summary>Racial maximums <span class="pg">p. 43, 190</span></summary><div id="racialBody"></div></details>
+          </section>
+          <section class="card" id="pg-skills"><h2>Skills and languages <span class="pg">p. 190–191</span></h2>
+            <p class="note">A skill costs 2 × the new rating, a concentration 1.5 ×, a specialization or a language 1 ×. A skill you don't have yet starts at rating 1 for 1 Karma.</p>
+            <div class="tbl"><table><thead><tr><th>Skill</th><th class="n">Rating</th><th></th></tr></thead><tbody id="pgSkillBody"></tbody></table></div>
+            <div class="picker"><label for="advNewPick" class="grow">Learn a new skill or language <span class="pg">p. 191</span><select id="advNewPick"></select></label><label for="advNewName" class="grow" id="advNewNameWrap" hidden=""><span id="advNewNameLab">Name it</span><input id="advNewName" placeholder="Skill name"></label><button class="primary" id="advNew">Learn at rating 1 (1 Karma)</button></div>
+          </section>
+          <section class="card" id="pg-magic"><h2>Spells and foci <span class="pg">p. 133, 137</span></h2>
+            <p class="note">A spell at a higher Force is learned again: Karma equal to the new Force, plus days of study, usually with a paid teacher (p. 133). Study that fails costs no Karma. A teacher's fee goes in the nuyen log. Bonding a focus costs Karma by its kind and rating (p. 137).</p>
+            <div class="tbl"><table><thead><tr><th>Spell or focus</th><th class="n">Force</th><th></th></tr></thead><tbody id="pgMagicBody"></tbody></table></div>
+            <div class="row" id="pgSpellShop"><button type="button" data-shopgo="spells">Browse spells to learn</button></div>
+          </section>
+          <section class="card" id="pg-init"><h2>Initiation <span class="pg">GR p. 38</span></h2>
+            <div id="initBox" hidden=""><div class="picker"><label for="initHow" class="grow">Next grade, and how<select id="initHow"></select></label><label for="initOrd" id="initOrdWrap">Ordeal <span class="pg">GR p. 39–41</span><select id="initOrd"></select></label><label for="initAsc" id="initAscWrap" hidden="">Attribute given up <span class="pg">GR p. 40</span><select id="initAsc"><option value="">Choose…</option><option value="body">Body</option><option value="quick">Quickness</option><option value="str">Strength</option></select></label><button id="initBuy">Initiate</button></div><p class="note" id="initNote"></p><div class="picker"><label for="initGroup" class="grow">Magical group <span class="pg">GR p. 54</span><input id="initGroup" placeholder="Name, if the runner belongs to one"></label><label for="initCenter" class="grow">Centering Skill <span class="pg">GR p. 42</span><input id="initCenter" placeholder="e.g. Singing 3"></label></div><details class="grpd" id="grpWrap"><summary>The group: joining, founding, astral contact, strictures <span class="pg">GR p. 54–58</span></summary><div id="grpBox"></div></details><div id="initHist"></div></div>
+            <div id="pgInitBack"></div>
+          </section>
+          <section class="card" id="pg-log"><h2>Karma log</h2>
+            <p class="note">Newest first. Take a raise back with Lower on its row.</p>
+            <div class="tbl"><table><thead><tr><th>Date</th><th>Bought</th><th class="n">Karma</th><th></th></tr></thead><tbody id="advLog"></tbody></table></div>
+          </section>
+          <div id="pgLegacy"><div class="picker"><label for="advPick" class="grow">Pick anything to raise<select id="advPick"></select></label><button id="advBuy" class="primary">Buy</button><span class="pill" id="advAvail"></span></div><p class="note bad-text" id="advNote" role="status" hidden=""></p></div>
+        </div>
       </section>
 
       <section class="card ses" id="sec-stash" data-step="between" data-jump="Stash">
@@ -1463,7 +1550,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1796398097724","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmx951n8g","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796398097651}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1796431848000","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmx9p513b","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796431847909}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1595,7 +1682,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='c3387e7'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='335e0ef'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -2579,23 +2666,14 @@ function establish(on){S.established=!!on; if(on&&(S.nuyenNow===''||S.nuyenNow==
 // from its sheet (also while a GM correction is open, window.B2FIX from b2steps.js); 'play' shows the ratings with Raise buttons
 function buildMode(){return !S.established?'new':(S.entering||window.B2FIX)?'enter':'play';}
 // one Raise button: a raise the runner can't afford is a ghost button that says why when pressed
-function raiseBtn(x,avail,lab){const to=(x.label.match(/→ (\d+)/)||[])[1], short=x.cost>avail;
-  return `<button type="button" class="${short?'ghost':'primary'}" data-advraise="${esc(x.id)}"${short?' aria-disabled="true"':''}>${lab?esc(lab)+' to':'Raise to'} ${to} · ${x.cost} Karma</button>`;}
 function focusBonded(g){return !S.established||S.entering||g.bondPaid==='fp'||(S.adv||[]).some(a=>a.kind==='bond'&&a.fid===g.fid);}
 let STARTCASH=0;
 function karmaAvail(){return (+S.kEarned||0)-(+S.kSpent||0)-karmaSpentLog();}
-// raising from a table (the runner tab, 2026-12-03): each attribute and skill part on its own row with the next step's cost, as the
-// build's Attributes and Skills tables; the button buys through the same Buy as the menu (advPick, advBuy), so the log and the sheet match
+// every Karma spend carries its date and time: Progression's Lower asks the GM's OK for one bought before the last After the session
+function pgDate(){const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function nyBudgetHTML(){const n=S.nuyenNow===''||S.nuyenNow==null?null:+S.nuyenNow;
   return `<div class="row" style="justify-content:space-between"><span class="small"><b>Nuyen on hand</b></span><span class="pill${n!=null&&n<0?' bad':''}">${n==null?'not set':fmt(n)+'¥'}</span></div><span class="note">${S.entering?'While the runner is being entered from the sheet, gear added here costs nothing.':'Gear added here is paid at list price. The Marketplace rolls availability and street prices.'}</span>`;}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-advraise]'); if(!b) return; const p=$('advPick'); if(!p) return;
-  const id=b.dataset.advraise, x=advTargets().find(t=>t.id===id), sec=b.closest('section.card'), mid=sec&&sec.querySelector('.raisemsg')?sec.querySelector('.raisemsg').id:'', n0=(S.adv||[]).length;
-  p.value=id; if(p.value!==id) return; $('advBuy').click();
-  const m=mid&&$(mid); if(m&&x){const ok=(S.adv||[]).length>n0, an=$('advNote');
-    m.textContent=ok?`${x.label.replace(/ \d+ → \d+.*$/,'')} raised to ${(x.label.match(/→ (\d+)/)||[])[1]} for ${x.cost} Karma. The Karma log under Between runs keeps it, and × there undoes it.`:(an&&!an.hidden?an.textContent:'');
-    m.classList.toggle('bad-text',!ok); m.hidden=!m.textContent;}
-  const f=document.querySelector(`[data-advraise="${CSS.escape(id)}"]`); if(f) f.focus({preventScroll:true});});
-function karmaShort(c){const a=karmaAvail(); if(c<=a) return false; const n=$('advNote'); if(n){n.textContent=`That costs ${c} Karma and only ${a} is available.`; n.hidden=false;} return true;}
+function karmaShort(c){const a=karmaAvail(); if(c<=a||(typeof PGOK!=='undefined'&&PGOK)) return false; if(typeof pgShortAsk==='function'&&pgOn()&&pgShortAsk(c,a)) return true; const n=$('advNote'); if(n){n.textContent=`That costs ${c} Karma and only ${a} is available.`; n.hidden=false;} return true;}
 function spellPaid(p){let f=p.lid?((S.adv||[]).find(a=>a.kind==='spell'&&a.lid===p.lid)||{}).cost:p.base; if(f==null) return null; (S.adv||[]).forEach(a=>{if(a.kind==='spellF'&&a.name===p.name) f=Math.max(+f,+a.to);}); return +f;}
 function karmaSpentLog(){return (S.adv||[]).reduce((a,x)=>a+(+x.cost||0),0);}
 
@@ -3056,7 +3134,7 @@ function renderExtras(){
     $('totem').innerHTML=`<option value="">Choose a totem…</option>`+Object.keys(TOTEMS).map(t=>`<option value="${t}" ${S.totem===t?'selected':''}>${t} (${TOTEMS[t].fav})</option>`).join('');
     const T=TOTEMS[S.totem]; $('totemNote').innerHTML=T?`<b>${esc(S.totem)}</b>, ${T.env==='Either'?'wilderness or urban':T.env.toLowerCase()} totem: ${esc(Object.entries(T.b).map(([c,v])=>`${v>0?'+':''}${v} ${Math.abs(v)===1?'die':'dice'} ${c.toLowerCase()} spells`).join(', ')||'no spell modifiers')}; conjuring: ${esc(T.c)}.<br>Drawbacks: ${esc(T.down)} <span class="pg">core ${T.pg}</span>`:'Each totem gives spell and spirit bonuses and has drawbacks (core p. 119–122).';
     const fb=fociBond(); const nF=S.gear.filter(g=>BOND[g.key]).length;
-    $('fociNote').textContent=S.established?`Foci you had at creation were bonded with Force Points; new ones are bonded with Good Karma under Spend Good Karma (p. 137). You can have up to ${attrNow('int')} foci active at once (Intelligence).${nF>attrNow('int')?' You have more than that.':''}`:fb?`Foci in your gear cost ${fb} Force Points to bond (p. 137). You can have up to ${attrNow('int')} foci active at once (Intelligence).${nF>attrNow('int')?' You have more than that.':''}`:'Foci you buy in Gear (Magical gear) also cost Force Points to bond, and that is added here automatically.';
+    $('fociNote').textContent=S.established?`Foci you had at creation were bonded with Force Points; new ones are bonded with Good Karma in Progression (p. 137). You can have up to ${attrNow('int')} foci active at once (Intelligence).${nF>attrNow('int')?' You have more than that.':''}`:fb?`Foci in your gear cost ${fb} Force Points to bond (p. 137). You can have up to ${attrNow('int')} foci active at once (Intelligence).${nF>attrNow('int')?' You have more than that.':''}`:'Foci you buy in Gear (Magical gear) also cost Force Points to bond, and that is added here automatically.';
   }
   // decker
   const dk=deckInfo(); $('deckCard').hidden=!dk;
@@ -3131,7 +3209,6 @@ function renderExtras(){
       {const gb=$('grpBox'); if(gb&&!(document.activeElement&&gb.contains(document.activeElement)&&document.activeElement.type==='number')) gb.innerHTML=mgHTML(); if(/^group/.test(how)&&$('grpWrap')) $('grpWrap').open=true;} if(document.activeElement!==$('initGroup')) $('initGroup').value=S.initGroup||''; if(document.activeElement!==$('initCenter')) $('initCenter').value=S.initCenter||'';
       const H=(S.adv||[]).filter(a=>a.kind==='init').sort((a,b)=>a.grade-b.grade);
       $('initHist').innerHTML=H.length?`<div class="tbl"><table><thead><tr><th>Grade reached</th><th>How</th><th>Ordeal</th><th class="n">Karma</th></tr></thead><tbody>${H.map(a=>`<tr><td class="mono">${a.grade}</td><td>${esc((INIT_HOW[a.how]||['',a.how])[1])}${a.group?' · '+esc(a.group):''}</td><td>${esc((ORDEALS.find(o=>o[0]===a.ord)||['','—'])[1])}</td><td class="n mono">${a.cost}</td></tr>`).join('')}</tbody></table></div><p class="note">Initiates can use all six metamagic techniques: centering, quickening, dispelling, shielding, masking and anchoring (GR p. 42).${S.initCenter?` Centering Skill: ${esc(S.initCenter)}.`:' Centering needs a Centering Skill (a Special Skill).'}</p>`:'';}}}
-  $('advLog').innerHTML=(S.adv||[]).map((a,i)=>`<tr><td>${esc(a.desc||a.label)}</td><td class="n">${a.cost}</td><td><button class="x" data-del="adv" data-i="${i}" aria-label="Undo">×</button></td></tr>`).join('')||`<tr><td colspan="3" class="note">Nothing bought yet.</td></tr>`;
   $('ammoTrack').innerHTML=ammoTrackHTML();
   $('stBoard').innerHTML=stashHTML();
   $('skillQuick').innerHTML=skillQuickHTML(); $('powerQuick').innerHTML=powerQuickHTML();
@@ -4869,19 +4946,19 @@ function render(){
       wil:[CP,isMagician()?'Resists spell Drain (p. 128)':'']};})();
   window.SR2AFX=AFX;
   // three ways to show the table (buildMode): creation points, the ratings typed from a sheet, or the ratings with Raise buttons
-  const BM=buildMode(), RT=BM==='play'?advTargets():[], KAV=karmaAvail();
+  const BM=buildMode();
   {const hd=BM==='new'?'<tr><th>Attribute</th><th class="n">Points</th><th class="n">Race</th><th class="n">Rating</th><th class="n">Max</th></tr>':
-     `<tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th>${BM==='play'?'<th class="n">Raise</th>':''}</tr>`; if($('attrHead').dataset.h!==hd){$('attrHead').innerHTML=hd; $('attrHead').dataset.h=hd;}}
+     '<tr><th>Attribute</th><th class="n">Rating</th><th class="n">Racial max</th></tr>'; if($('attrHead').dataset.h!==hd){$('attrHead').innerHTML=hd; $('attrHead').dataset.h=hd;}}
   $('attrBody').innerHTML=ATTRS.map(([k,l])=>{const p=+S.attrs[k]||0;aSpent+=p;const m=R().mod[k]||0;const f=attrFinal(k),mx=attrMax(k);const bad=f>mx||f<1||p<1;
     const line=(AFX[k]||[]).filter(Boolean).join(' · '), name=`<td>${l}${line?`<small class="afx">${line}</small>`:''}</td>`;
     if(BM==='enter'){const cap=Math.floor(mx*1.5), up=advFor('attr',k);
       return `<tr>${name}<td class="n" data-l="Rating"><input type="number" min="1" max="${cap+6}" id="a_${k}" data-attrr="${k}" value="${f}" aria-label="${l} rating"${f>cap||f<1?' class="bad-text"':''}>${up>f?`<small class="note">raised to ${up} with Karma</small>`:''}</td><td class="n" data-l="Racial max">${mx}</td></tr>`;}
-    if(BM==='play'){const n=attrNow(k), a=augAttr(k), x=RT.find(t=>t.id==='attr:'+k);
-      return `<tr>${name}<td class="n big" data-l="Rating">${a>n?`${a} <span class="note">(natural ${n})</span>`:n}</td><td class="n" data-l="Racial max">${mx}</td><td class="n advb">${x?raiseBtn(x,KAV):''}</td></tr>`;}
+    if(BM==='play'){const n=attrNow(k), a=augAttr(k);
+      return `<tr>${name}<td class="n big" data-l="Rating">${a>n?`${a} <span class="note">(natural ${n})</span>`:n}</td><td class="n" data-l="Racial max">${mx}</td></tr>`;}
     return `<tr>${name}<td class="n" data-l="Points"><input type="number" min="1" max="9" id="a_${k}" data-attr="${k}" value="${p}" aria-label="${l} points"></td><td class="n" data-l="Race">${m?(m>0?'+':'')+m:'<span class="note">—</span>'}</td><td class="n big ${bad?'bad-text':''}" data-l="Rating">${f}${augAttr(k)!==f?` <span class="note">(${augAttr(k)})</span>`:''}</td><td class="n" data-l="Max">${mx}</td></tr>`;}).join('');
   {const ab=$('attrBudget'); ab.hidden=!!S.established; ab.innerHTML=S.established?'':budgetHTML('Attribute points',aSpent,aBudget,false,false);
-   const an=$('attrNote'); an.hidden=BM==='new'; an.textContent=BM==='enter'?'Type each rating as it is on the sheet, racial modifiers and Karma raises included. A rating above the racial maximum is fine when it was raised with Karma, up to 1.5 times the maximum (p. 190).':BM==='play'?'A raise costs Good Karma: the new rating, or double above the racial maximum, which needs the GM’s approval (p. 190).':'';
-   if(BM!=='play'){$('attrMsg').hidden=true; $('skMsg').hidden=true;}}
+   const an=$('attrNote'); an.hidden=BM==='new'; an.textContent=BM==='enter'?'Type each rating as it is on the sheet, racial modifiers and Karma raises included. A rating above the racial maximum is fine when it was raised with Karma, up to 1.5 times the maximum (p. 190).':BM==='play'?'In play, ratings change in Progression with Good Karma, or through a GM correction in step 1.':'';
+   {const pl=BM!=='play'||typeof pgOn!=='function'||!pgOn(); $('attrToPg').hidden=pl; $('skToPg').hidden=pl;}}
   // skills
   const sBudget=S.prio.skills?SKILL_PTS[S.prio.skills]:0; let sSpent=(S.langs||[]).filter(L=>!L.karma).reduce((a,L)=>a+(+L.rating||0),0);
   // what a skill feeds or caps, one short line, only where it applies (walkthrough item 13a, layout rules 2 and 5). Pages checked
@@ -4894,17 +4971,16 @@ function render(){
       if(sk.name==='Computer'&&mx&&!mx.vr2&&mx.pool!=null) return `Hacking Pool <b data-fx="k:hp">${mx.pool}</b> with Reaction (p. 85)`;
       if(/^Sorcery/.test(sk.name||'')&&isMagician()) return `Magic Pool <b data-fx="k:mp">${bestRating(/^sorcery/i)+powerFoci()}</b> (p. 85)`;
       return '';};})();
-  {const hd=BM==='play'?'<tr><th>Skill</th><th>Ratings</th><th class="n">Raise</th></tr>':`<tr><th>Skill</th><th class="n">${BM==='new'?'Bought':'Rating'}</th><th>Narrowed</th><th>Concentration</th><th>Specialization</th><th>Ratings</th><th></th></tr>`;
+  {const hd=BM==='play'?'<tr><th>Skill</th><th>Ratings</th></tr>':`<tr><th>Skill</th><th class="n">${BM==='new'?'Bought':'Rating'}</th><th>Narrowed</th><th>Concentration</th><th>Specialization</th><th>Ratings</th><th></th></tr>`;
    if($('skHead').dataset.h!==hd){$('skHead').innerHTML=hd; $('skHead').dataset.h=hd;}
    $('skNote').textContent=BM==='new'?'Rating 6 at most at creation. A concentration drops the general skill by 1 and raises the concentration by 1. A specialization drops the general skill by 2, keeps the concentration at the bought rating, and raises the specialization by 2.':
      BM==='enter'?'Type each skill at its rating on the sheet: no point budget and no cap of 6 once play has started (p. 43). A concentration or specialization works as at creation: pick it and type the general rating.':
-     'A raise costs Good Karma: 2 × the new rating for a skill, 1.5 × for a concentration, 1 × for a specialization (p. 190). Learn a new skill under Between runs › Karma (p. 191).';
+     'In play, ratings change in Progression with Good Karma, or through a GM correction in step 1. New skills and languages are learned there too (p. 191).';
    $('skBudNote').hidden=!!S.established; $('addSkillRow').hidden=BM==='play'; $('langTbl').inert=BM==='play'; $('addLangRow').hidden=BM==='play'; $('langPlayNote').hidden=BM!=='play';}
   if(BM==='play'){sSpent=0;
-    const rows=S.skills.filter(s=>s.name).map(s=>{const parts=skillParts(s), btns=parts.map(pt=>{const x=RT.find(t=>t.id===`sk:${s.name}:${pt.part}:${pt.label}`); return x?raiseBtn(x,KAV,parts.length>1?pt.label:''):'';}).join('');
-      const fx=SKFX(s,0,true); return `<tr><td>${esc(s.name)}${fx?`<small class="afx">${fx}</small>`:''}</td><td class="mono small" data-l="Ratings">${esc(skillRatings(s))}</td><td class="n advb"><div class="advbs">${btns}</div></td></tr>`;})
-      .concat(Object.entries(advSkills()).map(([n,r])=>{const x=RT.find(t=>t.id==='ns:'+n); return `<tr><td>${esc(n)}<small class="afx">Learned with Karma</small></td><td class="mono small" data-l="Ratings">${r}</td><td class="n advb">${x?raiseBtn(x,KAV):''}</td></tr>`;}));
-    $('skillBody').innerHTML=rows.join('')||`<tr><td colspan="3" class="note">No skills on the sheet.</td></tr>`;}
+    const rows=S.skills.filter(s=>s.name).map(s=>{const fx=SKFX(s,0,true); return `<tr><td>${esc(s.name)}${fx?`<small class="afx">${fx}</small>`:''}</td><td class="mono small" data-l="Ratings">${esc(skillRatings(s))}</td></tr>`;})
+      .concat(Object.entries(advSkills()).map(([n,r])=>`<tr><td>${esc(n)}<small class="afx">Learned with Karma</small></td><td class="mono small" data-l="Ratings">${r}</td></tr>`));
+    $('skillBody').innerHTML=rows.join('')||`<tr><td colspan="2" class="note">No skills on the sheet.</td></tr>`;}
   else $('skillBody').innerHTML=S.skills.map((s,i)=>{sSpent+=(+s.rating||0);const over=!S.established&&(+s.rating||0)>6;
     const known=SKILLDB[s.name]; const nameSel=known?s.name:(s.name||s._otherName?OTHER:'');
     const nameOpts=`<option value="" ${!nameSel?'selected':''}>Choose a skill…</option>`+CATORDER.map(c=>`<optgroup label="${c}">${SKILLS.filter(k=>SKILLDB[k].cat===c).map(k=>`<option ${k===s.name?'selected':''}>${esc(k)}</option>`).join('')}</optgroup>`).join('')+`<option value="${OTHER}" ${nameSel===OTHER?'selected':''}>Other (type it in)</option>`;
@@ -4930,7 +5006,7 @@ function render(){
   const card=$('magicCard'); card.hidden=S.magic==='none';
   const magicRating=magicNow();
   if(S.magic==='adept'){ $('magicTitle').textContent='Adept powers'; const ig=Math.max(0,initGrade()), el=S.magic==='none'?0:6-Math.max(0,Math.floor(6-essenceUsed())), ml=injLoss('magic'); $('magicNote').innerHTML=`Adepts get Power Points equal to their Magic Rating (${magicRating}${ig||el||ml?`: 6${ig?` + ${ig} initiation`:''}${el?` − ${el} for Essence lost`:''}${ml?` − ${ml} lost to wounds`:''}`:''}) <span class="pg">p. 125</span>.`; }
-  else { $('magicTitle').textContent='Spells and foci'; $('magicNote').innerHTML=S.established?`Established runner: a new spell costs Good Karma equal to its Force <span class="pg">p. 133</span>, logged when you add it. Raise a spell’s Force or bond a new focus under Spend Good Karma <span class="pg">p. 137</span>.`:`Magicians spend Force Points from the Resources priority on spells and bonding foci <span class="pg">p. 46–47</span>.`; }
+  else { $('magicTitle').textContent='Spells and foci'; $('magicNote').innerHTML=S.established?`Established runner: a new spell costs Good Karma equal to its Force <span class="pg">p. 133</span>, logged when you add it. Raise a spell’s Force or bond a new focus in Progression <span class="pg">p. 137</span>.`:`Magicians spend Force Points from the Resources priority on spells and bonding foci <span class="pg">p. 46–47</span>.`; }
   let pSpent=0;
   if(S.magic==='adept'){
     $('powerHead').innerHTML='<tr><th>Power</th><th>Details</th><th class="n">Power points</th><th></th></tr>';
@@ -5129,7 +5205,7 @@ function summary(magicRating,rSpent,rBudget){
   iss.st='magic'; if(S.magic==='shamadept') iss.push(['info','Shamanic adept: casts only the spells and summons only the spirits the totem gives bonuses to (core p. 125). The GM checks the spell list.']);
   iss.st='magic'; if(S.magic==='elemadept') iss.push(['info',`Elemental adept${S.element?' ('+S.element+')':''}: casts only spells and summons only elementals of that element (GR p. 33). The GM checks the spell list.`]);
   iss.st='gear'; if(isMagician()&&S.gear.filter(g=>BOND[g.key]).length>attrNow('int')) iss.push(['warn',`More foci than Intelligence ${attrNow('int')}; only that many can be active at once (p. 137).`]);
-  iss.st='between'; if(S.established) S.gear.filter(g=>canBondFocus(g)&&!focusBonded(g)).forEach(g=>iss.push(['warn',`${g.name||GEARDB[g.key].n} isn’t bonded yet. Bond it under Spend Good Karma (${BOND[g.key](+g.r||1)} Karma, p. 137).`]));
+  iss.st='between'; if(S.established) S.gear.filter(g=>canBondFocus(g)&&!focusBonded(g)).forEach(g=>iss.push(['warn',`${g.name||GEARDB[g.key].n} isn’t bonded yet. Bond it in Progression (${BOND[g.key](+g.r||1)} Karma, p. 137).`]));
   iss.st='gear'; {const un=S.gear.filter(g=>FOCUS_TO[g.key]&&!g.bondTo&&canBondFocus(g)); if(un.length) iss.push(['info',`Name what ${un.length>1?'these foci are':'this focus is'} bonded to on its Gear line: ${[...new Set(un.map(g=>GEARDB[g.key].n))].join(', ')} (a spell, a spell category or a kind of spirit, core p. 137).`]);}
   if(S.gear.some(g=>BOND[g.key]&&!canBondFocus(g))) iss.push(also(['warn',S.magic==='adept'?'Adepts can bond weapon foci only (AW p. 114); other foci need a magician.':'Foci only work for the Awakened who bond them: magicians, or adepts with weapon foci (p. 137; AW p. 114).'],'magic'));
   iss.st='gear'; {const dk=deckInfo(); if(dk){ if(dk.used>dk.am) iss.push(['bad',`Loaded utilities need ${dk.used} Mp; active memory is ${dk.am} Mp.`]); if(dk.stored>dk.sm) iss.push(['bad',`Programs need ${dk.stored} Mp of storage; the deck has ${dk.sm} Mp.`]); if(dk.am>dk.amMax) iss.push(['bad',`Active memory can be expanded to MPCP × 50 = ${dk.amMax} Mp at most (p. 172).`]);}}
@@ -5167,7 +5243,7 @@ function summary(magicRating,rSpent,rBudget){
   iss.st='gear'; if(S.gear.some(g=>g.key==='body:VCR Reflex Trigger')&&!gearLevel('body:Vehicle Control Rig')) iss.push(['bad','A reflex trigger is part of a Vehicle Control Rig; buy the VCR too (R2 p. 17).']);
   iss.st='gear'; if(booksOn().r2&&gearLevel('body:Vehicle Control Rig')&&deckInfo()) iss.push(['warn',`Rigger decking: +1 to all Matrix target numbers and Hacking Pool −${gearLevel('body:Vehicle Control Rig')} (R2 p. 16).`]);
   iss.st='magic'; if(adeptOn()){const seen=new Set(); S.powers.forEach(q=>{if(!q.type||PW_MULTI.has(q.type)) return; if(seen.has(q.type)){const L=(allPowers()[q.type]||{}).label||q.type; iss.push(['warn',`${L} is on the powers list twice. Take it once and set the level you want on that line; going up a level costs only the difference.`]);} seen.add(q.type);});}
-  iss.st='magic'; if(S.established&&isMagician()) S.powers.forEach(p=>{const f=spellPaid(p); if(f!=null&&(+p.cost||0)>f) iss.push(['warn',`${p.name||'A spell'} is at Force ${p.cost} but Karma was paid for Force ${f}. Raise it under Spend Good Karma so the Karma is counted (p. 133).`]);});
+  iss.st='magic'; if(S.established&&isMagician()) S.powers.forEach(p=>{const f=spellPaid(p); if(f!=null&&(+p.cost||0)>f) iss.push(['warn',`${p.name||'A spell'} is at Force ${p.cost} but Karma was paid for Force ${f}. Raise it in Progression so the Karma is counted (p. 133).`]);});
   // factory weapon mounts on drones and vehicles come empty: "weapon not included" (R2 p. 156, 165)
   iss.st='gear'; {const mt=S.gear.filter(g=>g.key&&/^r2veh:/.test(g.key)&&!g.at).filter(g=>!S.gear.some(w=>w.at===vehName(g)&&(WSTAT[w.key]||(w.key||'').startsWith('vweap:')))).filter(g=>{const F=typeof VB!=='undefined'&&VB.FACT&&VB.FACT[GEARDB[g.key].n]; return (F&&/(^|,)(fx_|rt_|tur_)/.test(F[1]||''))||(g.vb&&(g.vb.mods||[]).some(m=>/^(fx_|rt_|tur_|ring|pintle|mis_)/.test(m.id)));});
    if(mt.length) iss.push(['warn',`${[...new Set(mt.map(g=>vehName(g)))].join(', ')}: the weapon mounts are empty. Factory mounts come “weapon not included” (R2), and a mount added in a build-out holds no gun either. Buy a weapon that fits (Weapon Values Table, R2 p. 135), then set Mounted on in its gear row (or move it onto the vehicle in Stash). Game night then fires it with Gunnery (R2 p. 58).`]);}
@@ -5365,9 +5441,9 @@ try{sessionSet(localStorage.getItem('sr2-builder-session')==='1',false);}catch(e
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#mbar');if(m){e.preventDefault();$('issues').scrollIntoView({block:'center'});}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-efdel]');if(!b)return;S.ef.splice(+b.dataset.efdel,1);render();});
 $('addLang').onclick=()=>{S.langs=S.langs||[];S.langs.push({name:'',rating:1});render();$('lg_n_'+(S.langs.length-1)).focus();};
-$('spAdd').onclick=()=>{const n=$('spName').value;if(!n) return;const f=Math.min(S.established?12:6,Math.max(1,+$('spForce').value||1)); const sp={name:n,cost:f,note:''}; if(S.established&&!S.entering&&karmaShort(f)) return; if(S.established&&!S.entering){sp.lid='s'+Math.random().toString(36).slice(2,9); S.adv=S.adv||[]; S.adv.push({kind:'spell',lid:sp.lid,label:n,cost:f,desc:`Learned ${n} at Force ${f}`});} S.powers.push(sp);render();};
-$('advBuy').onclick=()=>{const x=advTargets().find(t=>t.id===$('advPick').value); if(!x||karmaShort(x.cost)) return; S.adv=S.adv||[]; S.adv.push(Object.assign({cost:x.cost,desc:x.label.replace(/ \(above racial max, GM approval\)/,'')},x.entry)); if(x.entry.kind==='spellF'){const sp=S.powers.find(p=>p.name===x.entry.name); if(sp) sp.cost=x.entry.to;} if(x.entry.kind==='lang'){const L=(S.langs||[])[x.entry.idx]; if(L){S.adv[S.adv.length-1].from=+L.rating||0; L.rating=x.entry.to;}} render();};
-$('initBuy').onclick=()=>{const how=$('initHow').value||'self'; const g=initGrade()+1; if(karmaShort(initCost(g,how))) return; const ord=/Ord$/.test(how)?$('initOrd').value:''; const O=ORDEALS.find(o=>o[0]===ord); const asc=ord==='asc'?$('initAsc').value:''; if(ord==='asc'&&!asc){const n=$('advNote'); if(n){n.textContent='Pick the attribute you give up for the Asceticism ordeal first.'; n.hidden=false;} return;} if(/Ord$/.test(how)&&!O){const n=$('advNote'); if(n){n.textContent='Pick the ordeal first.'; n.hidden=false;} return;} if(/^group/.test(how)&&!mgState().contact){const n=$('advNote'); if(n){n.textContent='Group initiation needs a magical group with an astral contact (GR p. 54). Open “The group” below.'; n.hidden=false;} return;} S.adv=S.adv||[]; S.adv.push({kind:'init',grade:g,how,ord:ord||undefined,asc:asc||undefined,group:/^group/.test(how)?(S.initGroup||''):undefined,cost:initCost(g,how),desc:how==='gm'?`Initiated to Grade ${g} (granted by the GM, no Karma)`:`Initiated to Grade ${g} (${INIT_HOW[how][1].toLowerCase()}${O?': '+O[1].toLowerCase():''})`}); render();};
+$('spAdd').onclick=()=>{const n=$('spName').value;if(!n) return;const f=Math.min(S.established?12:6,Math.max(1,+$('spForce').value||1)); const sp={name:n,cost:f,note:''}; if(S.established&&!S.entering&&karmaShort(f)) return; if(S.established&&!S.entering){sp.lid='s'+Math.random().toString(36).slice(2,9); S.adv=S.adv||[]; S.adv.push({t:Date.now(),d:pgDate(),kind:'spell',lid:sp.lid,label:n,cost:f,desc:`Learned ${n} at Force ${f}`});} S.powers.push(sp);render();};
+$('advBuy').onclick=()=>{const x=advTargets().find(t=>t.id===$('advPick').value); if(!x||karmaShort(x.cost)) return; S.adv=S.adv||[]; S.adv.push(Object.assign({t:Date.now(),d:pgDate(),cost:x.cost,desc:x.label.replace(/ \(above racial max, GM approval\)/,'')},x.entry)); if(x.entry.kind==='spellF'){const sp=S.powers.find(p=>p.name===x.entry.name); if(sp) sp.cost=x.entry.to;} if(x.entry.kind==='lang'){const L=(S.langs||[])[x.entry.idx]; if(L){S.adv[S.adv.length-1].from=+L.rating||0; L.rating=x.entry.to;}} render();};
+$('initBuy').onclick=()=>{const how=$('initHow').value||'self'; const g=initGrade()+1; if(karmaShort(initCost(g,how))) return; const ord=/Ord$/.test(how)?$('initOrd').value:''; const O=ORDEALS.find(o=>o[0]===ord); const asc=ord==='asc'?$('initAsc').value:''; if(ord==='asc'&&!asc){const n=$('advNote'); if(n){n.textContent='Pick the attribute you give up for the Asceticism ordeal first.'; n.hidden=false;} return;} if(/Ord$/.test(how)&&!O){const n=$('advNote'); if(n){n.textContent='Pick the ordeal first.'; n.hidden=false;} return;} if(/^group/.test(how)&&!mgState().contact){const n=$('advNote'); if(n){n.textContent='Group initiation needs a magical group with an astral contact (GR p. 54). Open “The group” below.'; n.hidden=false;} return;} S.adv=S.adv||[]; S.adv.push({t:Date.now(),d:pgDate(),kind:'init',grade:g,how,ord:ord||undefined,asc:asc||undefined,group:/^group/.test(how)?(S.initGroup||''):undefined,cost:initCost(g,how),desc:how==='gm'?`Initiated to Grade ${g} (granted by the GM, no Karma)`:`Initiated to Grade ${g} (${INIT_HOW[how][1].toLowerCase()}${O?': '+O[1].toLowerCase():''})`}); render();};
 $('initGroup').oninput=e=>{S.initGroup=e.target.value; save();};
 document.addEventListener('change',e=>{const t=e.target; if(t&&t.dataset&&(t.dataset.amqb||t.dataset.amqn)){const gid=t.dataset.amqb||t.dataset.amqn; AMQ[gid]=AMQ[gid]||{}; if(t.dataset.amqb) AMQ[gid].t=t.value; else AMQ[gid].n=+t.value||1;}},true);
 document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-gcamo]'); if(!t) return; const g=S.gear[+t.dataset.gcamo]; if(!g) return; if(t.value) g.camo=t.value; else delete g.camo; save(); render();});
@@ -5379,9 +5455,9 @@ $('grpBox').addEventListener('change',e=>{const t=e.target, k=t.dataset.mg; if(!
   else if(t.type==='checkbox') M[k]=t.checked; else if(t.type==='number') M[k]=Math.max(0,Math.floor(+t.value||0)); else M[k]=t.value;
   render();});
 $('grpBox').addEventListener('click',e=>{const b=e.target.closest('[data-mga]'); if(!b) return; const a=b.dataset.mga, M=mgState(), name=(S.initGroup||'').trim()||'the group'; S.adv=S.adv||[];
-  if(a==='join'){if(karmaShort(3)) return; S.adv.push({kind:'mgjoin',cost:3,desc:`${M.role==='found'?'Founded':'Joined'} ${name} (3 Karma, GR p. 58)`}); M.res='';}
-  else if(a==='paid'){S.adv.push({kind:'mgjoin',cost:0,desc:`${M.role==='found'?'Founded':'Joined'} ${name} (another member put up the 3 Karma)`});}
-  else if(a==='die'){if(karmaShort(3)) return; S.adv.push({kind:'mgdie',n:1,mon:M.log.length,cost:3,desc:`Extra die for ${name}’s Astral Contact Test (GR p. 58)`});}
+  if(a==='join'){if(karmaShort(3)) return; S.adv.push({t:Date.now(),d:pgDate(),kind:'mgjoin',cost:3,desc:`${M.role==='found'?'Founded':'Joined'} ${name} (3 Karma, GR p. 58)`}); M.res='';}
+  else if(a==='paid'){S.adv.push({t:Date.now(),d:pgDate(),kind:'mgjoin',cost:0,desc:`${M.role==='found'?'Founded':'Joined'} ${name} (another member put up the 3 Karma)`});}
+  else if(a==='die'){if(karmaShort(3)) return; S.adv.push({t:Date.now(),d:pgDate(),kind:'mgdie',n:1,mon:M.log.length,cost:3,desc:`Extra die for ${name}’s Astral Contact Test (GR p. 58)`});}
   else if(a==='contact'){const mine=S.adv.filter(x=>x.kind==='mgdie'&&x.mon===M.log.length).reduce((s2,x)=>s2+(+x.n||0),0), n=Math.max(0,+M.members||0)+mine+Math.max(0,+M.extOther||0), tn=mgContactTN(M); const r=[]; for(let i=0;i<n;i++) r.push(r6(tn)); const k=r.filter(x=>x>=tn).length;
     M.log.push(`${mgToday()}: ${n} dice vs TN ${tn} → ${r.join(' ')}${k?' · contact made':' · no contact'}`); M.extOther=0;
     if(k){M.contact=true; M.res=`${name} made its astral contact (${k} success${k>1?'es':''} at TN ${tn}). Members can now initiate at the group cost.`;} else M.res=`No contact this month (${r.join(' ')} against TN ${tn}). Extra dice don’t carry over; try again next month.`;}
@@ -5393,8 +5469,8 @@ $('grpBox').addEventListener('click',e=>{const b=e.target.closest('[data-mga]');
 $('advNewPick').onchange=()=>render();
 $('advNew').onclick=()=>{const v=$('advNewPick').value, typ=v===OTHER||v==='__lang'; const n=(typ?$('advNewName').value:v).trim(); const note=$('advNote');
   if(!n){if(note){note.textContent=v?'Type the name first.':'Pick the skill to learn first.'; note.hidden=false;} return;} if(karmaShort(1)) return; S.adv=S.adv||[];
-  if(v==='__lang'){S.langs=S.langs||[]; const lid='kl'+Date.now().toString(36); S.langs.push({name:n,rating:1,karma:true,lid}); S.adv.push({kind:'newlang',label:n,lid,to:1,cost:1,desc:`Learned ${n} (language) at 1`});}
-  else S.adv.push({kind:'newskill',label:n,to:1,cost:1,desc:`Learned ${n} at 1`});
+  if(v==='__lang'){S.langs=S.langs||[]; const lid='kl'+Date.now().toString(36); S.langs.push({name:n,rating:1,karma:true,lid}); S.adv.push({t:Date.now(),d:pgDate(),kind:'newlang',label:n,lid,to:1,cost:1,desc:`Learned ${n} (language) at 1`});}
+  else S.adv.push({t:Date.now(),d:pgDate(),kind:'newskill',label:n,to:1,cost:1,desc:`Learned ${n} at 1`});
   $('advNewName').value=''; $('advNewPick').value=''; if(note) note.hidden=true; render();};
 $('btnDup').onclick=()=>{roster();const c=JSON.parse(JSON.stringify(S));c.id='c'+Date.now().toString(36);c.name=(c.name||'')+(c.name?' (copy)':'');c.handle=(c.handle||'Runner')+' copy';S=Object.assign(blank(),c);render();};
 $('btnDel').onclick=()=>ask(`Delete ${esc(S.handle||S.name||'this character')} from this browser? Export it first if you want to keep it.`,()=>{let r=[];try{r=JSON.parse(localStorage.getItem(RKEY)||'[]');}catch(e){} r=r.filter(c=>c.id!==S.id); try{localStorage.setItem(RKEY,JSON.stringify(r));}catch(e){} S=r.length?Object.assign(blank(),r[0].data):blank(); render();});
@@ -6600,7 +6676,7 @@ function afterHTML(){const a=B.af, ny=S.nuyenNow===''||S.nuyenNow==null?0:+S.nuy
   const neg=ny+a.nin-a.nout<0, over=cons.some(([g,i])=>left([g,i])-(a.use['c'+i]||0)<0);
   const notes=[]; if(neg) notes.push(['bad','Nuyen would go below zero. Check the numbers.']); if(over) notes.push(['bad','More used up than the sheet shows. Saving sets those to zero.']);
   if(a.kbuy) notes.push(['',`${a.kbuy} Karma Pool point${a.kbuy>1?'s':''} spent buying successes ${a.kbuy>1?'are':'is'} gone for good; earned Karma replaces ${a.kbuy>1?'them':'it'} (core p. 191).`]);
-  const sus=isMagician()?(S.sus||[]):[]; if(sus.length) diff.push(['Sustained spells',sus.map(x=>x.n).join(', '),a.keepSus?'kept':'dropped']); notes.push(['',`After saving, spend any new Karma on the Build tab: the Raise buttons in Attributes and Skills, or Between runs › Karma.`]); // always shown, so the Save button doesn't move while someone is reaching for it
+  const sus=isMagician()?(S.sus||[]):[]; if(sus.length) diff.push(['Sustained spells',sus.map(x=>x.n).join(', '),a.keepSus?'kept':'dropped']); notes.push(['',`After saving, spend any new Karma in Progression.`]); // always shown, so the Save button doesn't move while someone is reaching for it
   notes.push(['',practicing()?'Practice session: this is undone when you end practice.':'This updates the real sheet. For a practice run, start a practice session at the top first.']);
   const sn=snaps();
   return `<div class="b2grid b2afgrid"><section class="b2pan b2afmain"><div class="b2h"><h3>What happened at the table</h3></div>
@@ -6626,7 +6702,7 @@ function afSave(){const a=B.af; const sn=snaps(); const d=new Date(), ds=d.getFu
   consumables().forEach(([g,i])=>{const u=a.use['c'+i]||0; if(!u) return; if(/^ammo:/.test(g.key)) g.used=Math.min((+g.qty||1)*10,(+g.used||0)+u); else {g.qty=Math.max(0,(+g.qty||1)-u);}});
   if(!a.keepSus&&isMagician()) S.sus=[];
   S.gear=S.gear.filter(g=>!(GEARDB[g.key]&&(g.cat==='med'||g.cat==='boom')&&(+g.qty)<=0));
-  B.af={gk:0,kp:0,kbuy:0,nin:0,nout:0,note:'',phys:null,stun:null,use:{},keepSus:false,saved:'Saved. The sheet is updated and the old version is kept as a snapshot.'}; render();}
+  B.af={gk:0,kp:0,kbuy:0,nin:0,nout:0,note:'',phys:null,stun:null,use:{},keepSus:false,saved:'Saved. The sheet is updated and the old version is kept as a snapshot.'}; S.lastAfter=Date.now(); render();} // raises bought before this need the GM's OK to take back (Progression)
 
 // ---------- healing: a suggestion only, the player still sets the boxes (core p. 112–113) ----------
 const HEAL=[null,{n:'Light',wtn:2,tn:4,base:[24,'hrs'],min:[2,'hrs'],life:'Low'},{n:'Moderate',wtn:4,tn:6,base:[10,'days'],min:[1,'day'],life:'Middle'},{n:'Serious',wtn:6,tn:8,base:[20,'days'],min:[2,'days'],life:'High'},{n:'Deadly',wtn:null,tn:10,base:[30,'days'],min:[3,'days'],life:'Hospitalized'}];
@@ -6689,21 +6765,49 @@ const s=$('b2strip'); if(s) s.innerHTML=stripHTML(); {const j=document.querySele
 // Game night has two views (Phase 2, 2026-11-22): Play (the table panels) and Gear and ammo (ammo tracker, nuyen log, Stash, Deck, Rigging, Skillsofts)
 function gvSync(){document.body.classList.toggle('b2gear',B.tab==='night'&&B.gv==='gear'); const g=$('b2gv'); if(g) g.querySelectorAll('[data-gv]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.gv===B.gv)));}
 function setGv(v){B.gv=v; keep(); gvSync(); if(v==='play') redraw(); window.scrollTo(0,0);}
-function setTab(t){if(t==='market'&&!S.established) t='build'; B.tab=t; keep(); document.body.classList.toggle('b2gn',t==='night'); document.body.classList.toggle('b2af',t==='after'); document.body.classList.toggle('b2mk',t==='market'); gvSync();
+function setTab(t){if(t==='market'&&!S.established) t='build'; if(t==='prog'&&!(typeof pgOn==='function'&&pgOn())) t='build'; B.tab=t; keep(); document.body.classList.toggle('b2gn',t==='night'); document.body.classList.toggle('b2af',t==='after'); document.body.classList.toggle('b2mk',t==='market'); document.body.classList.toggle('b2pg',t==='prog'); gvSync(); if(navPhone()) navClose();
   if(typeof sessionSet==='function') sessionSet(t==='night',true);
   document.querySelectorAll('#b2tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
-  if(t==='night') redraw(); if(t==='after') redrawAfter(); if(t==='market'&&window.SR2MK) SR2MK.draw(); redrawStrip(); window.scrollTo(0,0);}
+  if(t==='night') redraw(); if(t==='after') redrawAfter(); if(t==='market'&&window.SR2MK) SR2MK.draw(); if(t==='prog'&&typeof pgDraw==='function') pgDraw(); navSync(); redrawStrip(); window.scrollTo(0,0);}
+// ---------- phones: the pages in a drawer (2026-12-04; design board row 14, option B; rulings T-23) ----------
+// No tab row on a phone: the Menu button names the page you're on and opens a drawer with every page and its job, Practice
+// session, then the runner and the tools that Menu held before. A tap outside, Escape or × closes it; picking a page closes it too.
+const PAGEJOB={build:'Create or enter the runner; its record once in play',market:'Buy, sell, and find things through contacts',night:'Play: the sheet, rolls, damage and ammo',after:'Record Karma, nuyen, notes and what you gained',prog:'Spend Good Karma'};
+const NAVMQ=window.matchMedia('(max-width:40em)'); let navPh=null;
+function navPhone(){return NAVMQ.matches;}
+function navPlace(){const nv=$('b2nav'), tools=document.querySelector('#srh .srh-tools')||document.querySelector('#b2nav .srh-tools'), ctl=$('srhCtl'), pm=$('b2pracMenu'), more=$('b2navMore'), ps=$('b2navPrac'); if(!nv||!more) return;
+  if(!navPh&&tools&&ctl){navPh=[document.createComment('tools'),document.createComment('ctl')]; tools.before(navPh[0]); ctl.before(navPh[1]);}
+  if(navPhone()){if(tools&&tools.parentElement!==more) more.appendChild(tools); if(ctl&&ctl.parentElement!==more) more.appendChild(ctl); if(pm&&ps&&pm.parentElement!==ps) ps.appendChild(pm);}
+  else if(navPh){if(tools&&tools.parentElement===more) navPh[0].after(tools); if(ctl&&ctl.parentElement===more) navPh[1].after(ctl); if(pm&&ctl&&pm.parentElement!==ctl) ctl.appendChild(pm);}}
+function navSync(){const h=$('srh'), nv=$('b2nav'); if(!h||!nv) return; const open=navPhone()&&h.classList.contains('open');
+  document.body.classList.toggle('b2navopen',open); const sc=$('b2navScrim'); if(sc) sc.hidden=!open; nv.hidden=!open;
+  const tabs=[...document.querySelectorAll('#b2tabs [data-tab]')].filter(b=>!b.hidden), cur=tabs.find(b=>b.dataset.tab===B.tab)||tabs[0];
+  const lab=(t,long)=>{const b=document.querySelector(`#b2tabs [data-tab="${t}"]`), s=b&&b.querySelector(long?'.b2tl':'.b2ts'); return s?s.textContent:(b?b.textContent:'');};
+  const mb=h.querySelector('.srh-menu'); if(mb&&cur){const tn=[...mb.childNodes].reverse().find(n=>n.nodeType===3); const v=lab(cur.dataset.tab); if(tn&&tn.textContent!==v) tn.textContent=v; mb.setAttribute('aria-label',`Pages and menu, on ${v}`);}
+  const pl=$('b2navPages'); if(pl){const html=tabs.map(b=>{const t=b.dataset.tab; return `<button type="button" data-tab="${t}" aria-current="${t===B.tab?'page':'false'}"><b>${E(lab(t,true))}</b><small>${E(PAGEJOB[t]||'')}</small></button>`;}).join(''); if(pl.dataset.h!==html){pl.innerHTML=html; pl.dataset.h=html;}}
+  const who=$('b2navWho'); if(who) who.textContent=S.handle||S.name||'Unnamed runner';}
+function navClose(){const h=$('srh'), mb=h&&h.querySelector('.srh-menu'); if(h&&h.classList.contains('open')){h.classList.remove('open'); if(mb) mb.setAttribute('aria-expanded','false');}}
+
 function mount(){
   const nav=$('jump'); if(!nav||$('b2tabs')) return;
   const tabs=document.createElement('div'); tabs.id='b2tabs'; tabs.setAttribute('role','tablist'); tabs.setAttribute('aria-label','Mode');
-  tabs.innerHTML=[['build','Build'],['market','Marketplace','Market'],['night','Game night'],['after','After the session','After']].map(([k,l,sh])=>`<button role="tab" data-tab="${k}" aria-selected="${B.tab===k}"${k==='market'&&!S.established?' hidden':''}>${sh?`<span class="b2tl">${l}</span><span class="b2ts" aria-hidden="true">${sh}</span>`:l}</button>`).join(''); // phones show the short labels on one row (fix8)
+  tabs.innerHTML=[['build','Build'],['market','Marketplace','Market'],['night','Game night'],['after','After the session','After'],['prog','Progression','Progress']].map(([k,l,sh])=>`<button role="tab" data-tab="${k}" aria-selected="${B.tab===k}"${(k==='market'&&!S.established)||(k==='prog'&&!(typeof pgOn==='function'&&pgOn()))?' hidden':''}>${sh?`<span class="b2tl">${l}</span><span class="b2ts" aria-hidden="true">${sh}</span>`:l}</button>`).join(''); // phones show the short labels on one row (fix8)
   nav.insertBefore(tabs,nav.firstChild);
   {const pb=document.createElement('button'); pb.id='b2pracBtn'; pb.type='button'; pb.className='ghost b2pracb'; pb.dataset.b2a='prac'; pb.textContent='Practice session'; tabs.after(pb);
    // phones (fix8): Practice session sits in Menu, and the runner's name at the top opens the runner list there
    const ctl=$('srhCtl'); if(ctl&&!$('b2pracMenu')){const pm=document.createElement('button'); pm.id='b2pracMenu'; pm.type='button'; pm.className='ghost'; pm.dataset.b2a='prac'; pm.textContent='Practice session'; ctl.appendChild(pm);}
    const sub=$('srhSub'); if(sub&&!$('b2who')){const wb=document.createElement('button'); wb.id='b2who'; wb.type='button'; wb.setAttribute('aria-controls','srhCtl'); wb.innerHTML='<span></span><span aria-hidden="true">▾</span>'; sub.after(wb);
-     wb.addEventListener('click',()=>{const h=$('srh'), mb=h&&h.querySelector('.srh-menu'); if(h&&mb&&!h.classList.contains('open')) mb.click(); const r=$('rosterSel'); if(r) r.focus();});}
-   const bar=document.createElement('div'); bar.id='b2prac'; bar.className='b2pracbar'; bar.hidden=true; bar.setAttribute('role','status'); nav.after(bar);}
+     wb.addEventListener('click',()=>{const h=$('srh'), mb=h&&h.querySelector('.srh-menu'); if(h&&mb&&!h.classList.contains('open')) mb.click(); navSync(); const r=$('rosterSel'); if(r) r.focus();});}
+   const bar=document.createElement('div'); bar.id='b2prac'; bar.className='b2pracbar'; bar.hidden=true; bar.setAttribute('role','status'); nav.after(bar);
+   // the phone drawer (navSync): pages, Practice session, then the runner and the tools moved in from the header
+   const dw=document.createElement('nav'); dw.id='b2nav'; dw.hidden=true; dw.setAttribute('aria-label','Pages and menu');
+   dw.innerHTML='<div class="b2navh"><b id="b2navWho"></b><button type="button" class="ghost" data-b2nav="close" aria-label="Close the menu">×</button></div><span class="b2navk">Pages</span><div id="b2navPages"></div><div id="b2navPrac"></div><span class="b2navk">Runner and tools</span><div id="b2navMore"></div>';
+   const sc=document.createElement('button'); sc.id='b2navScrim'; sc.type='button'; sc.tabIndex=-1; sc.hidden=true; sc.setAttribute('aria-label','Close the menu'); sc.dataset.b2nav='close';
+   document.body.appendChild(sc); document.body.appendChild(dw); navPlace();
+   if(NAVMQ.addEventListener) NAVMQ.addEventListener('change',()=>{navPlace(); navSync();}); else if(NAVMQ.addListener) NAVMQ.addListener(()=>{navPlace(); navSync();});
+   {const h=$('srh'); if(h) new MutationObserver(()=>{navSync(); if(document.body.classList.contains('b2navopen')){const c=document.querySelector('#b2navPages [aria-current="page"]'); if(c&&!dw.contains(document.activeElement)) c.focus();}}).observe(h,{attributes:true,attributeFilter:['class']});}
+   document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-b2nav="close"],#b2navPrac [data-b2a="prac"]'); if(!c) return; navClose(); if(c.dataset.b2nav){const mb=document.querySelector('#srh .srh-menu'); if(mb) mb.focus();}});
+   navSync();}
   window.addEventListener('storage',e=>{if(e.key===HITKEY&&B.tab==='night') redraw();});
   // on the public site, link the GM screen next to the Gear Locker link
   // the GM screen link now lives in the shared header (SRHEAD)
@@ -6716,7 +6820,7 @@ function mount(){
   // laptops (fix8): Play | Gear and ammo sits at the end of the mode-tab row, so Game night starts higher; phones keep it under the row
   {const mq=window.matchMedia('(min-width:40.0625em)'), place=()=>{if(mq.matches){if(gv.parentElement!==nav) nav.appendChild(gv);} else if(gv.nextElementSibling!==night) night.before(gv); try{redrawStrip();}catch(e){}};
    place(); if(mq.addEventListener) mq.addEventListener('change',place); else if(mq.addListener) mq.addListener(place);}
-  document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-b2p],[data-b2a],[data-b2s],[data-b2trk],[data-b2k],[data-b2snap],[data-b2sv],[data-b2sprm],[data-b2sus]'); if(!t||!t.closest('#b2tabs,#b2night,#b2after,#b2strip,#b2drawer,#b2pracBtn,#b2pracMenu,#b2prac')) return;
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-b2p],[data-b2a],[data-b2s],[data-b2trk],[data-b2k],[data-b2snap],[data-b2sv],[data-b2sprm],[data-b2sus]'); if(!t||!t.closest('#b2tabs,#b2nav,#b2night,#b2after,#b2strip,#b2drawer,#b2pracBtn,#b2pracMenu,#b2prac')) return;
     if(t.dataset.tab) return setTab(t.dataset.tab);
     if(t.dataset.b2a==='drawer'){B.drawer=!B.drawer; return redrawStrip();}
     if(t.dataset.b2a==='afsave') return afSave();
@@ -6783,7 +6887,7 @@ function setB2(k,v){const t={value:v};
   setTab(B.tab);
 }
 // VDM/VDMT go out for the item panel, which shows a vehicle's damage
-window.SR2B2={B,attacks,nightHTML,afterHTML,setTab,hitParse,hitCodeOf,VDM,VDMT}; window.SR2CT={CTBOOK,ctStats,ctGuess,skillDiceNow}; window.chipHaveMap=chipHaveMap; // the Skill Web (swHave) counts slotted chips
+window.SR2B2={B,attacks,nightHTML,afterHTML,setTab,navSync,hitParse,hitCodeOf,VDM,VDMT}; window.SR2CT={CTBOOK,ctStats,ctGuess,skillDiceNow}; window.chipHaveMap=chipHaveMap; // the Skill Web (swHave) counts slotted chips
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount); else mount();
 })();
 
@@ -6793,7 +6897,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
    2026-12-03 (the player): every runner uses the same ten steps. Step 1 asks what you're making: a new runner (creation
        rules) or an existing one (from a sheet, or already played). An existing runner is typed in from its sheet with nothing
        charged, then Finish entering puts it in play: the rules, priorities, race and magic lock (a GM correction opens them,
-       logged with the GM's note), and Attributes and Skills show Raise buttons that cost Good Karma. The Runner tab is gone.
+       logged with the GM's note), and Good Karma is spent in Progression (2026-12-04). The Runner tab is gone.
    Nothing here changes how a runner is built: it shows, orders and locks the Builder's own sections (they carry
    data-step) and reads the Checklist lines (they carry the step they belong to). The GM correction log is the one
    thing it writes to the runner (S.gmFix). */
@@ -6892,7 +6996,7 @@ function gearPass(){const body=$('gearBody'); if(!body) return; const di=deckInd
 // ---------- Between runs: tag the In play section's parts ----------
 function tagPlay(){const sp=$('sec-play'); if(!sp||sp.dataset.brtag) return; sp.dataset.brtag='1'; let mode='brn';
   [...sp.children].forEach(el=>{if(el.tagName==='H2') return; if(el.tagName==='H3'&&/Spend Good Karma/.test(el.textContent)) mode='brk';
-    if(el.matches('label[for="fNotes"]')||el.querySelector('#kEarned')||el.id==='kaBudget') return; el.classList.add(mode);});
+    if(el.matches('label[for="fNotes"]')||el.querySelector('#kEarned')||el.id==='kaBudget'||el.classList.contains('brk')) return; el.classList.add(mode);});
   ['kEarned','kSpent','kPoolBonus'].forEach(id=>{const l=document.querySelector(`label[for="${id}"]`); if(l) l.classList.add('brk');});
   const n=document.querySelector('label[for="nuyenNow"]'); if(n) n.classList.add('brn');}
 // while a runner is being made, Notes sit under Concept in Identity and race (item 18); they go back to the Karma card after
@@ -6999,11 +7103,11 @@ let FIN={gm:false,note:'',msg:''};
 const leftLines=()=>$$('#issues li[data-step]').filter(x=>!x.classList.contains('ok')&&!x.classList.contains('info'));
 function finReady(){const n=leftLines().length; return !n||(FIN.gm&&FIN.note.trim()!=='');}
 function drawFinish(){const f=$('sec-finish'); if(!f) return;
-  if(entering()){const html=`<h2>Finish entering</h2><p class="note">Press this once everything on the sheet is in. From then on Attributes and Skills have Raise buttons that cost Good Karma, new skills, spells and foci are bought with Karma, and gear can be paid from nuyen on hand. The rules, priorities, race and magic lock; a GM correction in step 1 can still open them.</p><div class="row"><button type="button" class="primary" data-st="entered">Finish entering</button></div>`;
+  if(entering()){const html=`<h2>Finish entering</h2><p class="note">Press this once everything on the sheet is in. From then on Good Karma is spent in Progression: raises, new skills, spells and foci are bought with Karma, and gear can be paid from nuyen on hand. The rules, priorities, race and magic lock; a GM correction in step 1 can still open them.</p><div class="row"><button type="button" class="primary" data-st="entered">Finish entering</button></div>`;
     if(f.dataset.h!==html){f.innerHTML=html; f.dataset.h=html;} return;}
   if(!creating()){if(f.innerHTML){f.innerHTML=''; f.dataset.h='';} return;}
   const n=leftLines().length;
-  const html=`<h2>Finish the build</h2><p class="note">Finishing locks the rules, priorities, race and magic. Your starting cash goes into Nuyen on hand, and from then on Attributes and Skills have Raise buttons that cost Good Karma. A GM correction in step 1 can still open the build later.</p>`+
+  const html=`<h2>Finish the build</h2><p class="note">Finishing locks the rules, priorities, race and magic. Your starting cash goes into Nuyen on hand, and from then on Good Karma is spent in Progression. A GM correction in step 1 can still open the build later.</p>`+
     (n?`<p class="b2finleft"><b>${n} on the Checklist.</b> Clear ${n>1?'them':'it'} first, or finish with your GM's okay.</p><label class="bk" for="finGm"><input type="checkbox" id="finGm"${FIN.gm?' checked':''}> My GM okays what's left</label>`+
       `<label for="finNote"${FIN.gm?'':' hidden'}>What the GM okayed<input id="finNote" placeholder="e.g. GM: fine to leave 2 skill points unspent"></label>`:'')+
     `<div class="row"><button type="button" class="primary" data-st="finish">Finish the build</button><span class="note" id="finMsg" role="status"></span></div>`;
@@ -7024,7 +7128,7 @@ function afterFinish(){Q.cur='between'; Q.brt='karma'; setWork('between'); keepQ
 let FIX=null;   // {snap,note} while a correction is open
 const FIXKEYS=['mode','established','books','optMeta','optEF','prio','race','magic','attrs','skills','langs','ef'];
 const FIXNAME={mode:'Rules',established:'Established runner',books:'Books in play',optMeta:'Companion options',optEF:'Companion options',prio:'Priorities',race:'Race',magic:'Magic',attrs:'Attributes',skills:'Skills',langs:'Languages',ef:'Edges and Flaws'};
-// Attributes and Skills aren't locked: in play they show the ratings with Raise buttons and nothing to type into
+// Attributes and Skills aren't locked: in play they show the ratings only (raises are in Progression) and nothing to type into
 function lockEls(){const L=[$('sec-prio'),$('modeSeg'),document.querySelector('#sec-rules label.estab'),$('bookRow'),$('optRow'),$('efBox')];
   ['fRace','fMagic'].forEach(id=>{const x=$(id); if(x&&x.closest('label')) L.push(x.closest('label'));}); return L.filter(Boolean);}
 function lockBuild(on){lockEls().forEach(el=>{el.inert=!!on; el.classList.toggle('b2locked',!!on);});}
@@ -7039,7 +7143,7 @@ function drawKind(){const r=$('kindRow'); if(!r) return; const est=runner(), ent
   const card=(v,on,t,d)=>`<label class="bkc${on?' on':''}" for="kind_${v}"><input type="radio" name="b2kind" id="kind_${v}" value="${v}"${on?' checked':''}${play?' disabled':''}><span><b>${t}</b><small>${d}</small></span></label>`;
   let st='';
   if(ent) st=`<p class="b2kst" role="status"><b>Entering from the sheet.</b> Type in the ratings, spells, gear and contacts as they are on the sheet: nothing costs Karma or nuyen. When it's all in, press Finish entering in step 10.</p>`;
-  else if(play) st=`<p class="b2kst" role="status"><b>In play.</b> Raises cost Good Karma: the Raise buttons in Attributes and Skills. Gear can be paid from nuyen on hand. The rules, priorities, race and magic are locked.</p>`+
+  else if(play) st=`<p class="b2kst" role="status"><b>In play.</b> Good Karma is spent in Progression. Gear can be paid from nuyen on hand. The rules, priorities, race and magic are locked.</p>`+
     (FIX?`<div class="b2fix" role="group" aria-label="GM correction"><p class="b2fixon"><b>Open for a GM correction.</b> Change what the GM approved, then press Done. Attributes and skills take typed ratings until then. Cancel puts everything back.</p>
       <label for="b2fixNote">What the GM approved<input id="b2fixNote" placeholder="e.g. GM: swap Firearms 4 for Pistols 5"></label>
       <div class="row"><button type="button" class="primary" data-st="fixdone">Done</button><button type="button" data-st="fixcancel">Cancel</button><span class="note" id="b2fixMsg" role="status">${H(FIX.msg||'')}</span></div></div>`
@@ -7423,6 +7527,156 @@ function draw(){const R=document.getElementById('b2market'); const tb=document.q
   if(keep){const sel='['+keep.split('&').map(p=>{const [k,v]=p.split('='); return 'data-'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+'="'+v+'"';}).join('][')+']'; const el=R.querySelector(sel); if(el){el.focus(); try{if(pos!=null&&el.setSelectionRange) el.setSelectionRange(pos,pos);}catch(e){}}}}
 window.SR2MK={draw,fromSend,addItems,priceAll,avRec,avLine,CTTRADE,mk};
 })();
+
+// ---------- Progression (2026-12-04): every Good Karma spend in one place ----------
+// The player's page plan (rulings register T-23, T-25; design board "Phase 4", row 14): raises, new skills and languages, spell
+// Force, focus bonding and initiation live here and nowhere else; Build shows the ratings read-only once the runner is in play.
+// Every choice shows its cost and what it changes before it's taken. A broken rule (above the racial maximum, past 1.5 x, not
+// enough Good Karma) warns and opens a box under the row: with the GM's OK it goes ahead, logged "GM allows". Lower takes back a
+// row's latest raise and returns its Karma, in any order; one bought before the last After the session needs the GM's OK and stays
+// in the log as taken back. Costs and entries come from advTargets (core p. 190-191; spells p. 133; foci p. 137; GR p. 38).
+const PG={fold:'',note:'',msg:'',force:{},go:''};
+let PGOK=false, PGLAST=null;
+// Game night's module (an enclosed script) hands out setTab and navSync on window.SR2B2
+function pgTab(t){const u=window.SR2B2; if(u&&u.setTab) u.setTab(t);}
+function pgOn(){return !!S.established&&!S.entering&&!window.B2FIX;}
+// bought before the last After the session (an entry without a time counts as older once one has been saved)
+function pgSettled(a){return !!S.lastAfter&&!(+a.t>=+S.lastAfter);}
+function pgLast(f){const A=S.adv||[]; for(let i=A.length-1;i>=0;i--) if(f(A[i])) return i; return -1;}
+// numbers as they would be after a raise: the entry goes in for a moment, the sheet is read, the entry comes out again
+function pgAfter(entry,fn){S.adv=S.adv||[]; S.adv.push(Object.assign({cost:0},entry)); try{return fn();}finally{S.adv.pop();}}
+function pgDesc(x){return x.label.replace(/(→ \d+).*$/,'$1');}
+
+// ---------- what each raise changes (layout rule 5), numbers from the Builder's own sheet ----------
+function pgAttrFx(k,x){
+  const read=()=>{const T=sheetStats(); return {b:augAttr('body'),ov:natBody(),s:augAttr('str'),w:augAttr('wil'),rc:T.reaction,cp:T.cpool};};
+  const a=read(), b=pgAfter(x.entry,read), L=[];
+  const ch=(f,name,unit,pg)=>{if(a[f]!==b[f]) L.push(`${name} ${a[f]} → <b>${b[f]}</b>${unit} (${pg})`);};
+  if(k==='body'){ch('b','damage resistance',' dice','p. 91'); ch('ov','overflow',' boxes','p. 111');}
+  ch('rc','Reaction','','p. 42'); ch('cp','Combat Pool','','p. 84');
+  if(k==='str'&&a.s!==b.s) L.push(`unarmed damage ${a.s}M → <b>${b.s}M</b> Stun (p. 101)`);
+  if(k==='wil'&&isMagician()) ch('w','Drain resistance',' dice','p. 128');
+  return L.join(' · ');}
+function pgSkillFx(s,pt,x){const cat=(SKILLDB[s.name]||{}).cat;
+  if(cat==='Combat'&&s.name!=='Demolitions') return `${pt.part==='gen'?'attack dice':'attack dice with '+esc(pt.label)} ${pt.r} → <b>${pt.r+1}</b>; Combat Pool can add up to ${pt.r+1} (p. 84)`;
+  if(/^Sorcery/.test(s.name||'')&&isMagician()){const m=()=>bestRating(/^sorcery/i)+powerFoci(); const a=m(), b=pgAfter(x.entry,m); return a!==b?`Magic Pool ${a} → <b>${b}</b> (p. 85)`:'';}
+  return '';}
+
+// ---------- one row: its cells, Lower, Raise, and the box under it ----------
+function pgRow(cells,cols,o){const up=o.x, lo=o.lo, fold=up&&PG.fold==='up:'+up.id?'up':lo!=null&&lo>=0&&PG.fold==='down:'+lo?'down':'';
+  const btns=(o.chip?`<span class="pgchip">${o.chip}</span>`:'')+(lo!=null&&lo>=0?`<button type="button" class="ghost pglo" data-pgdown="${lo}">${esc(o.loLab)} · ${S.adv[lo].cost} back</button>`:'')+
+    (up?`<button type="button" class="pgup" data-pgup="${esc(up.id)}" aria-expanded="${fold==='up'}">${esc(o.upLab)} · ${up.cost} Karma</button>`:'')+(o.extra||'');
+  let h=`<tr>${cells}<td class="pgact"><div class="pgbtns">${btns}</div></td></tr>`;
+  if(fold) h+=`<tr class="pgfoldr"><td colspan="${cols}">${pgFoldHTML(fold==='up'?o.why:pgBackWhy(S.adv[lo]),fold==='up'?`${o.yes||'Raise anyway'}, GM allows · ${up.cost} Karma`:`Take it back, GM allows · ${S.adv[lo].cost} back`)}</td></tr>`;
+  return h;}
+function pgFoldHTML(msg,yes){return `<div class="pgfold" role="group" aria-label="Needs the GM's OK"><p>${msg}</p><label for="pgNote">GM's note<input id="pgNote" value="${esc(PG.note)}" placeholder="What the GM allowed, and why"></label><div class="row"><button type="button" class="primary" data-pgyes>${yes}</button><button type="button" class="ghost" data-pgno>Cancel</button></div></div>`;}
+function pgBackWhy(a){return `That was bought${a&&a.d?' on '+esc(a.d):''}, before the last After the session. Taking it back changes play that already happened, so it needs the GM's OK. It stays in the Karma log, marked as taken back.`;}
+function pgShortWhy(c){const av=karmaAvail(); return c>av?` It costs ${c} and ${av} is left, so Good Karma would go to ${av-c}.`:'';}
+
+// ---------- buying and taking back ----------
+function pgBuy(x,gm,note){S.adv=S.adv||[]; const e=Object.assign({t:Date.now(),d:pgDate(),cost:x.cost,desc:pgDesc(x)},x.entry); if(gm){e.gm=true; if(note) e.note=note;}
+  if(x.entry.kind==='spellF'){const sp=S.powers.find(p=>p.name===x.entry.name); if(sp) sp.cost=x.entry.to;}
+  if(x.entry.kind==='lang'){const L=(S.langs||[])[x.entry.idx]; if(L){e.from=+L.rating||0; L.rating=x.entry.to;}}
+  S.adv.push(e); PG.fold=''; PG.note=''; PG.msg=`${e.desc}: ${x.cost} Karma spent.`; render();}
+function pgBack(i,gm,note){const a=(S.adv||[])[i]; if(!a) return;
+  if(a.kind==='init'&&+a.grade<initGrade()){PG.fold=''; PG.msg='Take back the highest grade first.'; pgDraw(); return;}
+  if(a.kind==='spell') S.powers=S.powers.filter(p=>p.lid!==a.lid);
+  if(a.kind==='spellF'){const sp=S.powers.find(p=>p.name===a.name); if(sp&&+sp.cost===+a.to) sp.cost=a.from;}
+  if(a.kind==='newlang') S.langs=(S.langs||[]).filter(L=>L.lid!==a.lid);
+  if(a.kind==='lang'&&a.from!=null){const L=(S.langs||[])[a.idx]; if(L&&+L.rating===+a.to) L.rating=a.from;}
+  S.adv.splice(i,1);
+  if(gm) S.advBack=(S.advBack||[]).concat([{desc:a.desc||a.label||'',cost:+a.cost||0,d:a.d||'',back:pgDate(),gm:true,note:note||''}]);
+  PG.fold=''; PG.note=''; PG.msg=`${a.desc||a.label} taken back: ${a.cost} Karma back.`; render();}
+// other spends (a new skill, initiation, a group's dues) go through their own buttons; when Good Karma would go below zero they ask
+// for the GM's OK in a box at the end of their card instead of refusing (karmaShort calls this)
+function pgShortAsk(c,av){const b=PGLAST, card=b&&b.closest('section.card'); if(!card) return false;
+  let box=card.querySelector(':scope>.pgshort'); if(!box){box=document.createElement('div'); box.className='pgshort'; card.appendChild(box);}
+  PG.retry=b; box.innerHTML=pgFoldHTML(`That costs ${c} Karma and ${av} is left, so Good Karma would go to ${av-c}.`,`Spend it anyway, GM allows · ${c} Karma`).replace('data-pgyes','data-pgshortyes').replace('data-pgno','data-pgshortno');
+  const n=box.querySelector('#pgNote'); if(n) n.focus(); return true;}
+
+// ---------- drawing ----------
+function pgBudgetHTML(){const av=karmaAvail(), e=+S.kEarned||0, pct=e>0?Math.max(0,Math.min(100,Math.round(100*av/e))):0;
+  return `<div class="row" style="justify-content:space-between"><span class="small"><b>Good Karma to spend</b></span><span class="pill${av<0?' bad':''}">${av}</span></div><div class="bar${av<0?' over':''}"><i style="width:${pct}%"></i></div><span class="note">${e} earned · ${e-av} spent</span>`;}
+function pgDraw(){const wrap=$('b2prog'); const tb=document.querySelector('#b2tabs [data-tab="prog"]'); if(tb) tb.hidden=!pgOn();
+  if(window.SR2B2&&window.SR2B2.navSync) window.SR2B2.navSync();
+  if(!wrap||!document.body.classList.contains('b2pg')) return;
+  if(!pgOn()){pgTab('build'); return;}
+  const T=advTargets(), av=karmaAvail(), f=document.activeElement, fk=f&&wrap.contains(f)?(f.id||[...f.attributes].filter(a=>/^data-pg/.test(a.name)).map(a=>a.name+'='+a.value).join('|')):'';
+  $('pgBudget').innerHTML=pgBudgetHTML();
+  {const m=$('pgMsg'); m.textContent=PG.msg||''; m.hidden=!PG.msg;}
+  // attributes
+  $('pgAttrBody').innerHTML=ATTRS.map(([k,l])=>{const x=T.find(t=>t.id==='attr:'+k), n=attrNow(k), a=augAttr(k), mx=attrMax(k);
+    const far=x&&/past 1\.5/.test(x.label), over=x&&(far||/above racial max/.test(x.label)), short=x&&x.cost>av, to=x?(x.label.match(/→ (\d+)/)||[])[1]:'';
+    let why=''; if(over) why=`${l} ${to} is above the racial maximum of ${mx}. The book allows it at double cost (${x.cost} instead of ${to}) with the GM's OK (p. 190).`;
+    if(far) why+=' It is also past 1.5 × the maximum, which the book asks GMs to discourage.'; if(x) why=(why+pgShortWhy(x.cost)).trim();
+    const fx=x?pgAttrFx(k,x):'', lo=pgLast(e=>e.kind==='attr'&&e.key===k);
+    return pgRow(`<td><b>${l}</b>${fx?`<small class="afx">Raising it: ${fx}</small>`:''}</td><td class="n big" data-l="Rating">${a>n?`${a} <span class="note">(natural ${n})</span>`:n}</td><td class="n" data-l="Racial max">${mx}</td>`,4,
+      {x, upLab:`Raise to ${to}`, why, chip:far?'Past 1.5 × racial max':over?'Above racial max':short?'Not enough Karma':'', lo, loLab:`Lower to ${n-1}`});}).join('');
+  // skills, skills learned with Karma, languages
+  {const rows=[];
+   S.skills.filter(s=>s.name).forEach(s=>{skillParts(s).forEach(pt=>{const x=T.find(t=>t.id===`sk:${s.name}:${pt.part}:${pt.label}`); if(!x) return; const nm=pt.part==='gen'?esc(s.name):`${esc(s.name)} <span class="note">${pt.part==='conc'?'concentration':'specialization'}:</span> ${esc(pt.label)}`;
+     const fx=pgSkillFx(s,pt,x), lo=pgLast(e=>e.kind==='skill'&&e.skill===s.name&&e.part===pt.part&&e.label===pt.label);
+     rows.push(pgRow(`<td><b>${nm}</b>${fx?`<small class="afx">Raising it: ${fx}</small>`:''}</td><td class="n big" data-l="Rating">${pt.r}</td>`,3,{x,upLab:`Raise to ${pt.r+1}`,why:pgShortWhy(x.cost).trim(),yes:'Spend anyway',chip:x.cost>av?'Not enough Karma':'',lo,loLab:`Lower to ${pt.r-1}`}));});});
+   Object.entries(advSkills()).forEach(([n,r])=>{const x=T.find(t=>t.id==='ns:'+n); const lo=pgLast(e=>(e.kind==='newskill')&&e.label===n);
+     rows.push(pgRow(`<td><b>${esc(n)}</b><small class="afx">Learned with Karma</small></td><td class="n big" data-l="Rating">${r}</td>`,3,{x,upLab:`Raise to ${r+1}`,why:x?pgShortWhy(x.cost).trim():'',yes:'Spend anyway',chip:x&&x.cost>av?'Not enough Karma':'',lo,loLab:r>1?`Lower to ${r-1}`:'Forget it'}));});
+   (S.langs||[]).forEach((L,i)=>{if(!L.name) return; const x=T.find(t=>t.id==='lang:'+i); const lo=pgLast(e=>(e.kind==='lang'&&+e.idx===i)||(e.kind==='newlang'&&e.lid&&e.lid===L.lid));
+     const loLab=lo>=0&&S.adv[lo].kind==='newlang'?'Forget it':`Lower to ${(+L.rating||0)-1}`;
+     rows.push(pgRow(`<td><b>${esc(L.name)}</b><small class="afx">Language${L.karma?', learned with Karma':''}</small></td><td class="n big" data-l="Rating">${+L.rating||0}</td>`,3,{x,upLab:`Raise to ${(+L.rating||0)+1}`,why:x?pgShortWhy(x.cost).trim():'',yes:'Spend anyway',chip:x&&x.cost>av?'Not enough Karma':'',lo,loLab}));});
+   $('pgSkillBody').innerHTML=rows.join('')||'<tr><td colspan="3" class="note">No skills on the sheet yet.</td></tr>';}
+  // spells and foci
+  {const card=$('pg-magic'), foci=S.gear.filter(g=>canBondFocus(g)); card.hidden=!isMagician()&&!foci.length; const rows=[];
+   if(isMagician()) S.powers.filter(p=>p.name).forEach(p=>{const f=+p.cost||1; if(f>=12&&pgLast(e=>(e.kind==='spellF'&&e.name===p.name)||(e.kind==='spell'&&e.lid&&e.lid===p.lid))<0) return;
+     const want=Math.max(f+1,Math.min(12,+PG.force[p.name]||f+1)), x=f<12?T.find(t=>t.id===`spf:${p.name}:${want}`):null, sp=SPELLDB[p.name];
+     const lo=pgLast(e=>(e.kind==='spellF'&&e.name===p.name)||(e.kind==='spell'&&e.lid&&e.lid===p.lid)), loLab=lo>=0&&S.adv[lo].kind==='spell'?'Forget it':`Back to Force ${lo>=0?S.adv[lo].from:f-1}`;
+     const sel=f<12?`<label class="pgforce">Force<select data-pgforce="${esc(p.name)}" aria-label="New Force for ${esc(p.name)}">${Array.from({length:12-f},(_,j)=>f+1+j).map(n=>`<option ${n===want?'selected':''}>${n}</option>`).join('')}</select></label>`:'';
+     const dd=(typeof DESC!=='undefined'&&DESC['spell:'+p.name])||null, pgs=sp&&sp.pg?`${sp.src&&sp.src!=='core'?String(sp.src).toUpperCase()+' ':''}${/^p\./.test(sp.pg)?'':'p. '}${sp.pg}`:(dd&&dd[1]?dd[1]:'');
+     rows.push(pgRow(`<td><b>${esc(p.name)}</b><small class="afx">${sp?`${esc(sp.cat)} spell${pgs?' · '+esc(pgs):''}`:'Spell'}</small></td><td class="n big" data-l="Force">${f}</td>`,3,
+       {x,upLab:`Learn at Force ${want}`,why:x?pgShortWhy(x.cost).trim():'',yes:'Spend anyway',chip:x&&x.cost>av?'Not enough Karma':'',lo,loLab,extra:''}).replace('<div class="pgbtns">','<div class="pgbtns">'+sel));});
+   foci.forEach(g=>{const x=T.find(t=>t.id==='bond:'+g.fid), b=focusBonded(g), lo=pgLast(e=>e.kind==='bond'&&e.fid===g.fid), nm=g.name||(GEARDB[g.key]||{}).n||g.key;
+     const mp=g.key==='magic:Power Focus'?(()=>{const m=bestRating(/^sorcery/i)+powerFoci(); return b?`Bonded: Magic Pool ${m} while it is active (p. 85, 137)`:`Once bonded and active: Magic Pool ${m} → <b>${m+(+g.r||1)}</b> (p. 85, 137)`;})():(b?'Bonded':'Not bonded yet (p. 137)');
+     rows.push(pgRow(`<td><b>${esc(nm)}</b>${g.r?` <span class="note">rating ${+g.r}</span>`:''}<small class="afx">${mp}</small></td><td class="n" data-l="Force">—</td>`,3,
+       {x:b?null:x,upLab:'Bond it',why:x?pgShortWhy(x.cost).trim():'',yes:'Bond anyway',chip:b?'Bonded':x&&x.cost>av?'Not enough Karma':'',lo,loLab:'Take back'}));});
+   $('pgMagicBody').innerHTML=rows.join('')||'<tr><td colspan="3" class="note">No spells or foci yet.</td></tr>';}
+  // initiation: the existing initiation box, plus taking back the newest grade
+  {const ib=$('initBox'), card=$('pg-init'); if(card&&ib) card.hidden=ib.hidden; const i=pgLast(e=>e.kind==='init'&&+e.grade===initGrade()), w=$('pgInitBack');
+   if(w) w.innerHTML=i>=0?`<button type="button" class="ghost" data-pgdown="${i}">Take back Grade ${S.adv[i].grade} · ${S.adv[i].cost} back</button>`+(PG.fold==='down:'+i?pgFoldHTML(pgBackWhy(S.adv[i]),`Take it back, GM allows · ${S.adv[i].cost} back`):''):'';}
+  // the Karma log, newest first; spends with no row of their own (a group's dues and dice) are taken back here
+  {const A=S.adv||[], rows=A.map((a,i)=>({a,i})).reverse().map(({a,i})=>{const own=/^mg/.test(a.kind);
+     return `<tr><td class="mono small" data-l="Date">${esc(a.d||'—')}</td><td>${esc(a.desc||a.label||'')}${a.gm?' <span class="pgchip">GM allows</span>':''}${a.note?`<small class="afx">${esc(a.note)}</small>`:''}</td><td class="n" data-l="Karma">${+a.cost||0}</td><td>${own?`<button type="button" class="ghost" data-pgdown="${i}">Take back</button>`:''}</td></tr>`+
+       (own&&PG.fold==='down:'+i?`<tr class="pgfoldr"><td colspan="4">${pgFoldHTML(pgBackWhy(a),`Take it back, GM allows · ${a.cost} back`)}</td></tr>`:'');});
+   const back=(S.advBack||[]).slice().reverse().map(b=>`<tr class="pgback"><td class="mono small" data-l="Date">${esc(b.back||'')}</td><td>${esc(b.desc)}, taken back <span class="pgchip">${b.gm?'Taken back, GM allows':'Taken back'}</span>${b.note?`<small class="afx">${esc(b.note)}</small>`:''}</td><td class="n" data-l="Karma">+${b.cost} back</td><td></td></tr>`);
+   $('advLog').innerHTML=rows.concat(back).join('')||'<tr><td colspan="4" class="note">Nothing bought with Karma yet.</td></tr>';}
+  // section list: a count for each
+  {const nv=$('pgNav'); if(nv){const L=[['pg-attr','Attributes',`${ATTRS.length} can be raised`],['pg-skills','Skills and languages',`${S.skills.filter(s=>s.name).length} skills · learn a new one`],
+     ['pg-magic','Spells and foci',isMagician()?`${S.powers.filter(p=>p.name).length} spells`:'Foci'],['pg-init','Initiation',initGrade()<0?'Not initiated':`Grade ${initGrade()}`],['pg-log','Karma log',`${(S.adv||[]).length} spends`]].filter(([id])=>!$(id).hidden);
+     nv.innerHTML=`<span class="pgnavk">Spend Good Karma on</span>`+L.map(([id,l,sub])=>`<a href="#${id}" data-pgnav="${id}"><b>${l}</b><small>${sub}</small></a>`).join('');}}
+  if(PG.go){const c=$(PG.go); PG.go=''; if(c&&c.offsetParent!==null){c.scrollIntoView({block:'start'}); const h=c.querySelector('h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}}}
+  else if(fk){const e=fk.indexOf('=')<0?$(fk):wrap.querySelector(fk.split('|').map(p=>{const [n,v]=p.split('='); return `[${n}="${CSS.escape(v)}"]`;}).join('')); if(e) e.focus({preventScroll:true});}}
+
+// ---------- mount and events ----------
+function pgMount(){const lay=document.querySelector('.layout'), src=$('sec-prog'); if(!lay||!src||$('b2prog')) return;
+  const w=document.createElement('section'); w.id='b2prog'; w.className='b2wrap'; w.setAttribute('aria-label','Progression'); lay.before(w); w.appendChild(src); src.hidden=false;
+  // #menus in the address keeps the old Pick anything to raise menu on screen, for the older checks that spend through it
+  const lg=$('pgLegacy'); if(lg) lg.hidden=!/(^#|,)menus\b/.test(location.hash);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button'); if(b&&!b.closest('.pgshort')) PGLAST=b;},true);
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pgup],[data-pgdown],[data-pgyes],[data-pgno],[data-pggo],[data-pgshortyes],[data-pgshortno],[data-pgnav]'); if(!t) return;
+    if(t.dataset.pgnav){e.preventDefault(); const c=$(t.dataset.pgnav); if(c){c.scrollIntoView({block:'start'}); const h=c.querySelector('h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}} return;}
+    if(t.dataset.pggo!==undefined){PG.go=t.dataset.pggo?'pg-'+t.dataset.pggo:''; pgTab('prog'); return;}
+    if(t.dataset.pgshortyes!==undefined){const note=($('pgNote')||{}).value||'', b=PG.retry, n0=(S.adv||[]).length; t.closest('.pgshort').remove(); PG.retry=null; if(!b) return;
+      PGOK=true; try{b.click();}finally{PGOK=false;} if((S.adv||[]).length>n0){Object.assign(S.adv[S.adv.length-1],{gm:true},note?{note}:{}); render();} return;}
+    if(t.dataset.pgshortno!==undefined){t.closest('.pgshort').remove(); PG.retry=null; return;}
+    if(t.dataset.pgup){const x=advTargets().find(z=>z.id===t.dataset.pgup); if(!x) return; const needs=/above racial max|past 1\.5/.test(x.label)||x.cost>karmaAvail();
+      if(needs){PG.fold=PG.fold==='up:'+x.id?'':'up:'+x.id; PG.note=''; PG.msg=''; pgDraw(); const n=$('pgNote'); if(n) n.focus(); return;} pgBuy(x,false); return;}
+    if(t.dataset.pgdown){const i=+t.dataset.pgdown, a=(S.adv||[])[i]; if(!a) return;
+      if(pgSettled(a)){PG.fold=PG.fold==='down:'+i?'':'down:'+i; PG.note=''; PG.msg=''; pgDraw(); const n=$('pgNote'); if(n) n.focus(); return;} pgBack(i,false); return;}
+    if(t.dataset.pgyes!==undefined){const fd=PG.fold, note=PG.note.trim(); if(fd.startsWith('up:')){const x=advTargets().find(z=>z.id===fd.slice(3)); if(x) pgBuy(x,true,note);} else if(fd.startsWith('down:')) pgBack(+fd.slice(5),true,note); return;}
+    if(t.dataset.pgno!==undefined){const fd=PG.fold; PG.fold=''; PG.note=''; pgDraw(); const b=fd.startsWith('up:')?document.querySelector(`#b2prog [data-pgup="${CSS.escape(fd.slice(3))}"]`):document.querySelector(`#b2prog [data-pgdown="${fd.slice(5)}"]`); if(b) b.focus(); return;}});
+  document.addEventListener('input',e=>{if(e.target&&e.target.id==='pgNote'&&e.target.closest('#b2prog')&&!e.target.closest('.pgshort')) PG.note=e.target.value;});
+  document.addEventListener('change',e=>{const t=e.target; if(t&&t.dataset&&t.dataset.pgforce){PG.force[t.dataset.pgforce]=+t.value; pgDraw(); const s=document.querySelector(`#b2prog [data-pgforce="${CSS.escape(t.dataset.pgforce)}"]`); if(s) s.focus();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.fold&&document.body.classList.contains('b2pg')){PG.fold=''; PG.note=''; pgDraw();}});}
+pgMount();
+{const _r=render; render=function(){_r.apply(this,arguments); try{pgDraw();}catch(e){console.error(e);}};}
+window.SR2PG={draw:pgDraw,PG,on:pgOn,buy:id=>{const x=advTargets().find(z=>z.id===id); if(x) pgBuy(x,false);}};
 
 // ---------- Item panel (one home for each item; player-approved 2026-11-24, design board row 11) ----------
 // A gear item opens one panel: docked on the right on laptops, a tall sheet on phones. Three sections in a fixed order: As

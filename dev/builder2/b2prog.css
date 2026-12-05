@@ -1,0 +1,43 @@
+/* Progression tab (2026-12-04); approved mockup: Phase 4 design board, row 14 */
+#b2prog{display:none}
+body.b2pg #b2prog{display:block}
+body.b2pg .layout,body.b2pg .sesnote,body.b2pg .mbar,body.b2pg #b2strip,body.b2pg #b2gv{display:none!important}
+.pgwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.pgnav{display:flex;gap:8px;box-sizing:border-box;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto}
+.pgnav a{display:flex;flex-direction:column;justify-content:center;flex:0 0 auto;min-height:var(--tap);padding:4px 12px;border-radius:var(--radius);color:var(--ink);text-decoration:none}
+.pgnav a:hover{background:var(--brand-soft)}
+.pgnav small{color:var(--muted);font-size:var(--t-xs)}
+.pgnavk{display:none;padding:0 8px 4px;font:600 var(--t-xs)/1.4 var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.pgmain{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pgmain>section.card{margin:0;scroll-margin-top:calc(var(--jumpH,0px) + 96px)}
+.pgtop{position:sticky;top:var(--jumpH,0px);z-index:3;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 16px rgba(18,26,42,.08)}
+#pgMsg{margin:0}
+@media (min-width:56.3125em){
+  .pgwrap{grid-template-columns:15rem minmax(0,1fr)}
+  .pgnav{flex-direction:column;gap:4px;padding:12px;position:sticky;top:calc(var(--jumpH,0px) + 12px);overflow:visible}
+  .pgnavk{display:block}
+}
+/* rows: name with what the raise changes, the numbers, then Lower and Raise */
+#b2prog .tbl td.pgact{text-align:right}
+.pgbtns{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.pgbtns button{min-height:var(--tap);white-space:nowrap}
+.pgup{background:var(--panel);border:1px solid var(--brand);color:var(--brand);font-weight:600}
+.pgchip{display:inline-block;padding:0 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font:600 var(--t-xs)/1.8 var(--f-body);white-space:nowrap}
+.pgforce{display:inline-flex;flex-direction:row;align-items:center;gap:4px}
+.pgforce select{min-height:var(--tap)}
+.pgfold{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:12px 16px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-soft);text-align:left}
+.pgfold p{margin:0}
+.pgfold .row{display:flex;flex-wrap:wrap;gap:8px}
+.pgfold .row button{min-height:var(--tap)}
+.pgshort{margin-top:12px}
+tr.pgback td{color:var(--muted)}
+#pgInitBack{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:8px}
+@media (max-width:40em){
+  #pgAttrBody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pgSkillBody tr,#pgMagicBody tr,#advLog tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #b2prog td[data-l]::before{content:attr(data-l) " ";color:var(--muted);font-size:var(--t-xs)}
+  #b2prog td.pgact,#b2prog tr.pgfoldr td{grid-column:1/-1}
+  .pgbtns{justify-content:stretch}
+  .pgbtns button{flex:1 1 9rem}
+  .pgtop{top:var(--jumpH,0px)}
+}

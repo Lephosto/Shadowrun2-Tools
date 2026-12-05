@@ -9,6 +9,7 @@ js=open('builder2/b2ui.js').read()+'\n'+open('builder2/b2steps.js').read(); css=
 mjs=open('builder2/b2market.js').read()  # the Marketplace tab (2026-11-23), with the Gear Locker's Availability and Street Index table
 if mjs.count('/*AVAIL*/{}')!=1: sys.exit('b2market.js: AVAIL placeholder not found once')
 js+='\n'+mjs.replace('/*AVAIL*/{}',open('gear/avail_data.json').read().strip()); css+='\n'+open('builder2/b2market.css').read()
+js+='\n'+open('builder2/b2prog.js').read(); css+='\n'+open('builder2/b2prog.css').read()  # the Progression tab (2026-12-04): every Good Karma spend in one place
 js+='\n'+open('builder2/b2item.js').read(); css+='\n'+open('builder2/b2item.css').read()  # one home for each item, stage 1: decks (2026-11-24)
 import os as _os
 # Gear shop prototype (walkthrough item 17): only the preview builds, SHOP=A (docked) or SHOP=B (wide); normal builds leave it out

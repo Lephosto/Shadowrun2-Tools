@@ -4,7 +4,7 @@
    2026-12-03 (the player): every runner uses the same ten steps. Step 1 asks what you're making: a new runner (creation
        rules) or an existing one (from a sheet, or already played). An existing runner is typed in from its sheet with nothing
        charged, then Finish entering puts it in play: the rules, priorities, race and magic lock (a GM correction opens them,
-       logged with the GM's note), and Attributes and Skills show Raise buttons that cost Good Karma. The Runner tab is gone.
+       logged with the GM's note), and Good Karma is spent in Progression (2026-12-04). The Runner tab is gone.
    Nothing here changes how a runner is built: it shows, orders and locks the Builder's own sections (they carry
    data-step) and reads the Checklist lines (they carry the step they belong to). The GM correction log is the one
    thing it writes to the runner (S.gmFix). */
@@ -103,7 +103,7 @@ function gearPass(){const body=$('gearBody'); if(!body) return; const di=deckInd
 // ---------- Between runs: tag the In play section's parts ----------
 function tagPlay(){const sp=$('sec-play'); if(!sp||sp.dataset.brtag) return; sp.dataset.brtag='1'; let mode='brn';
   [...sp.children].forEach(el=>{if(el.tagName==='H2') return; if(el.tagName==='H3'&&/Spend Good Karma/.test(el.textContent)) mode='brk';
-    if(el.matches('label[for="fNotes"]')||el.querySelector('#kEarned')||el.id==='kaBudget') return; el.classList.add(mode);});
+    if(el.matches('label[for="fNotes"]')||el.querySelector('#kEarned')||el.id==='kaBudget'||el.classList.contains('brk')) return; el.classList.add(mode);});
   ['kEarned','kSpent','kPoolBonus'].forEach(id=>{const l=document.querySelector(`label[for="${id}"]`); if(l) l.classList.add('brk');});
   const n=document.querySelector('label[for="nuyenNow"]'); if(n) n.classList.add('brn');}
 // while a runner is being made, Notes sit under Concept in Identity and race (item 18); they go back to the Karma card after
@@ -210,11 +210,11 @@ let FIN={gm:false,note:'',msg:''};
 const leftLines=()=>$$('#issues li[data-step]').filter(x=>!x.classList.contains('ok')&&!x.classList.contains('info'));
 function finReady(){const n=leftLines().length; return !n||(FIN.gm&&FIN.note.trim()!=='');}
 function drawFinish(){const f=$('sec-finish'); if(!f) return;
-  if(entering()){const html=`<h2>Finish entering</h2><p class="note">Press this once everything on the sheet is in. From then on Attributes and Skills have Raise buttons that cost Good Karma, new skills, spells and foci are bought with Karma, and gear can be paid from nuyen on hand. The rules, priorities, race and magic lock; a GM correction in step 1 can still open them.</p><div class="row"><button type="button" class="primary" data-st="entered">Finish entering</button></div>`;
+  if(entering()){const html=`<h2>Finish entering</h2><p class="note">Press this once everything on the sheet is in. From then on Good Karma is spent in Progression: raises, new skills, spells and foci are bought with Karma, and gear can be paid from nuyen on hand. The rules, priorities, race and magic lock; a GM correction in step 1 can still open them.</p><div class="row"><button type="button" class="primary" data-st="entered">Finish entering</button></div>`;
     if(f.dataset.h!==html){f.innerHTML=html; f.dataset.h=html;} return;}
   if(!creating()){if(f.innerHTML){f.innerHTML=''; f.dataset.h='';} return;}
   const n=leftLines().length;
-  const html=`<h2>Finish the build</h2><p class="note">Finishing locks the rules, priorities, race and magic. Your starting cash goes into Nuyen on hand, and from then on Attributes and Skills have Raise buttons that cost Good Karma. A GM correction in step 1 can still open the build later.</p>`+
+  const html=`<h2>Finish the build</h2><p class="note">Finishing locks the rules, priorities, race and magic. Your starting cash goes into Nuyen on hand, and from then on Good Karma is spent in Progression. A GM correction in step 1 can still open the build later.</p>`+
     (n?`<p class="b2finleft"><b>${n} on the Checklist.</b> Clear ${n>1?'them':'it'} first, or finish with your GM's okay.</p><label class="bk" for="finGm"><input type="checkbox" id="finGm"${FIN.gm?' checked':''}> My GM okays what's left</label>`+
       `<label for="finNote"${FIN.gm?'':' hidden'}>What the GM okayed<input id="finNote" placeholder="e.g. GM: fine to leave 2 skill points unspent"></label>`:'')+
     `<div class="row"><button type="button" class="primary" data-st="finish">Finish the build</button><span class="note" id="finMsg" role="status"></span></div>`;
@@ -235,7 +235,7 @@ function afterFinish(){Q.cur='between'; Q.brt='karma'; setWork('between'); keepQ
 let FIX=null;   // {snap,note} while a correction is open
 const FIXKEYS=['mode','established','books','optMeta','optEF','prio','race','magic','attrs','skills','langs','ef'];
 const FIXNAME={mode:'Rules',established:'Established runner',books:'Books in play',optMeta:'Companion options',optEF:'Companion options',prio:'Priorities',race:'Race',magic:'Magic',attrs:'Attributes',skills:'Skills',langs:'Languages',ef:'Edges and Flaws'};
-// Attributes and Skills aren't locked: in play they show the ratings with Raise buttons and nothing to type into
+// Attributes and Skills aren't locked: in play they show the ratings only (raises are in Progression) and nothing to type into
 function lockEls(){const L=[$('sec-prio'),$('modeSeg'),document.querySelector('#sec-rules label.estab'),$('bookRow'),$('optRow'),$('efBox')];
   ['fRace','fMagic'].forEach(id=>{const x=$(id); if(x&&x.closest('label')) L.push(x.closest('label'));}); return L.filter(Boolean);}
 function lockBuild(on){lockEls().forEach(el=>{el.inert=!!on; el.classList.toggle('b2locked',!!on);});}
@@ -250,7 +250,7 @@ function drawKind(){const r=$('kindRow'); if(!r) return; const est=runner(), ent
   const card=(v,on,t,d)=>`<label class="bkc${on?' on':''}" for="kind_${v}"><input type="radio" name="b2kind" id="kind_${v}" value="${v}"${on?' checked':''}${play?' disabled':''}><span><b>${t}</b><small>${d}</small></span></label>`;
   let st='';
   if(ent) st=`<p class="b2kst" role="status"><b>Entering from the sheet.</b> Type in the ratings, spells, gear and contacts as they are on the sheet: nothing costs Karma or nuyen. When it's all in, press Finish entering in step 10.</p>`;
-  else if(play) st=`<p class="b2kst" role="status"><b>In play.</b> Raises cost Good Karma: the Raise buttons in Attributes and Skills. Gear can be paid from nuyen on hand. The rules, priorities, race and magic are locked.</p>`+
+  else if(play) st=`<p class="b2kst" role="status"><b>In play.</b> Good Karma is spent in Progression. Gear can be paid from nuyen on hand. The rules, priorities, race and magic are locked.</p>`+
     (FIX?`<div class="b2fix" role="group" aria-label="GM correction"><p class="b2fixon"><b>Open for a GM correction.</b> Change what the GM approved, then press Done. Attributes and skills take typed ratings until then. Cancel puts everything back.</p>
       <label for="b2fixNote">What the GM approved<input id="b2fixNote" placeholder="e.g. GM: swap Firearms 4 for Pistols 5"></label>
       <div class="row"><button type="button" class="primary" data-st="fixdone">Done</button><button type="button" data-st="fixcancel">Cancel</button><span class="note" id="b2fixMsg" role="status">${H(FIX.msg||'')}</span></div></div>`

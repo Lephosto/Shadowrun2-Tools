@@ -860,7 +860,7 @@ function afterHTML(){const a=B.af, ny=S.nuyenNow===''||S.nuyenNow==null?0:+S.nuy
   const neg=ny+a.nin-a.nout<0, over=cons.some(([g,i])=>left([g,i])-(a.use['c'+i]||0)<0);
   const notes=[]; if(neg) notes.push(['bad','Nuyen would go below zero. Check the numbers.']); if(over) notes.push(['bad','More used up than the sheet shows. Saving sets those to zero.']);
   if(a.kbuy) notes.push(['',`${a.kbuy} Karma Pool point${a.kbuy>1?'s':''} spent buying successes ${a.kbuy>1?'are':'is'} gone for good; earned Karma replaces ${a.kbuy>1?'them':'it'} (core p. 191).`]);
-  const sus=isMagician()?(S.sus||[]):[]; if(sus.length) diff.push(['Sustained spells',sus.map(x=>x.n).join(', '),a.keepSus?'kept':'dropped']); notes.push(['',`After saving, spend any new Karma on the Build tab: the Raise buttons in Attributes and Skills, or Between runs › Karma.`]); // always shown, so the Save button doesn't move while someone is reaching for it
+  const sus=isMagician()?(S.sus||[]):[]; if(sus.length) diff.push(['Sustained spells',sus.map(x=>x.n).join(', '),a.keepSus?'kept':'dropped']); notes.push(['',`After saving, spend any new Karma in Progression.`]); // always shown, so the Save button doesn't move while someone is reaching for it
   notes.push(['',practicing()?'Practice session: this is undone when you end practice.':'This updates the real sheet. For a practice run, start a practice session at the top first.']);
   const sn=snaps();
   return `<div class="b2grid b2afgrid"><section class="b2pan b2afmain"><div class="b2h"><h3>What happened at the table</h3></div>
@@ -886,7 +886,7 @@ function afSave(){const a=B.af; const sn=snaps(); const d=new Date(), ds=d.getFu
   consumables().forEach(([g,i])=>{const u=a.use['c'+i]||0; if(!u) return; if(/^ammo:/.test(g.key)) g.used=Math.min((+g.qty||1)*10,(+g.used||0)+u); else {g.qty=Math.max(0,(+g.qty||1)-u);}});
   if(!a.keepSus&&isMagician()) S.sus=[];
   S.gear=S.gear.filter(g=>!(GEARDB[g.key]&&(g.cat==='med'||g.cat==='boom')&&(+g.qty)<=0));
-  B.af={gk:0,kp:0,kbuy:0,nin:0,nout:0,note:'',phys:null,stun:null,use:{},keepSus:false,saved:'Saved. The sheet is updated and the old version is kept as a snapshot.'}; render();}
+  B.af={gk:0,kp:0,kbuy:0,nin:0,nout:0,note:'',phys:null,stun:null,use:{},keepSus:false,saved:'Saved. The sheet is updated and the old version is kept as a snapshot.'}; S.lastAfter=Date.now(); render();} // raises bought before this need the GM's OK to take back (Progression)
 
 // ---------- healing: a suggestion only, the player still sets the boxes (core p. 112–113) ----------
 const HEAL=[null,{n:'Light',wtn:2,tn:4,base:[24,'hrs'],min:[2,'hrs'],life:'Low'},{n:'Moderate',wtn:4,tn:6,base:[10,'days'],min:[1,'day'],life:'Middle'},{n:'Serious',wtn:6,tn:8,base:[20,'days'],min:[2,'days'],life:'High'},{n:'Deadly',wtn:null,tn:10,base:[30,'days'],min:[3,'days'],life:'Hospitalized'}];
@@ -949,21 +949,49 @@ const s=$('b2strip'); if(s) s.innerHTML=stripHTML(); {const j=document.querySele
 // Game night has two views (Phase 2, 2026-11-22): Play (the table panels) and Gear and ammo (ammo tracker, nuyen log, Stash, Deck, Rigging, Skillsofts)
 function gvSync(){document.body.classList.toggle('b2gear',B.tab==='night'&&B.gv==='gear'); const g=$('b2gv'); if(g) g.querySelectorAll('[data-gv]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.gv===B.gv)));}
 function setGv(v){B.gv=v; keep(); gvSync(); if(v==='play') redraw(); window.scrollTo(0,0);}
-function setTab(t){if(t==='market'&&!S.established) t='build'; B.tab=t; keep(); document.body.classList.toggle('b2gn',t==='night'); document.body.classList.toggle('b2af',t==='after'); document.body.classList.toggle('b2mk',t==='market'); gvSync();
+function setTab(t){if(t==='market'&&!S.established) t='build'; if(t==='prog'&&!(typeof pgOn==='function'&&pgOn())) t='build'; B.tab=t; keep(); document.body.classList.toggle('b2gn',t==='night'); document.body.classList.toggle('b2af',t==='after'); document.body.classList.toggle('b2mk',t==='market'); document.body.classList.toggle('b2pg',t==='prog'); gvSync(); if(navPhone()) navClose();
   if(typeof sessionSet==='function') sessionSet(t==='night',true);
   document.querySelectorAll('#b2tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
-  if(t==='night') redraw(); if(t==='after') redrawAfter(); if(t==='market'&&window.SR2MK) SR2MK.draw(); redrawStrip(); window.scrollTo(0,0);}
+  if(t==='night') redraw(); if(t==='after') redrawAfter(); if(t==='market'&&window.SR2MK) SR2MK.draw(); if(t==='prog'&&typeof pgDraw==='function') pgDraw(); navSync(); redrawStrip(); window.scrollTo(0,0);}
+// ---------- phones: the pages in a drawer (2026-12-04; design board row 14, option B; rulings T-23) ----------
+// No tab row on a phone: the Menu button names the page you're on and opens a drawer with every page and its job, Practice
+// session, then the runner and the tools that Menu held before. A tap outside, Escape or × closes it; picking a page closes it too.
+const PAGEJOB={build:'Create or enter the runner; its record once in play',market:'Buy, sell, and find things through contacts',night:'Play: the sheet, rolls, damage and ammo',after:'Record Karma, nuyen, notes and what you gained',prog:'Spend Good Karma'};
+const NAVMQ=window.matchMedia('(max-width:40em)'); let navPh=null;
+function navPhone(){return NAVMQ.matches;}
+function navPlace(){const nv=$('b2nav'), tools=document.querySelector('#srh .srh-tools')||document.querySelector('#b2nav .srh-tools'), ctl=$('srhCtl'), pm=$('b2pracMenu'), more=$('b2navMore'), ps=$('b2navPrac'); if(!nv||!more) return;
+  if(!navPh&&tools&&ctl){navPh=[document.createComment('tools'),document.createComment('ctl')]; tools.before(navPh[0]); ctl.before(navPh[1]);}
+  if(navPhone()){if(tools&&tools.parentElement!==more) more.appendChild(tools); if(ctl&&ctl.parentElement!==more) more.appendChild(ctl); if(pm&&ps&&pm.parentElement!==ps) ps.appendChild(pm);}
+  else if(navPh){if(tools&&tools.parentElement===more) navPh[0].after(tools); if(ctl&&ctl.parentElement===more) navPh[1].after(ctl); if(pm&&ctl&&pm.parentElement!==ctl) ctl.appendChild(pm);}}
+function navSync(){const h=$('srh'), nv=$('b2nav'); if(!h||!nv) return; const open=navPhone()&&h.classList.contains('open');
+  document.body.classList.toggle('b2navopen',open); const sc=$('b2navScrim'); if(sc) sc.hidden=!open; nv.hidden=!open;
+  const tabs=[...document.querySelectorAll('#b2tabs [data-tab]')].filter(b=>!b.hidden), cur=tabs.find(b=>b.dataset.tab===B.tab)||tabs[0];
+  const lab=(t,long)=>{const b=document.querySelector(`#b2tabs [data-tab="${t}"]`), s=b&&b.querySelector(long?'.b2tl':'.b2ts'); return s?s.textContent:(b?b.textContent:'');};
+  const mb=h.querySelector('.srh-menu'); if(mb&&cur){const tn=[...mb.childNodes].reverse().find(n=>n.nodeType===3); const v=lab(cur.dataset.tab); if(tn&&tn.textContent!==v) tn.textContent=v; mb.setAttribute('aria-label',`Pages and menu, on ${v}`);}
+  const pl=$('b2navPages'); if(pl){const html=tabs.map(b=>{const t=b.dataset.tab; return `<button type="button" data-tab="${t}" aria-current="${t===B.tab?'page':'false'}"><b>${E(lab(t,true))}</b><small>${E(PAGEJOB[t]||'')}</small></button>`;}).join(''); if(pl.dataset.h!==html){pl.innerHTML=html; pl.dataset.h=html;}}
+  const who=$('b2navWho'); if(who) who.textContent=S.handle||S.name||'Unnamed runner';}
+function navClose(){const h=$('srh'), mb=h&&h.querySelector('.srh-menu'); if(h&&h.classList.contains('open')){h.classList.remove('open'); if(mb) mb.setAttribute('aria-expanded','false');}}
+
 function mount(){
   const nav=$('jump'); if(!nav||$('b2tabs')) return;
   const tabs=document.createElement('div'); tabs.id='b2tabs'; tabs.setAttribute('role','tablist'); tabs.setAttribute('aria-label','Mode');
-  tabs.innerHTML=[['build','Build'],['market','Marketplace','Market'],['night','Game night'],['after','After the session','After']].map(([k,l,sh])=>`<button role="tab" data-tab="${k}" aria-selected="${B.tab===k}"${k==='market'&&!S.established?' hidden':''}>${sh?`<span class="b2tl">${l}</span><span class="b2ts" aria-hidden="true">${sh}</span>`:l}</button>`).join(''); // phones show the short labels on one row (fix8)
+  tabs.innerHTML=[['build','Build'],['market','Marketplace','Market'],['night','Game night'],['after','After the session','After'],['prog','Progression','Progress']].map(([k,l,sh])=>`<button role="tab" data-tab="${k}" aria-selected="${B.tab===k}"${(k==='market'&&!S.established)||(k==='prog'&&!(typeof pgOn==='function'&&pgOn()))?' hidden':''}>${sh?`<span class="b2tl">${l}</span><span class="b2ts" aria-hidden="true">${sh}</span>`:l}</button>`).join(''); // phones show the short labels on one row (fix8)
   nav.insertBefore(tabs,nav.firstChild);
   {const pb=document.createElement('button'); pb.id='b2pracBtn'; pb.type='button'; pb.className='ghost b2pracb'; pb.dataset.b2a='prac'; pb.textContent='Practice session'; tabs.after(pb);
    // phones (fix8): Practice session sits in Menu, and the runner's name at the top opens the runner list there
    const ctl=$('srhCtl'); if(ctl&&!$('b2pracMenu')){const pm=document.createElement('button'); pm.id='b2pracMenu'; pm.type='button'; pm.className='ghost'; pm.dataset.b2a='prac'; pm.textContent='Practice session'; ctl.appendChild(pm);}
    const sub=$('srhSub'); if(sub&&!$('b2who')){const wb=document.createElement('button'); wb.id='b2who'; wb.type='button'; wb.setAttribute('aria-controls','srhCtl'); wb.innerHTML='<span></span><span aria-hidden="true">▾</span>'; sub.after(wb);
-     wb.addEventListener('click',()=>{const h=$('srh'), mb=h&&h.querySelector('.srh-menu'); if(h&&mb&&!h.classList.contains('open')) mb.click(); const r=$('rosterSel'); if(r) r.focus();});}
-   const bar=document.createElement('div'); bar.id='b2prac'; bar.className='b2pracbar'; bar.hidden=true; bar.setAttribute('role','status'); nav.after(bar);}
+     wb.addEventListener('click',()=>{const h=$('srh'), mb=h&&h.querySelector('.srh-menu'); if(h&&mb&&!h.classList.contains('open')) mb.click(); navSync(); const r=$('rosterSel'); if(r) r.focus();});}
+   const bar=document.createElement('div'); bar.id='b2prac'; bar.className='b2pracbar'; bar.hidden=true; bar.setAttribute('role','status'); nav.after(bar);
+   // the phone drawer (navSync): pages, Practice session, then the runner and the tools moved in from the header
+   const dw=document.createElement('nav'); dw.id='b2nav'; dw.hidden=true; dw.setAttribute('aria-label','Pages and menu');
+   dw.innerHTML='<div class="b2navh"><b id="b2navWho"></b><button type="button" class="ghost" data-b2nav="close" aria-label="Close the menu">×</button></div><span class="b2navk">Pages</span><div id="b2navPages"></div><div id="b2navPrac"></div><span class="b2navk">Runner and tools</span><div id="b2navMore"></div>';
+   const sc=document.createElement('button'); sc.id='b2navScrim'; sc.type='button'; sc.tabIndex=-1; sc.hidden=true; sc.setAttribute('aria-label','Close the menu'); sc.dataset.b2nav='close';
+   document.body.appendChild(sc); document.body.appendChild(dw); navPlace();
+   if(NAVMQ.addEventListener) NAVMQ.addEventListener('change',()=>{navPlace(); navSync();}); else if(NAVMQ.addListener) NAVMQ.addListener(()=>{navPlace(); navSync();});
+   {const h=$('srh'); if(h) new MutationObserver(()=>{navSync(); if(document.body.classList.contains('b2navopen')){const c=document.querySelector('#b2navPages [aria-current="page"]'); if(c&&!dw.contains(document.activeElement)) c.focus();}}).observe(h,{attributes:true,attributeFilter:['class']});}
+   document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-b2nav="close"],#b2navPrac [data-b2a="prac"]'); if(!c) return; navClose(); if(c.dataset.b2nav){const mb=document.querySelector('#srh .srh-menu'); if(mb) mb.focus();}});
+   navSync();}
   window.addEventListener('storage',e=>{if(e.key===HITKEY&&B.tab==='night') redraw();});
   // on the public site, link the GM screen next to the Gear Locker link
   // the GM screen link now lives in the shared header (SRHEAD)
@@ -976,7 +1004,7 @@ function mount(){
   // laptops (fix8): Play | Gear and ammo sits at the end of the mode-tab row, so Game night starts higher; phones keep it under the row
   {const mq=window.matchMedia('(min-width:40.0625em)'), place=()=>{if(mq.matches){if(gv.parentElement!==nav) nav.appendChild(gv);} else if(gv.nextElementSibling!==night) night.before(gv); try{redrawStrip();}catch(e){}};
    place(); if(mq.addEventListener) mq.addEventListener('change',place); else if(mq.addListener) mq.addListener(place);}
-  document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-b2p],[data-b2a],[data-b2s],[data-b2trk],[data-b2k],[data-b2snap],[data-b2sv],[data-b2sprm],[data-b2sus]'); if(!t||!t.closest('#b2tabs,#b2night,#b2after,#b2strip,#b2drawer,#b2pracBtn,#b2pracMenu,#b2prac')) return;
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-b2p],[data-b2a],[data-b2s],[data-b2trk],[data-b2k],[data-b2snap],[data-b2sv],[data-b2sprm],[data-b2sus]'); if(!t||!t.closest('#b2tabs,#b2nav,#b2night,#b2after,#b2strip,#b2drawer,#b2pracBtn,#b2pracMenu,#b2prac')) return;
     if(t.dataset.tab) return setTab(t.dataset.tab);
     if(t.dataset.b2a==='drawer'){B.drawer=!B.drawer; return redrawStrip();}
     if(t.dataset.b2a==='afsave') return afSave();
@@ -1043,6 +1071,6 @@ function setB2(k,v){const t={value:v};
   setTab(B.tab);
 }
 // VDM/VDMT go out for the item panel, which shows a vehicle's damage
-window.SR2B2={B,attacks,nightHTML,afterHTML,setTab,hitParse,hitCodeOf,VDM,VDMT}; window.SR2CT={CTBOOK,ctStats,ctGuess,skillDiceNow}; window.chipHaveMap=chipHaveMap; // the Skill Web (swHave) counts slotted chips
+window.SR2B2={B,attacks,nightHTML,afterHTML,setTab,navSync,hitParse,hitCodeOf,VDM,VDMT}; window.SR2CT={CTBOOK,ctStats,ctGuess,skillDiceNow}; window.chipHaveMap=chipHaveMap; // the Skill Web (swHave) counts slotted chips
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount); else mount();
 })();
