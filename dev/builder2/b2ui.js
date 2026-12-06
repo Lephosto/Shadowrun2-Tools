@@ -1023,7 +1023,7 @@ function practiceBar(){const b=$('b2prac'); if(!b) return; const on=practicing()
 // ---------- Build: pinned budget strip and issues ----------
 function stripHTML(){const c=S._calc||{}; const iss=[...document.querySelectorAll('#issues li')].filter(li=>!li.classList.contains('ok')&&!li.classList.contains('info')); const bad=iss.filter(li=>li.classList.contains('bad')).length;
   const chip=(k,v,cls)=>`<span class="b2chip ${cls||''}"><small>${E(k)}</small><b>${E(v)}</b></span>`;
-  return (S.established?'':chip('Resources left',c.resLeft==null?'—':fmt(c.resLeft)+'¥',c.resLeft<0?'bad':''))+chip('Essence',c.ess==null?'—':String(c.ess))+(c.awake?chip('Magic',String(c.magic)):'')+chip('Good Karma',String(karmaAvail()),karmaAvail()<0?'bad':'')+chip('Nuyen',c.nuyen==null?'—':fmt(c.nuyen)+'¥')
+  return (S.established?'':chip('Resources left',c.resLeft==null?'—':fmt(c.resLeft)+'¥',c.resLeft<0?'bad':''))+chip('Essence',c.ess==null?'—':String(c.ess))+(c.awake?chip('Magic',String(c.magic)):'')+(S.established?'':chip('Good Karma',String(karmaAvail()),karmaAvail()<0?'bad':'')+chip('Nuyen',c.nuyen==null?'—':fmt(c.nuyen)+'¥')) // a runner in play: the Nuyen and Karma button shows both (rule 3)
    +`<button class="b2chip ${bad?'bad':iss.length?'warn':'ok'}" data-b2a="drawer" aria-expanded="${!!B.drawer}"><small>Checklist</small><b>${iss.length?iss.length+' to check':'all good'}</b></button>`;}
 // the GM screen can read these few numbers from this browser (Initiative order); nothing else leaves the sheet
 function shareGM(){const T=sheetStats(); const g={r:T.reaction,d:T.dice,cp:T.cpool,b:augAttr('body')+hasDerm(),a:[T.ar.b,T.ar.i]}; const o=S._gm||{};

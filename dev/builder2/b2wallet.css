@@ -4,7 +4,7 @@ body.b2gn nav.jump #b2gv~#b2wal{margin-left:8px}
 #b2wal .walb-n{font-family:var(--mono);font-weight:600}
 #b2wal .walb-k{color:var(--muted)}
 #b2wal[aria-expanded="true"]{border-color:var(--brand);color:var(--brand)}
-#b2walScrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.25)}
+#b2walScrim{position:fixed;inset:0;z-index:60;background:var(--scrim)}
 #b2walp{position:fixed;z-index:61;top:0;right:0;bottom:0;width:min(24rem,100vw);overflow:auto;padding:16px;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.18)}
 #b2walp .b2h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #b2walp .b2h h3{margin:0}
@@ -29,3 +29,9 @@ body.b2gn nav.jump #b2gv~#b2wal{margin-left:8px}
 }
 /* on Game night the tab row also holds Play | Sheet | Gear and ammo: on narrower laptops the button shows nuyen only, so the row stays one line */
 @media (min-width:40.0625em) and (max-width:93.75em){body.b2gn #b2wal .walb-k{display:none}body.b2gn #b2wal{padding:0 8px}}
+
+/* one place per number (rule 3): where the page already shows nuyen or Good Karma, the button leaves it out */
+#b2wal .walb-l{display:none}
+body.b2mk #b2wal .walb-n,body.b2pg #b2wal .walb-k,body.b2af #b2wal .walb-n,body.b2af #b2wal .walb-k,body.b2bd #b2wal .walb-n,body.b2bd #b2wal .walb-k{display:none}
+body.b2af #b2wal .walb-l,body.b2bd #b2wal .walb-l{display:inline}
+/* Build shows nuyen in the Gear card's budget line and Good Karma in the steps window, so there the button just names itself */

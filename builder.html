@@ -674,6 +674,12 @@ body.b2sheet .b2ntabs{display:none}
 body.b2af #b2afBooks{display:block}
 #b2afBooks #playBooks .grid2{margin-bottom:8px}
 
+/* layout pass (2026-12-05): sub-headings inside Build cards are one size (Equipped's Wearing came in at the panel size);
+   the defaulting table's column headings match every other table's (rule 8); folds are 44px tall on phones (rule 6) */
+.layout .card .b2h h3{font-size:var(--t-md)}
+#swTbl th{font-size:var(--t-xs)}
+@media (max-width:40em){#appRoot details>summary{min-height:44px;padding-block:12px;line-height:20px;box-sizing:border-box}}
+
 /* Runner Builder, redesign Phase 4: the Build tab in steps (b2steps.js). Tokens and the Builder's own skin names only. */
 .b2vh{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #b2steps,#b2stepbar,#b2stepnav,#b2forstep{display:none}
@@ -1141,13 +1147,16 @@ body.b2wkwork #b2ipscrim{display:none!important}
 #b2work .wktry,#b2prog .pgtry{margin:8px 0 0}
 @media (max-width:40em){#b2work .wktry button,#b2prog .pgtry button{min-height:44px}}
 
+/* the Build strip stays on Build: the Workshop has no budget of its own (as the Marketplace and Progression) */
+body.b2wk #b2strip{display:none!important}
+
 /* Nuyen and Karma (2026-12-05): a small button at the end of the tab row, a side panel on laptops, a bottom sheet on phones */
 #b2wal{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:2rem;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);font-size:var(--t-sm)}
 body.b2gn nav.jump #b2gv~#b2wal{margin-left:8px}
 #b2wal .walb-n{font-family:var(--mono);font-weight:600}
 #b2wal .walb-k{color:var(--muted)}
 #b2wal[aria-expanded="true"]{border-color:var(--brand);color:var(--brand)}
-#b2walScrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.25)}
+#b2walScrim{position:fixed;inset:0;z-index:60;background:var(--scrim)}
 #b2walp{position:fixed;z-index:61;top:0;right:0;bottom:0;width:min(24rem,100vw);overflow:auto;padding:16px;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.18)}
 #b2walp .b2h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #b2walp .b2h h3{margin:0}
@@ -1172,6 +1181,12 @@ body.b2gn nav.jump #b2gv~#b2wal{margin-left:8px}
 }
 /* on Game night the tab row also holds Play | Sheet | Gear and ammo: on narrower laptops the button shows nuyen only, so the row stays one line */
 @media (min-width:40.0625em) and (max-width:93.75em){body.b2gn #b2wal .walb-k{display:none}body.b2gn #b2wal{padding:0 8px}}
+
+/* one place per number (rule 3): where the page already shows nuyen or Good Karma, the button leaves it out */
+#b2wal .walb-l{display:none}
+body.b2mk #b2wal .walb-n,body.b2pg #b2wal .walb-k,body.b2af #b2wal .walb-n,body.b2af #b2wal .walb-k,body.b2bd #b2wal .walb-n,body.b2bd #b2wal .walb-k{display:none}
+body.b2af #b2wal .walb-l,body.b2bd #b2wal .walb-l{display:inline}
+/* Build shows nuyen in the Gear card's budget line and Good Karma in the steps window, so there the button just names itself */
 
 /* Gear shop prototype (walkthrough item 17): A docks on the right, B opens wide over the page */
 .shop-hide{display:none!important}
@@ -1660,7 +1675,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1796527000638","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmxb9shc8","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796527000546}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1796537875586","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmxbg9khz","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796537875490}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1792,7 +1807,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='c4cb441'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='251253a'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -6964,7 +6979,7 @@ function practiceBar(){const b=$('b2prac'); if(!b) return; const on=practicing()
 // ---------- Build: pinned budget strip and issues ----------
 function stripHTML(){const c=S._calc||{}; const iss=[...document.querySelectorAll('#issues li')].filter(li=>!li.classList.contains('ok')&&!li.classList.contains('info')); const bad=iss.filter(li=>li.classList.contains('bad')).length;
   const chip=(k,v,cls)=>`<span class="b2chip ${cls||''}"><small>${E(k)}</small><b>${E(v)}</b></span>`;
-  return (S.established?'':chip('Resources left',c.resLeft==null?'—':fmt(c.resLeft)+'¥',c.resLeft<0?'bad':''))+chip('Essence',c.ess==null?'—':String(c.ess))+(c.awake?chip('Magic',String(c.magic)):'')+chip('Good Karma',String(karmaAvail()),karmaAvail()<0?'bad':'')+chip('Nuyen',c.nuyen==null?'—':fmt(c.nuyen)+'¥')
+  return (S.established?'':chip('Resources left',c.resLeft==null?'—':fmt(c.resLeft)+'¥',c.resLeft<0?'bad':''))+chip('Essence',c.ess==null?'—':String(c.ess))+(c.awake?chip('Magic',String(c.magic)):'')+(S.established?'':chip('Good Karma',String(karmaAvail()),karmaAvail()<0?'bad':'')+chip('Nuyen',c.nuyen==null?'—':fmt(c.nuyen)+'¥')) // a runner in play: the Nuyen and Karma button shows both (rule 3)
    +`<button class="b2chip ${bad?'bad':iss.length?'warn':'ok'}" data-b2a="drawer" aria-expanded="${!!B.drawer}"><small>Checklist</small><b>${iss.length?iss.length+' to check':'all good'}</b></button>`;}
 // the GM screen can read these few numbers from this browser (Initiative order); nothing else leaves the sheet
 function shareGM(){const T=sheetStats(); const g={r:T.reaction,d:T.dice,cp:T.cpool,b:augAttr('body')+hasDerm(),a:[T.ar.b,T.ar.i]}; const o=S._gm||{};
@@ -7618,7 +7633,7 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
   const oth=s&&s.id==='other'?`<div class="mkrow">${step('o.dice','Their dice',M.o.dice)}${step('o.wil','Their Willpower',M.o.wil)}${step('o.neg','Their Negotiation',M.o.neg)}</div>`:'';
   const skSel=s&&s.sk.length>1?`<label class="b2f"><span class="b2k">Their roll</span><select data-mkw="wsk">${s.sk.map((x,i)=>`<option value="${i}" ${sk===x?'selected':''}>${esc(x.l)} ${x.r}${x.tn?' (target number +'+x.tn+')':''}</option>`).join('')}</select></label>`:'';
   const chips=s?`<div class="mkchips">${sk?`<span>${esc(sk.l)} <b>${sk.r}</b>${sk.tn?' (+'+sk.tn+' TN)':''}</span>`:'<span>No dice to roll</span>'}${s.wil!=null?`<span>Willpower <b>${s.wil}</b></span>`:''}${s.neg!=null?`<span>Negotiation <b>${s.neg||'—'}</b></span>`:''}</div>${s.how?`<small class="note">${esc(s.how)}</small>`:''}`:'';
-  const pay=`<section class="b2pan mkpay" aria-label="Paying"><span class="b2k">Paying</span>
+  const pay=`<section class="b2pan mkpay" aria-label="Paying"><div class="b2h"><h3>Paying</h3></div>
       <div class="mksum"><span>Nuyen on hand</span><b>${have==null?'not set':fmt(have)+'¥'}</b></div>
       <div class="mksum"><span>Ticked to buy (${ready.length} of ${readyAll.length} ready)</span><b class="mkprice${have!=null&&cost>have?' mkover':''}">−${fmt(cost)}¥</b></div>
       <div class="mksum mktot"><span>Left after</span><b>${have==null?'—':fmt(have-cost)+'¥'}</b></div>
@@ -7636,7 +7651,7 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
       ${M.msg?`<p class="note" role="status">${esc(M.msg)}</p>`:''}
       <div class="mklist">${rows.length?rows.map(line).join(''):'<p class="note">Nothing on the list yet. Send items from the Gear Locker, add one by name, or paste a gear code.</p>'}</div>
       <p class="note">Price is the list price times the Street Index, then the Negotiation result and any markup. The source rolls its dice against the first Availability number; its successes divide the base time, and with none the item isn’t available right now (core p. 184-185). Once rolled, a line keeps its result.</p></section>`;
-  const side=`<aside class="mkside"><section class="b2pan mkwho"><span class="b2k">Buying through</span>${who}${skSel}${chips}${ctEdit}${oth}
+  const side=`<aside class="mkside"><section class="b2pan mkwho"><div class="b2h"><h3>Buying through</h3></div>${who}${skSel}${chips}${ctEdit}${oth}
       <label class="b2chk"><input type="checkbox" data-mkc="hag" ${M.hag?'checked':''}> Haggle: roll Negotiation when it turns up (core p. 185)</label>
       <label class="b2chk"><input type="checkbox" data-mkc="rate" ${M.rate?'checked':''}> Optional: +1 to the target number per 2 rating points (core p. 184)</label>
       ${step('mark','Markup (GM)',M.mark||0,'%')}
@@ -8671,7 +8686,7 @@ function entries(){const L=[]; nyLog().forEach((e,i)=>L.push({id:'ny:'+i,k:'ny',
   return L.sort((a,b)=>b.t-a.t||b.i-a.i);}
 function lab(k){return k==='ny'?'Nuyen':k==='gk'?'Good Karma':k==='kp'?'Karma Pool':k;}
 function amtTxt(x){const s=x.amt<0?'−':'+'; return x.k==='ny'?s+fmt(Math.abs(x.amt))+'¥':s+Math.abs(x.amt);}
-function btnHTML(){const n=+S.nuyenNow||0; return `<span class="walb-n">${fmt(n)}¥</span><span class="walb-k">Karma ${now('gk')}</span>`;}
+function btnHTML(){const n=+S.nuyenNow||0; return `<span class="walb-n">${fmt(n)}¥</span><span class="walb-k">Karma ${now('gk')}</span><span class="walb-l">Nuyen and Karma</span>`;}
 function panelHTML(){const L=entries(), show=W.all?L:L.slice(0,8);
   return `<div class="b2h"><h3 id="b2walH">Nuyen and Karma</h3><button type="button" class="ghost" data-wal="x">Close</button></div>
    <p class="note">Quick fixes on the fly. Each change goes in the log below as your entry: undo it there, or add a note later.</p>

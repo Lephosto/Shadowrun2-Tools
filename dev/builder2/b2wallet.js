@@ -28,7 +28,7 @@ function entries(){const L=[]; nyLog().forEach((e,i)=>L.push({id:'ny:'+i,k:'ny',
   return L.sort((a,b)=>b.t-a.t||b.i-a.i);}
 function lab(k){return k==='ny'?'Nuyen':k==='gk'?'Good Karma':k==='kp'?'Karma Pool':k;}
 function amtTxt(x){const s=x.amt<0?'−':'+'; return x.k==='ny'?s+fmt(Math.abs(x.amt))+'¥':s+Math.abs(x.amt);}
-function btnHTML(){const n=+S.nuyenNow||0; return `<span class="walb-n">${fmt(n)}¥</span><span class="walb-k">Karma ${now('gk')}</span>`;}
+function btnHTML(){const n=+S.nuyenNow||0; return `<span class="walb-n">${fmt(n)}¥</span><span class="walb-k">Karma ${now('gk')}</span><span class="walb-l">Nuyen and Karma</span>`;}
 function panelHTML(){const L=entries(), show=W.all?L:L.slice(0,8);
   return `<div class="b2h"><h3 id="b2walH">Nuyen and Karma</h3><button type="button" class="ghost" data-wal="x">Close</button></div>
    <p class="note">Quick fixes on the fly. Each change goes in the log below as your entry: undo it there, or add a note later.</p>

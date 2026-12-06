@@ -337,3 +337,9 @@ body.b2sheet .b2ntabs{display:none}
 #b2afBooks{display:none}
 body.b2af #b2afBooks{display:block}
 #b2afBooks #playBooks .grid2{margin-bottom:8px}
+
+/* layout pass (2026-12-05): sub-headings inside Build cards are one size (Equipped's Wearing came in at the panel size);
+   the defaulting table's column headings match every other table's (rule 8); folds are 44px tall on phones (rule 6) */
+.layout .card .b2h h3{font-size:var(--t-md)}
+#swTbl th{font-size:var(--t-xs)}
+@media (max-width:40em){#appRoot details>summary{min-height:44px;padding-block:12px;line-height:20px;box-sizing:border-box}}

@@ -118,7 +118,7 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
   const oth=s&&s.id==='other'?`<div class="mkrow">${step('o.dice','Their dice',M.o.dice)}${step('o.wil','Their Willpower',M.o.wil)}${step('o.neg','Their Negotiation',M.o.neg)}</div>`:'';
   const skSel=s&&s.sk.length>1?`<label class="b2f"><span class="b2k">Their roll</span><select data-mkw="wsk">${s.sk.map((x,i)=>`<option value="${i}" ${sk===x?'selected':''}>${esc(x.l)} ${x.r}${x.tn?' (target number +'+x.tn+')':''}</option>`).join('')}</select></label>`:'';
   const chips=s?`<div class="mkchips">${sk?`<span>${esc(sk.l)} <b>${sk.r}</b>${sk.tn?' (+'+sk.tn+' TN)':''}</span>`:'<span>No dice to roll</span>'}${s.wil!=null?`<span>Willpower <b>${s.wil}</b></span>`:''}${s.neg!=null?`<span>Negotiation <b>${s.neg||'—'}</b></span>`:''}</div>${s.how?`<small class="note">${esc(s.how)}</small>`:''}`:'';
-  const pay=`<section class="b2pan mkpay" aria-label="Paying"><span class="b2k">Paying</span>
+  const pay=`<section class="b2pan mkpay" aria-label="Paying"><div class="b2h"><h3>Paying</h3></div>
       <div class="mksum"><span>Nuyen on hand</span><b>${have==null?'not set':fmt(have)+'¥'}</b></div>
       <div class="mksum"><span>Ticked to buy (${ready.length} of ${readyAll.length} ready)</span><b class="mkprice${have!=null&&cost>have?' mkover':''}">−${fmt(cost)}¥</b></div>
       <div class="mksum mktot"><span>Left after</span><b>${have==null?'—':fmt(have-cost)+'¥'}</b></div>
@@ -136,7 +136,7 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
       ${M.msg?`<p class="note" role="status">${esc(M.msg)}</p>`:''}
       <div class="mklist">${rows.length?rows.map(line).join(''):'<p class="note">Nothing on the list yet. Send items from the Gear Locker, add one by name, or paste a gear code.</p>'}</div>
       <p class="note">Price is the list price times the Street Index, then the Negotiation result and any markup. The source rolls its dice against the first Availability number; its successes divide the base time, and with none the item isn’t available right now (core p. 184-185). Once rolled, a line keeps its result.</p></section>`;
-  const side=`<aside class="mkside"><section class="b2pan mkwho"><span class="b2k">Buying through</span>${who}${skSel}${chips}${ctEdit}${oth}
+  const side=`<aside class="mkside"><section class="b2pan mkwho"><div class="b2h"><h3>Buying through</h3></div>${who}${skSel}${chips}${ctEdit}${oth}
       <label class="b2chk"><input type="checkbox" data-mkc="hag" ${M.hag?'checked':''}> Haggle: roll Negotiation when it turns up (core p. 185)</label>
       <label class="b2chk"><input type="checkbox" data-mkc="rate" ${M.rate?'checked':''}> Optional: +1 to the target number per 2 rating points (core p. 184)</label>
       ${step('mark','Markup (GM)',M.mark||0,'%')}

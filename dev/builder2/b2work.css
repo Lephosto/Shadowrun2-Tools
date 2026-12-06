@@ -46,3 +46,6 @@ body.b2wkwork #b2ipscrim{display:none!important}
 #b2work .ip-inline .vseg:has([data-ipgbm]),#b2work .ip-inline .vseg:has([data-cbview]){display:none}
 #b2work .wktry,#b2prog .pgtry{margin:8px 0 0}
 @media (max-width:40em){#b2work .wktry button,#b2prog .pgtry button{min-height:44px}}
+
+/* the Build strip stays on Build: the Workshop has no budget of its own (as the Marketplace and Progression) */
+body.b2wk #b2strip{display:none!important}
