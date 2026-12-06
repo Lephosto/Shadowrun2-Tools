@@ -3901,7 +3901,7 @@ function ctBasedHTML(c,i){const lv=c.level||'Contact', T=window.SR2CT;
   if(lv==='Buddy') return `<select id="c_a_${i}" aria-label="Archetype this Buddy is based on" data-cta="${i}"><option value="" ${c.arch?'':'selected'}>Not picked yet</option>${ARCH.map(a=>`<option value="${a[0]}" ${c.arch===a[0]?'selected':''}>${a[1]} · core p. ${a[2]}</option>`).join('')}<option value="gm" ${c.arch==='gm'?'selected':''}>A character the GM approves</option></select>`;
   if(!T) return '<span class="muted">—</span>';
   const cur=c.cb==null?'':c.cb;
-  return `<select id="c_b_${i}" aria-label="Contact based on" data-ctb="${i}"><option value="" ${cur===''?'selected':''}>Not picked yet</option>${T.CTBOOK.map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>${esc(b[1])} · core ${b[2]}</option>`).join('')}<option value="own" ${cur==='own'?'selected':''}>Their own numbers</option></select>`;}
+  return `<select id="c_b_${i}" aria-label="Contact based on" data-ctb="${i}"><option value="" ${cur===''?'selected':''}>Not picked yet</option><option value="own" ${cur==='own'?'selected':''}>Their own numbers</option><optgroup label="Like a contact in the book">${T.CTBOOK.map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>${esc(b[1])} (core ${b[2]})</option>`).join('')}</optgroup></select>`;}
 // a contact's role, or the write-up it's based on (Game night and the printed sheet)
 function ctRole(c){if(c.role) return c.role; const T=window.SR2CT; if(c.level==='Buddy'&&c.arch&&c.arch!=='gm') return archName(c.arch); if(T&&c.cb&&c.cb!=='own'){const b=T.CTBOOK.find(x=>x[0]===c.cb); if(b) return b[1];} return '';}
 function deckMPCP(){const d=activeDeck(); return d?(GEARDB[d.key].mpcp||0):0;}
@@ -4490,10 +4490,19 @@ function payCheck(){
   const snap=new Map(S.gear.map(g=>[g,[gearVal(g),+g.qty||1]]));
   if(PAYARM&&PAYSNAP&&PAYSNAP._S===S&&S.established&&!S.entering&&$('gPay')&&$('gPay').checked&&S.nuyenNow!==''&&S.nuyenNow!=null){
     let before=0,after=0; PAYSNAP.forEach(v=>before+=v[0]); snap.forEach(v=>after+=v[0]); const net=after-before;
-    if(net>0){const parts=[]; S.gear.forEach(g=>{const v=snap.get(g), p=PAYSNAP.get(g), nm=(GEARDB[g.key]||{}).n||g.name||'item'; if(!p){if(v[0]>0) parts.push(nm+(v[1]>1?' ×'+v[1]:''));} else if(v[0]>p[0]) parts.push(v[1]>p[1]?`${v[1]-p[1]} more ${nm}`:`${nm} (upgrade)`);});
+    if(net>0){const parts=[], now=Date.now(); S.gear.forEach(g=>{const v=snap.get(g), p=PAYSNAP.get(g), nm=(GEARDB[g.key]||{}).n||g.name||'item'; if(!p){if(v[0]>0){parts.push(nm+(v[1]>1?' ×'+v[1]:'')); g.paid=(+g.paid||0)+v[0]; g.paidT=now;}} else if(v[0]>p[0]){parts.push(v[1]>p[1]?`${v[1]-p[1]} more ${nm}`:`${nm} (upgrade)`); g.paid=(+g.paid||0)+(v[0]-p[0]); g.paidT=now;}});
       const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       S.nuyenNow=(+S.nuyenNow||0)-net; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:-net,note:(parts.length?'Bought '+parts.join(', '):'Gear changes')+' (list price)'});
-      PAYMSG=`Paid ${fmt(net)}¥ from nuyen on hand: ${parts.join(', ')||'gear changes'}${(+S.nuyenNow)<0?'. That’s more than you had':''}.`;}}
+      PAYMSG=`Paid ${fmt(net)}¥ from nuyen on hand: ${parts.join(', ')||'gear changes'}${(+S.nuyenNow)<0?'. That’s more than you had':''}.`;}
+    // taken out again (2026-12-05, the player): what was paid here comes back, if it was bought since the last After the session;
+    // older gear goes back through the Marketplace's Sell to a fence. Gear the Marketplace brought in has its own Undo there.
+    else if(net<0){let back=0; const parts=[], old=[], cut=+S.lastAfter||0;
+      PAYSNAP.forEach((p,g)=>{if(!g||!(+g.paid>0)) return; const v=snap.get(g), nm=(GEARDB[g.key]||{}).n||g.name||'item', drop=v?p[0]-v[0]:p[0]; if(drop<=0) return;
+        if(cut&&(+g.paidT||0)<cut){old.push(nm); return;}
+        const r=Math.min(drop,+g.paid); back+=r; g.paid=+g.paid-r; parts.push(v?`${nm} (${p[1]-v[1]>0?(p[1]-v[1])+' fewer':'downgrade'})`:nm);});
+      if(back>0){const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        S.nuyenNow=(+S.nuyenNow||0)+back; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:back,note:'Took back '+parts.join(', ')+' (refund of what was paid in Build)'});}
+      PAYMSG=back>0?`Gave back ${fmt(back)}¥ to nuyen on hand: ${parts.join(', ')}.`+(old.length?` ${old.join(', ')} was bought before the last After the session: sell it through the Marketplace instead.`:''):old.length?`${old.join(', ')} was bought before the last After the session, so nothing comes back here: sell it through the Marketplace instead.`:'';}}
   PAYARM=false; snap._S=S; PAYSNAP=snap;}
 ['input','change','click'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target; if(!t||!t.closest) return; if(t.closest('#sec-gear,#deckCard,#rigCard,#softCard,#sec-weap,#b2item')&&!(t.dataset&&(t.dataset.f==='note'||t.dataset.note!==undefined))&&!t.closest('[id^="xfer"]')) PAYARM=true;},true));
 let GCATKEYS='';

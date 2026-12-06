@@ -150,7 +150,7 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
 function ctEditHTML(s){const c=s.c, C=CT(), cur=c.cb==null?'':c.cb; const own=c.cb==='own';
   const num=(k,lab)=>`<label class="mkq"><span class="b2k">${esc(lab)}</span><input type="number" min="0" max="12" value="${esc(c[k]||0)}" data-mkct="${k}"></label>`;
   return `<details class="mkct" ${s.T?'':'open'}><summary>${s.T?'Their numbers: '+esc(s.how):'Set their numbers'}</summary>
-    <label class="b2f"><span class="b2k">Like the book’s</span><select data-mkct="cb"><option value="" ${cur===''?'selected':''}>Not set</option><option value="own" ${own?'selected':''}>Type their numbers</option>${(C.CTBOOK||[]).map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>${esc(b[1])} (core ${b[2]})</option>`).join('')}</select></label>
+    <label class="b2f"><span class="b2k">Their numbers</span><select data-mkct="cb"><option value="" ${cur===''?'selected':''}>Not set</option><option value="own" ${own?'selected':''}>Type their numbers</option><optgroup label="Like a contact in the book">${(C.CTBOOK||[]).map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>${esc(b[1])} (core ${b[2]})</option>`).join('')}</optgroup></select></label>
     ${own?`<div class="mkrow">${num('cq','Equipment Acquisition')}${num('ce','Etiquette')}${num('cw','Willpower')}${num('cn','Negotiation')}${num('cc','Charisma')}</div>`:''}
     <small class="note">Book contacts’ numbers are from core p. 203-213. Only the Fixer has Equipment Acquisition; others roll Etiquette at +2.</small></details>`;}
 

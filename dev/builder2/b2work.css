@@ -5,10 +5,13 @@ body.b2wk .layout,body.b2wk .sesnote,body.b2wk .mbar,body.b2wk #b2gv{display:non
 #b2work .wktop .b2h{flex-wrap:wrap;gap:8px}
 #b2work .wkf{display:inline-flex;gap:4px}
 #b2work .wkf button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand);font-weight:600}
-#b2work .wkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:16px;align-items:start}
+/* auto-fit: the cards share the full width (auto-fill kept empty tracks, which left a gap on the right) */
+#b2work .wkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:16px;align-items:start}
+#b2work .wkgrp{margin:0}
 #b2work .wkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 #b2work .wkrow:first-of-type{border-top:0}
-#b2work .wkrow>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#b2work .wkrow>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+#b2work .wkrow>button{flex:none;white-space:nowrap}
 #b2work .wkrow small{color:var(--muted)}
 #b2work .wkpl,#b2market .mkwant{background:var(--warn-soft);color:var(--warn)}
 #b2work .wkbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}

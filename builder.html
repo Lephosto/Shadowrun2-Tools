@@ -1099,10 +1099,13 @@ body.b2wk .layout,body.b2wk .sesnote,body.b2wk .mbar,body.b2wk #b2gv{display:non
 #b2work .wktop .b2h{flex-wrap:wrap;gap:8px}
 #b2work .wkf{display:inline-flex;gap:4px}
 #b2work .wkf button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand);font-weight:600}
-#b2work .wkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:16px;align-items:start}
+/* auto-fit: the cards share the full width (auto-fill kept empty tracks, which left a gap on the right) */
+#b2work .wkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:16px;align-items:start}
+#b2work .wkgrp{margin:0}
 #b2work .wkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 #b2work .wkrow:first-of-type{border-top:0}
-#b2work .wkrow>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#b2work .wkrow>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+#b2work .wkrow>button{flex:none;white-space:nowrap}
 #b2work .wkrow small{color:var(--muted)}
 #b2work .wkpl,#b2market .mkwant{background:var(--warn-soft);color:var(--warn)}
 #b2work .wkbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
@@ -1625,7 +1628,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1796440994993","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmx9ul2xy","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796440994893}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1796492971404","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmxapj46q","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1796492971284}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1757,7 +1760,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='5324f38'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='1338f1f'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -4900,7 +4903,7 @@ function ctBasedHTML(c,i){const lv=c.level||'Contact', T=window.SR2CT;
   if(lv==='Buddy') return `<select id="c_a_${i}" aria-label="Archetype this Buddy is based on" data-cta="${i}"><option value="" ${c.arch?'':'selected'}>Not picked yet</option>${ARCH.map(a=>`<option value="${a[0]}" ${c.arch===a[0]?'selected':''}>${a[1]} · core p. ${a[2]}</option>`).join('')}<option value="gm" ${c.arch==='gm'?'selected':''}>A character the GM approves</option></select>`;
   if(!T) return '<span class="muted">—</span>';
   const cur=c.cb==null?'':c.cb;
-  return `<select id="c_b_${i}" aria-label="Contact based on" data-ctb="${i}"><option value="" ${cur===''?'selected':''}>Not picked yet</option>${T.CTBOOK.map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>${esc(b[1])} · core ${b[2]}</option>`).join('')}<option value="own" ${cur==='own'?'selected':''}>Their own numbers</option></select>`;}
+  return `<select id="c_b_${i}" aria-label="Contact based on" data-ctb="${i}"><option value="" ${cur===''?'selected':''}>Not picked yet</option><option value="own" ${cur==='own'?'selected':''}>Their own numbers</option><optgroup label="Like a contact in the book">${T.CTBOOK.map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>${esc(b[1])} (core ${b[2]})</option>`).join('')}</optgroup></select>`;}
 // a contact's role, or the write-up it's based on (Game night and the printed sheet)
 function ctRole(c){if(c.role) return c.role; const T=window.SR2CT; if(c.level==='Buddy'&&c.arch&&c.arch!=='gm') return archName(c.arch); if(T&&c.cb&&c.cb!=='own'){const b=T.CTBOOK.find(x=>x[0]===c.cb); if(b) return b[1];} return '';}
 function deckMPCP(){const d=activeDeck(); return d?(GEARDB[d.key].mpcp||0):0;}
@@ -5489,10 +5492,19 @@ function payCheck(){
   const snap=new Map(S.gear.map(g=>[g,[gearVal(g),+g.qty||1]]));
   if(PAYARM&&PAYSNAP&&PAYSNAP._S===S&&S.established&&!S.entering&&$('gPay')&&$('gPay').checked&&S.nuyenNow!==''&&S.nuyenNow!=null){
     let before=0,after=0; PAYSNAP.forEach(v=>before+=v[0]); snap.forEach(v=>after+=v[0]); const net=after-before;
-    if(net>0){const parts=[]; S.gear.forEach(g=>{const v=snap.get(g), p=PAYSNAP.get(g), nm=(GEARDB[g.key]||{}).n||g.name||'item'; if(!p){if(v[0]>0) parts.push(nm+(v[1]>1?' ×'+v[1]:''));} else if(v[0]>p[0]) parts.push(v[1]>p[1]?`${v[1]-p[1]} more ${nm}`:`${nm} (upgrade)`);});
+    if(net>0){const parts=[], now=Date.now(); S.gear.forEach(g=>{const v=snap.get(g), p=PAYSNAP.get(g), nm=(GEARDB[g.key]||{}).n||g.name||'item'; if(!p){if(v[0]>0){parts.push(nm+(v[1]>1?' ×'+v[1]:'')); g.paid=(+g.paid||0)+v[0]; g.paidT=now;}} else if(v[0]>p[0]){parts.push(v[1]>p[1]?`${v[1]-p[1]} more ${nm}`:`${nm} (upgrade)`); g.paid=(+g.paid||0)+(v[0]-p[0]); g.paidT=now;}});
       const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       S.nuyenNow=(+S.nuyenNow||0)-net; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:-net,note:(parts.length?'Bought '+parts.join(', '):'Gear changes')+' (list price)'});
-      PAYMSG=`Paid ${fmt(net)}¥ from nuyen on hand: ${parts.join(', ')||'gear changes'}${(+S.nuyenNow)<0?'. That’s more than you had':''}.`;}}
+      PAYMSG=`Paid ${fmt(net)}¥ from nuyen on hand: ${parts.join(', ')||'gear changes'}${(+S.nuyenNow)<0?'. That’s more than you had':''}.`;}
+    // taken out again (2026-12-05, the player): what was paid here comes back, if it was bought since the last After the session;
+    // older gear goes back through the Marketplace's Sell to a fence. Gear the Marketplace brought in has its own Undo there.
+    else if(net<0){let back=0; const parts=[], old=[], cut=+S.lastAfter||0;
+      PAYSNAP.forEach((p,g)=>{if(!g||!(+g.paid>0)) return; const v=snap.get(g), nm=(GEARDB[g.key]||{}).n||g.name||'item', drop=v?p[0]-v[0]:p[0]; if(drop<=0) return;
+        if(cut&&(+g.paidT||0)<cut){old.push(nm); return;}
+        const r=Math.min(drop,+g.paid); back+=r; g.paid=+g.paid-r; parts.push(v?`${nm} (${p[1]-v[1]>0?(p[1]-v[1])+' fewer':'downgrade'})`:nm);});
+      if(back>0){const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        S.nuyenNow=(+S.nuyenNow||0)+back; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:back,note:'Took back '+parts.join(', ')+' (refund of what was paid in Build)'});}
+      PAYMSG=back>0?`Gave back ${fmt(back)}¥ to nuyen on hand: ${parts.join(', ')}.`+(old.length?` ${old.join(', ')} was bought before the last After the session: sell it through the Marketplace instead.`:''):old.length?`${old.join(', ')} was bought before the last After the session, so nothing comes back here: sell it through the Marketplace instead.`:'';}}
   PAYARM=false; snap._S=S; PAYSNAP=snap;}
 ['input','change','click'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target; if(!t||!t.closest) return; if(t.closest('#sec-gear,#deckCard,#rigCard,#softCard,#sec-weap,#b2item')&&!(t.dataset&&(t.dataset.f==='note'||t.dataset.note!==undefined))&&!t.closest('[id^="xfer"]')) PAYARM=true;},true));
 let GCATKEYS='';
@@ -6486,7 +6498,7 @@ function nightHTML(){
        return `<div class="b2ctl b2dft"><label class="b2f"><span class="b2k">Default on a skill you don’t have</span><select data-b2="dft">${L.map(n=>`<option value="${E(n)}" ${n===tgt?'selected':''}>${E(swLabel(n))}</option>`).join('')}</select></label>${o?`<div class="b2f"><span class="b2k">Best route (Skill Web, core p. 66–69)</span><span>${E(o.from)}${o.kind==='attr'?' (attribute)':''}: ${o.dice} dice, TN +${o.tn}</span></div><div class="b2f"><span class="b2k">&nbsp;</span><button class="primary" data-b2a="dfroll">Roll it</button></div>`:'<p class="note">No route: the GM decides.</p>'}</div>`;})()}
      ${(()=>{const L=(S.contacts||[]).filter(c=>c&&c.name); if(!L.length) return ''; const C=L[Math.min(L.length-1,+B.ctc||0)], st=ctStats(C), et=ctEtq(st,C), cur=C.cb==null?(st?st.id:''):C.cb;
        return `<div class="b2ctl b2cts"><label class="b2f"><span class="b2k">Ask a contact (legwork)</span><select data-b2="ctc">${L.map((c,i)=>`<option value="${i}" ${+B.ctc===i?'selected':''}>${E(c.name)}${(typeof ctRole==='function'?ctRole(c):c.role)?' · '+E(typeof ctRole==='function'?ctRole(c):c.role):''}${c.level&&c.level!=='Contact'?' ('+E(c.level)+')':''}</option>`).join('')}</select></label>
-       ${st&&st.fixed?`<div class="b2f"><span class="b2k">Their numbers</span><span>${E(st.n)}</span></div>`:`<label class="b2f"><span class="b2k">Their numbers</span><select data-b2="ctb"><option value="" ${cur===''?'selected':''}>Not set: the GM rolls for them</option><option value="own" ${cur==='own'?'selected':''}>Type their numbers</option>${CTBOOK.map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>Like the book’s ${E(b[1])} (core ${b[2]})</option>`).join('')}</select></label>`}
+       ${st&&st.fixed?`<div class="b2f"><span class="b2k">Their numbers</span><span>${E(st.n)}</span></div>`:`<label class="b2f"><span class="b2k">Their numbers</span><select data-b2="ctb"><option value="" ${cur===''?'selected':''}>Not set: the GM rolls for them</option><option value="own" ${cur==='own'?'selected':''}>Type their numbers</option><optgroup label="Like a contact in the book">${CTBOOK.map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>${E(b[1])} (core ${b[2]})</option>`).join('')}</optgroup></select></label>`}
        ${cur==='own'?`<label class="b2f"><span class="b2k">Etiquette</span><input type="number" min="0" max="12" data-b2ct="ce" value="${+C.ce||0}" style="width:4.5em"></label><label class="b2f"><span class="b2k">Charisma</span><input type="number" min="0" max="12" data-b2ct="cc" value="${+C.cc||0}" style="width:4.5em"></label><label class="b2f"><span class="b2k">Intelligence</span><input type="number" min="0" max="12" data-b2ct="ci" value="${+C.ci||0}" style="width:4.5em"></label>`:''}
        ${st&&st.et.length>1?`<label class="b2f"><span class="b2k">Their Etiquette</span><select data-b2="cte">${st.et.map((x,i)=>`<option value="${i}" ${x===st.et.find(y=>y===et.l)||x[0]===et.l?'selected':''}>${E(x[0])} ${x[1]}</option>`).join('')}</select></label>`:''}</div>
        <div class="b2ctl"><button class="ghost" data-b2a="ctroll">You ask: your Etiquette</button>${st?`<button class="ghost" data-b2a="ctchk">They check around: ${E(et.l)} ${et.r}${et.def?' (+4)':''}, TN +2</button>`:''}</div>
@@ -7606,7 +7618,7 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
 function ctEditHTML(s){const c=s.c, C=CT(), cur=c.cb==null?'':c.cb; const own=c.cb==='own';
   const num=(k,lab)=>`<label class="mkq"><span class="b2k">${esc(lab)}</span><input type="number" min="0" max="12" value="${esc(c[k]||0)}" data-mkct="${k}"></label>`;
   return `<details class="mkct" ${s.T?'':'open'}><summary>${s.T?'Their numbers: '+esc(s.how):'Set their numbers'}</summary>
-    <label class="b2f"><span class="b2k">Like the book’s</span><select data-mkct="cb"><option value="" ${cur===''?'selected':''}>Not set</option><option value="own" ${own?'selected':''}>Type their numbers</option>${(C.CTBOOK||[]).map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>${esc(b[1])} (core ${b[2]})</option>`).join('')}</select></label>
+    <label class="b2f"><span class="b2k">Their numbers</span><select data-mkct="cb"><option value="" ${cur===''?'selected':''}>Not set</option><option value="own" ${own?'selected':''}>Type their numbers</option><optgroup label="Like a contact in the book">${(C.CTBOOK||[]).map(b=>`<option value="${b[0]}" ${cur===b[0]?'selected':''}>${esc(b[1])} (core ${b[2]})</option>`).join('')}</optgroup></select></label>
     ${own?`<div class="mkrow">${num('cq','Equipment Acquisition')}${num('ce','Etiquette')}${num('cw','Willpower')}${num('cn','Negotiation')}${num('cc','Charisma')}</div>`:''}
     <small class="note">Book contacts’ numbers are from core p. 203-213. Only the Fixer has Equipment Acquisition; others roll Etiquette at +2.</small></details>`;}
 
@@ -8554,7 +8566,7 @@ function html(){const H=hosts(), cre=!S.established, play=inPlay();
      ${play&&k==='cb'?'<p class="note">Implant work on a runner in play is the GM’s call (surgery and its cost); the rows change the sheet at once.</p>':''}
      <div id="wkWork"></div></section>`;}
   if(!H.length) return top+`<section class="b2pan"><p class="note">Nothing here takes parts yet: guns with add-on mounts, armor with options, cyberdecks, drones and vehicles, and implants with options show up here once the runner owns them.</p></section>`;
-  return top+`<div class="wkgrid">${GROUPS.map(([gk,gl])=>{const L=H.filter(x=>x[2]===gk); if(!L.length) return ''; return `<section class="b2pan wkgrp"><div class="b2h"><h3>${esc(gl)}</h3><span class="note">${L.length}</span></div>${L.map(([g,i])=>{const P=planned(i); return `<div class="wkrow"><div><b>${esc(nm(g))}</b><small>${esc(onIt(g,gk))}${g.at?' · kept: '+esc(g.at):''}</small>${P.length?`<span class="b2tag wkpl">Planned work on the Marketplace list</span>`:''}</div><button type="button" class="primary" data-wkopen="${i}" aria-label="Work on ${esc(nm(g))}">Work on it</button></div>`;}).join('')}</section>`;}).join('')}</div>`;}
+  return top+`<div class="wkgrid">${GROUPS.map(([gk,gl])=>{const L=H.filter(x=>x[2]===gk); if(!L.length) return ''; return `<section class="b2pan wkgrp"><div class="b2h"><h3>${esc(gl)}</h3><span class="note">${L.length}</span></div>${L.map(([g,i])=>{const P=planned(i); return `<div class="wkrow"><div><b>${esc(nm(g))}</b><small>${esc(onIt(g,gk))}${g.at?' · kept: '+esc(g.at):''}</small>${P.length?`<span class="b2tag wkpl">Planned work on the Marketplace list</span>`:''}</div><button type="button" class="ghost" data-wkopen="${i}" aria-label="Work on ${esc(nm(g))}">Work on it</button></div>`;}).join('')}</section>`;}).join('')}</div>`;}
 // the item panel, moved in at full width (as the shop does with its workshop)
 function panelIn(){const P=$('b2item'), w=$('wkWork'); if(P&&w&&P.parentElement!==w){w.appendChild(P); P.classList.add('ip-inline'); document.body.classList.add('b2wkwork');} if(P) P.hidden=false;}
 function panelOut(){const P=$('b2item'); document.body.classList.remove('b2wkwork'); if(P&&P.parentElement&&P.parentElement.id==='wkWork'){document.body.appendChild(P); P.classList.remove('ip-inline');} if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close();}
