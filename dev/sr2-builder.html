@@ -2292,7 +2292,7 @@ function renderExtras(){
   $('stBoard').innerHTML=stashHTML();
   $('skillQuick').innerHTML=skillQuickHTML(); $('powerQuick').innerHTML=powerQuickHTML();
   // nuyen log
-  $('nyLog').innerHTML=(S.nyLog||[]).map((e,i)=>({e,i})).reverse().map(({e,i})=>`<tr><td class="mono small">${esc(e.d||'')}</td><td>${esc(e.note||(e.amt>=0?'Added':'Spent'))}</td><td class="n mono ${e.amt<0?'bad-text':''}">${e.amt>=0?'+':'−'}${fmt(Math.abs(e.amt))}</td><td><button class="x" data-nyrm="${i}" aria-label="Undo this entry">×</button></td></tr>`).join('')||`<tr><td colspan="4" class="note">No entries yet.</td></tr>`;
+  $('nyLog').innerHTML=(S.nyLog||[]).map((e,i)=>({e,i})).reverse().map(({e,i})=>`<tr><td class="mono small">${esc(e.d||'')}</td><td>${esc(e.note||(e.by==='you'?'Your entry':e.amt>=0?'Added':'Spent'))}</td><td class="n mono ${e.amt<0?'bad-text':''}">${e.amt>=0?'+':'−'}${fmt(Math.abs(e.amt))}</td><td><button class="x" data-nyrm="${i}" aria-label="Undo this entry">×</button></td></tr>`).join('')||`<tr><td colspan="4" class="note">No entries yet.</td></tr>`;
   // lasting injuries
   {const J=S.inj||{}, F=[['body','Body'],['quick','Quickness'],['str','Strength'],['int','Intelligence'],['wil','Willpower'],['rea','Reaction'],...(S.magic!=='none'?[['magic','Magic']]:[])];
     if(!$('injFields').contains(document.activeElement)) $('injFields').innerHTML=F.map(([k,l])=>`<label for="inj_${k}">${l} lost<input type="number" min="0" max="6" id="inj_${k}" data-inj="${k}" value="${+J[k]||0}"></label>`).join('');
@@ -4566,7 +4566,7 @@ $('addContact').onclick=()=>{S.contacts.push({name:'',role:'',level:'Contact'});
 function nyLogAdd(sign){const a=Math.round(+$('nyAmt').value||0);if(!(a>0)){$('nyAmt').focus();return;}
   const d=new Date();const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   S.nuyenNow=(S.nuyenNow===''||S.nuyenNow==null?0:+S.nuyenNow)+sign*a;
-  S.nyLog=S.nyLog||[];S.nyLog.push({d:ds,amt:sign*a,note:$('nyNote').value.trim()});
+  S.nyLog=S.nyLog||[];S.nyLog.push({d:ds,t:Date.now(),amt:sign*a,note:$('nyNote').value.trim(),by:'you'});
   $('nyAmt').value='';$('nyNote').value='';render();}
 $('stAdd').onclick=()=>{const n=$('stNew').value.trim().slice(0,40); if(!n) return; const P=stashPlaces().filter(x=>!isVehPlace(x)); if(!P.includes(n)) P.push(n); S.places=P; $('stNew').value=''; render();};
 $('stNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); $('stAdd').click();}});

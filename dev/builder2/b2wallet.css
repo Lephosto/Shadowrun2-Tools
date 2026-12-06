@@ -1,0 +1,31 @@
+/* Nuyen and Karma (2026-12-05): a small button at the end of the tab row, a side panel on laptops, a bottom sheet on phones */
+#b2wal{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:2rem;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);font-size:var(--t-sm)}
+body.b2gn nav.jump #b2gv~#b2wal{margin-left:8px}
+#b2wal .walb-n{font-family:var(--mono);font-weight:600}
+#b2wal .walb-k{color:var(--muted)}
+#b2wal[aria-expanded="true"]{border-color:var(--brand);color:var(--brand)}
+#b2walScrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.25)}
+#b2walp{position:fixed;z-index:61;top:0;right:0;bottom:0;width:min(24rem,100vw);overflow:auto;padding:16px;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.18)}
+#b2walp .b2h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#b2walp .b2h h3{margin:0}
+#b2walp .walr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+#b2walp .walr>span:first-child{display:flex;flex-direction:column;gap:4px}
+#b2walp .walr small,#b2walp .walrow small{color:var(--muted)}
+#b2walp .walc{display:inline-flex;gap:4px;align-items:center;flex:none}
+#b2walp .walc input{width:6.5rem;text-align:right}
+#b2walp .walc button{min-width:2rem;font-weight:600}
+#b2walp h4{margin:16px 0 4px}
+#b2walp .walrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+#b2walp .walrow>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#b2walp .walrow input{width:100%}
+#b2walp .walbtn{display:inline-flex;gap:4px;flex:none}
+#b2walp .walmsg:empty{display:none}
+@media (prefers-reduced-motion:no-preference){#b2walp:not([hidden]){animation:walIn .18s ease-out}@keyframes walIn{from{transform:translateX(16px);opacity:0}to{transform:none;opacity:1}}}
+@media (max-width:40em){
+  #b2wal{min-height:44px;margin:4px 0 0 auto}
+  #b2walp{top:auto;left:0;width:auto;max-height:85vh;border-left:0;border-top:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  #b2walp button,#b2walp input{min-height:44px}
+  @media (prefers-reduced-motion:no-preference){#b2walp:not([hidden]){animation:walUp .2s ease-out}@keyframes walUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}}
+}
+/* on Game night the tab row also holds Play | Sheet | Gear and ammo: on narrower laptops the button shows nuyen only, so the row stays one line */
+@media (min-width:40.0625em) and (max-width:93.75em){body.b2gn #b2wal .walb-k{display:none}body.b2gn #b2wal{padding:0 8px}}
