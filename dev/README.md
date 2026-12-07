@@ -1,6 +1,6 @@
 # SR2 tools: source
 
-This folder builds `builder.html` and `gear-locker.html` in the site root. It contains no book text.
+This folder builds `builder.html`, `gear-locker.html` and `gm-screen.html` in the site root. It contains no book text.
 
 ## Build
 
@@ -14,7 +14,7 @@ The build runs these steps in order:
 1. Inject each `shared/*.js` module into both pages, between `/*@shared:NAME*/` and `/*@end:NAME*/` markers.
 2. Run `extract.js` to turn the builder's item data into `gear_data.json`.
 3. Run `gear/mk.py` to build the old-layout Gear Locker (kept for reference), then `gear/mk2.py` to build the live Gear Locker from the same template with the new layout.
-4. Run `builder2/mkb2.py` to build the live Runner Builder (Build / Game night / After the session) on top of `sr2-builder.html`, and `gm/mkgm.py` to build the GM screen with the Gear Locker items embedded. `build.py` does all of this.
+4. Run `builder2/mkb2.py` to build the live Runner Builder (six pages: Build, Marketplace, Workshop, Game night, After the session, Progression) on top of `sr2-builder.html`, and `gm/mkgm.py` to build the GM screen with the Gear Locker items embedded. `build.py` does all of this.
 5. Check that every injected block matches its source module.
 6. Stamp the version: a 7-character code made from the three built pages (the Builder's embedded blank runner left out, so the same sources always give the same code). It replaces `@SR2BUILD@` in `shared/srhead.js` inside each page and goes into `version.txt`. Each tool shows "Version CODE" in its header; on the site, the links between the tools carry `?v=CODE`, and a page whose code differs from the site's `version.txt` offers a refresh. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 7. Copy the Runner Builder, the new-layout Gear Locker (`SR2_Gear_Locker_2.html`), the GM screen and `version.txt` to the site as `builder.html`, `gear-locker.html`, `gm-screen.html` and `version.txt`. Push `version.txt` together with the pages, or the refresh notice compares against an old code.
@@ -32,13 +32,18 @@ The build runs these steps in order:
 | `shared/hosts.js` | Items with options: cybereyes, cyberears, security armor. |
 | `shared/cyberbody.js`, `shared/cyberbody_ui.js` | Cyberlimbs. |
 | `shared/skins.js` | Color modes. |
-| `shared/skillweb.js` | Skill Web (not wired into the pages yet). |
-| `builder2/mkb2.py`, `builder2/b2ui.js`, `builder2/b2ui.css` | The live Runner Builder's three modes. The code goes inside the Builder's own script, so it reads the character and rules helpers directly and travels with 'builder with character' exports. Game night: big stats, one attack panel (weapon, firing mode, ammo, ranged and melee modifiers, pools, Roll20 copy), Got hit, skill checks, powers and spells. After the session: Karma, nuyen, damage and used-up gear, saved with a snapshot. It also stores a few numbers (`S._gm`) for the GM screen. The older single-page layouts (`builder-classic.html`, `gear-locker-classic.html`) were retired on 2026-11-21. |
-| `builder2/b2steps.js`, `builder2/b2steps.css` | Redesign Phase 4: the Build tab in ten steps (steps window on laptops, one step at a time on phones, Between runs tabs, the deck as one row) and, for an established runner, the Runner tab (six sections, the locked build, the logged GM correction in `S.gmFix`). mkb2.py adds them after b2ui. Sections carry `data-step`; Checklist lines carry their step. |
+| `shared/skillweb.js` | The Skill Web: defaulting routes for the Skills step, Game night and the Marketplace. |
+| `builder2/mkb2.py`, `builder2/b2ui.js`, `builder2/b2ui.css` | The live Runner Builder's frame (the page tabs, the phone drawer), Game night (views Play, Sheet, Gear and ammo; custom modifiers) and After the session; the other pages are the modules below. The code goes inside the Builder's own script, so it reads the character and rules helpers directly and travels with 'builder with character' exports. Game night: big stats, one attack panel (weapon, firing mode, ammo, ranged and melee modifiers, pools, Roll20 copy), Got hit, skill checks, powers and spells. After the session: Karma, nuyen, damage and used-up gear, saved with a snapshot. It also stores a few numbers (`S._gm`) for the GM screen. The older single-page layouts (`builder-classic.html`, `gear-locker-classic.html`) were retired on 2026-11-21. |
+| `builder2/b2steps.js`, `builder2/b2steps.css` | The Build page in ten steps, Rules to Save and finish (steps window on laptops, one step at a time on phones, finished steps folding to their picks, the deck as one row). Step 1 asks what you're making: a new runner (creation rules) or an existing one typed in from a sheet; once in play the build is the runner's record, with a logged GM correction (`S.gmFix`). mkb2.py adds them after b2ui. |
+| `builder2/b2market.js`, `builder2/b2market.css` | The Marketplace page, the only shop: creation mode (list prices from Resources) and in play (buying through a contact with availability, Street Index and Negotiation rolled once and kept; table prices; Add without paying; Sell to a fence; History with Undo). State in `S.mk`. |
+| `builder2/b2shop.js`, `builder2/b2shop.css`, `builder2/b2desc.js`, `builder2/desc/`, `builder2/spellfx.json`, `builder2/mklegal.js` | The shop the Marketplace and the Gear step open: sections, kind chips, the Filters drop-down, the item box with our own write-ups and a numbers key (`desc/*.json`, `key.json`), spell facts, legality tags (built from the Gear Locker's own rules by `mklegal.js`), the Body Augment Shop for cyberware and bioware, and build-outs inside the shop. |
+| `builder2/b2item.js`, `builder2/b2item.css` | The item panel: one home for each gear item (As built, In play, Build), docked on laptops and a sheet on phones; the build-outs for decks, vehicles and drones, guns, checklist items, armor and the cyber body. |
+| `builder2/b2work.js`, `builder2/b2work.css` | The Workshop page: everything the runner owns that takes parts, opened at full width; for a runner in play, new shop parts become wanted lines on the Marketplace list. |
+| `builder2/b2prog.js`, `builder2/b2prog.css` | The Progression page: every Good Karma spend (attributes, skills and languages, new concentrations and specializations, spells and foci, initiation and magical groups) with what each raise changes, Lower, the GM's-OK box (warn, never block) and the Karma log. |
+| `builder2/b2wallet.js`, `builder2/b2wallet.css` | Nuyen and Karma quick fixes from any page: a button and side panel that add or take off nuyen, Good Karma or Karma Pool, logged, with notes and Undo. |
 | `gm/` | The GM screen: `gm_data.js` (stat blocks with printed pages, suggested loadouts), `gm.js`, `gm.css`, `gm.html`, built by `mkgm.py` into `gm-screen.html`. |
 | Tests | Kept in a private repository since 2026-11-23 (the regression checks, the archetype and crew play-tests, and the battle simulations). They are copied beside these sources to run. |
 | `books_tools/` | Scripts that turn the rulebook PDFs into per-page text with printed page numbers, and search them. They need the PDFs; no book text is stored here. |
-| (Skill Web map) | Draft lives as a claude.ai artifact, waiting for review. |
 
 ## Fixer (Gear Locker)
 `gear/fixer.js` and `gear/fixer.css` add the Fixer panel: street price = Cost x Street Index, then Negotiation (5% per net success) and an optional house markup and order fee; Acquisition Test odds and delivery time from each item's Availability (core p. 184-185). `gear/avail_data.json` holds Availability and Street Index per item id, checked against the printed tables (kinds: ok, always, gm, none, note, pay; `lv` for per-level rows). `mk2.py` embeds it. The Runner Builder charges `street.total` from a gear code when one is sent. Checks: `gear/chk_fx.js`, `gear/chk_fxb.js`.
