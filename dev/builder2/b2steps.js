@@ -53,7 +53,9 @@ function lines(k){const L=$$('#issues li[data-step]').filter(x=>!x.classList.con
 function touched(k){try{const g=S.gear||[], W=x=>typeof WSTAT!=='undefined'&&WSTAT[x.key]||typeof MSTAT!=='undefined'&&MSTAT[x.key]||typeof ASTAT!=='undefined'&&ASTAT[x.key];
   return {prio:()=>Object.values(S.prio||{}).some(Boolean),id:()=>!!(S.name||S.handle||S.concept),attr:()=>Object.values(S.attrs||{}).some(v=>+v>1),magic:()=>(S.powers||[]).length>0,
     skills:()=>(S.skills||[]).length>0,gear:()=>g.length>0,weap:()=>g.some(W),contacts:()=>(S.contacts||[]).some(c=>c&&c.name),between:()=>!!S.established||+S.kEarned>0||(S.nyLog||[]).length>0}[k]?.()??true;}catch(e){return true;}}
-function mark(k){if(skipped(k)) return 'skip'; if(k==='rules') return 'none'; const L=lines(k); return L.some(x=>x.classList.contains('bad'))?'bad':L.length?'warn':touched(k)?'ok':'none';}
+// Rules has its defaults from the start, so it shows no dot while a runner is made; once the build is finished the rules are
+// locked and it shows done like the other steps (crew test 5, 2026-12-06)
+function mark(k){if(skipped(k)) return 'skip'; if(k==='rules'&&!runner()) return 'none'; const L=lines(k); return L.some(x=>x.classList.contains('bad'))?'bad':L.length?'warn':touched(k)?'ok':'none';}
 const MK={ok:['✓','Done'],warn:['!','Check this'],bad:['×','Problem'],skip:['–','Not used'],none:['','']};
 function mkHTML(k,m){const [g,t]=MK[m]; if(!g) return ''; const n=lines(k).length;
   return `<span class="b2st-mk mk-${m}" aria-hidden="true">${g}</span><span class="b2vh">${t}${m==='warn'||m==='bad'?`, ${n} on the Checklist`:''}</span>`;}
@@ -129,7 +131,7 @@ function closeStep(k){if(!foldOK(k)) return; if(!Q.shut.includes(k)) Q.shut.push
 const MODENAME={standard:'Standard priorities',more:'More Metahumans',house:'Any race, any priority'};
 function foldSum(k){try{const P=S.prio||{}, j=a=>a.filter(Boolean).join(' · ');
   if(k==='rules'){const B=typeof booksOn==='function'?booksOn():{}, n=1+Object.values(B).filter(Boolean).length;
-    return j([runner()?(S.entering?'Existing runner, entering':'Existing runner, in play'):'New runner',`${n} books in play`,MODENAME[S.mode]||'',S.optMeta?'Metavariants':'',S.optEF?'Edges and Flaws':'',S.lifestyleOff?'No lifestyle cost':'']);}
+    return j([runner()?(S.entering?'Existing runner, entering':S.fromSheet?'Existing runner, in play':'Built here, in play'):'New runner',`${n} books in play`,MODENAME[S.mode]||'',S.optMeta?'Metavariants':'',S.optEF?'Edges and Flaws':'',S.lifestyleOff?'No lifestyle cost':'']);}
   if(k==='prio') return j([['race','Race'],['magic','Magic'],['attr','Attributes'],['skills','Skills'],['res','Resources']].map(([c,l])=>P[c]?l+' '+P[c]+(c==='res'&&isMagician()&&typeof FORCE!=='undefined'&&FORCE[P[c]]!=null?` (${FORCE[P[c]]} Force Points)`:''):''));
   if(k==='id'){const m=$('fMagic'), mt=m&&m.selectedOptions[0]?m.selectedOptions[0].textContent:''; return j([S.handle||S.name||'Unnamed',S.race,mt,isMagician()&&S.tradition?S.tradition:'']);}
   if(k==='attr') return j(ATTRS.map(([a,l])=>`${l} ${attrNow(a)}`));
@@ -248,6 +250,7 @@ const today=()=>{const d=new Date(); return d.getFullYear()+'-'+String(d.getMont
 // step 1: what are you making? A new runner (creation rules) or an existing one; its state, the GM correction and the log
 function drawKind(){const r=$('kindRow'); if(!r) return; const est=runner(), ent=entering(), play=est&&!ent, log=(S.gmFix||[]).slice().reverse();
   const card=(v,on,t,d)=>`<label class="bkc${on?' on':''}" for="kind_${v}"><input type="radio" name="b2kind" id="kind_${v}" value="${v}"${on?' checked':''}${play?' disabled':''}><span><b>${t}</b><small>${d}</small></span></label>`;
+  // in play the ticked card says how the runner was made: built here (New runner) or copied in from a sheet (Existing runner)
   let st='';
   if(ent) st=`<p class="b2kst" role="status"><b>Entering from the sheet.</b> Type in the ratings, spells, gear and contacts as they are on the sheet: nothing costs Karma or nuyen. When it's all in, press Finish entering in step 10.</p>`;
   else if(play) st=`<p class="b2kst" role="status"><b>In play.</b> Good Karma is spent in Progression. Gear can be paid from nuyen on hand. The rules, priorities, race and magic are locked.</p>`+
@@ -256,7 +259,7 @@ function drawKind(){const r=$('kindRow'); if(!r) return; const est=runner(), ent
       <div class="row"><button type="button" class="primary" data-st="fixdone">Done</button><button type="button" data-st="fixcancel">Cancel</button><span class="note" id="b2fixMsg" role="status">${H(FIX.msg||'')}</span></div></div>`
     :`<div class="row"><button type="button" data-st="fix">GM correction…</button><span class="note">Opens the build for a change the GM approved, logged with their note.</span></div>`)+
     (log.length?`<h3>Corrections</h3><ul class="b2fixlog">${log.map(f=>`<li><span class="mono">${H(f.d)}</span> · ${H(f.note)}${f.parts&&f.parts.length?` <span class="note">(${H(f.parts.join(', '))})</span>`:''}</li>`).join('')}</ul>`:'');
-  const html=`<span class="k">What are you making?</span><div class="bkgrid">${card('new',!est,'New runner','Built step by step with the creation rules: priorities, point budgets, ratings of 6 at most and starting cash <span class="pg">p. 43–47</span>')}${card('old',est,'Existing runner','Typed in from a sheet, or already played. The creation limits are off; the book’s other rules still warn.')}</div>${st}`;
+  const html=`<span class="k">What are you making?</span><div class="bkgrid">${card('new',!est||(play&&!S.fromSheet),'New runner','Built step by step with the creation rules: priorities, point budgets, ratings of 6 at most and starting cash <span class="pg">p. 43–47</span>')}${card('old',est&&!(play&&!S.fromSheet),'Existing runner','Typed in from a sheet, or already played. The creation limits are off; the book’s other rules still warn.')}</div>${st}`;
   if(r.dataset.h!==html){r.innerHTML=html; r.dataset.h=html;}
   if(FIX){const n=$('b2fixNote'); if(n){if(document.activeElement!==n&&n.value!==(FIX.note||'')) n.value=FIX.note||''; if(FIX.focus){FIX.focus=false; n.focus();}}}}
 function snapBuild(){const o={}; FIXKEYS.forEach(k=>{o[k]=JSON.stringify(S[k]===undefined?null:S[k]);}); return o;}

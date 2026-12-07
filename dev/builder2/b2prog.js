@@ -43,6 +43,32 @@ function pgFoldHTML(msg,yes){return `<div class="pgfold" role="group" aria-label
 function pgBackWhy(a){return `That was bought${a&&a.d?' on '+esc(a.d):''}, before the last After the session. Taking it back changes play that already happened, so it needs the GM's OK. It stays in the Karma log, marked as taken back.`;}
 function pgShortWhy(c){const av=karmaAvail(); return c>av?` It costs ${c} and ${av} is left, so Good Karma would go to ${av-c}.`:'';}
 
+// ---------- a new concentration or specialization (core p. 191) ----------
+// A concentration starts one above the general skill and costs 1.5 × that, rounded up (the book's example: Firearms 4, Pistols at
+// 5 for 8 Karma); a specialization starts one above what it narrows (a concentration, or the general skill) and costs 1 × that.
+// It's kept as a skill raise entry (isNew), so it shows as its own row, rises on its own, and Lower takes it back.
+function pgNarOpts(){const s=S.skills.find(x=>x.name&&x.name===$('pgNarSkill').value); if(!s) return []; const P=skillParts(s), gen=P.find(p=>p.part==='gen'), o=[];
+  if(gen){o.push({v:'conc',l:`Concentration of ${s.name} (${gen.r})`,part:'conc',base:gen.r,mult:1.5,under:''}); o.push({v:'spec:',l:`Specialization of ${s.name} (${gen.r})`,part:'spec',base:gen.r,mult:1,under:''});}
+  P.filter(p=>p.part==='conc').forEach(c=>o.push({v:'spec:'+c.label,l:`Specialization of ${c.label} (${c.r})`,part:'spec',base:c.r,mult:1,under:c.label}));
+  return o;}
+function pgNarPick(){const O=pgNarOpts(); return O.find(x=>x.v===$('pgNarKind').value)||O[0]||null;}
+function pgNarDraw(){const sk=$('pgNarSkill'); if(!sk) return; const cur=sk.value, L=S.skills.filter(s=>s.name&&skillParts(s).some(p=>p.part==='gen'));
+  sk.innerHTML='<option value="">Choose a skill…</option>'+L.map(s=>`<option value="${esc(s.name)}"${s.name===cur?' selected':''}>${esc(s.name)}</option>`).join('');
+  const ks=$('pgNarKind'), kc=ks.value, O=pgNarOpts(); ks.innerHTML=O.length?O.map(o=>`<option value="${esc(o.v)}"${o.v===kc?' selected':''}>${esc(o.l)}</option>`).join(''):'<option value="">Pick a skill first</option>'; ks.disabled=!O.length;
+  const o=pgNarPick(), db=(SKILLDB[sk.value]||{}).concs||{}, names=Object.keys(db);
+  $('pgNarList').innerHTML=o&&o.part==='conc'?names.map(k=>`<option value="${esc(k)}"></option>`).join(''):'';
+  const hint=o&&o.part==='spec'?(o.under&&typeof db[o.under]==='string'&&db[o.under]?db[o.under]:'A specific weapon, technique or item'):'';
+  $('pgNarName').placeholder=!o?'Pick a skill first':o.part==='conc'?(names.length?'e.g. '+names[0]:'Name the concentration'):hint;
+  const b=$('pgNarBuy'); if(!o){b.textContent='Add'; b.disabled=true; return;} const to=o.base+1, c=Math.ceil(o.mult*to); b.disabled=false; b.textContent=`Add at ${to} · ${c} Karma`;}
+function pgNarBuy(){const s=S.skills.find(x=>x.name&&x.name===$('pgNarSkill').value), o=pgNarPick(), n=$('pgNarName').value.trim();
+  if(!s||!o){PG.msg='Pick the skill to narrow first.'; pgDraw(); return;}
+  const kind=o.part==='conc'?'concentration':'specialization';
+  if(!n){PG.msg=`Name the ${kind} first.`; pgDraw(); $('pgNarName').focus(); return;}
+  if(skillParts(s).some(p=>p.label.toLowerCase()===n.toLowerCase())){PG.msg=`${s.name} already has ${n}.`; pgDraw(); return;}
+  const to=o.base+1, c=Math.ceil(o.mult*to); if(karmaShort(c)) return;
+  pgBuy({label:`${n}, a new ${kind} of ${o.under||s.name}, at ${to}`,cost:c,entry:{kind:'skill',skill:s.name,part:o.part,label:n,to,under:o.under||undefined,isNew:true}},false);
+  $('pgNarName').value=''; pgNarDraw();}
+
 // ---------- buying and taking back ----------
 function pgBuy(x,gm,note){S.adv=S.adv||[]; const e=Object.assign({t:Date.now(),d:pgDate(),cost:x.cost,desc:pgDesc(x)},x.entry); if(gm){e.gm=true; if(note) e.note=note;}
   if(x.entry.kind==='spellF'){const sp=S.powers.find(p=>p.name===x.entry.name); if(sp) sp.cost=x.entry.to;}
@@ -88,13 +114,13 @@ function pgDraw(){const wrap=$('b2prog'); const tb=document.querySelector('#b2ta
   {const rows=[];
    S.skills.filter(s=>s.name).forEach(s=>{skillParts(s).forEach(pt=>{const x=T.find(t=>t.id===`sk:${s.name}:${pt.part}:${pt.label}`); if(!x) return; const nm=pt.part==='gen'?esc(s.name):`${esc(s.name)} <span class="note">${pt.part==='conc'?'concentration':'specialization'}:</span> ${esc(pt.label)}`;
      const fx=pgSkillFx(s,pt,x), lo=pgLast(e=>e.kind==='skill'&&e.skill===s.name&&e.part===pt.part&&e.label===pt.label);
-     rows.push(pgRow(`<td><b>${nm}</b>${fx?`<small class="afx">Raising it: ${fx}</small>`:''}</td><td class="n big" data-l="Rating">${pt.r}</td>`,3,{x,upLab:`Raise to ${pt.r+1}`,why:pgShortWhy(x.cost).trim(),yes:'Spend anyway',chip:x.cost>av?'Not enough Karma':'',lo,loLab:`Lower to ${pt.r-1}`}));});});
+     rows.push(pgRow(`<td><b>${nm}</b>${fx?`<small class="afx">Raising it: ${fx}</small>`:''}</td><td class="n big" data-l="Rating">${pt.r}</td>`,3,{x,upLab:`Raise to ${pt.r+1}`,why:pgShortWhy(x.cost).trim(),yes:'Spend anyway',chip:x.cost>av?'Not enough Karma':'',lo,loLab:lo>=0&&S.adv[lo].isNew?'Take it back':`Lower to ${pt.r-1}`}));});});
    Object.entries(advSkills()).forEach(([n,r])=>{const x=T.find(t=>t.id==='ns:'+n); const lo=pgLast(e=>(e.kind==='newskill')&&e.label===n);
      rows.push(pgRow(`<td><b>${esc(n)}</b><small class="afx">Learned with Karma</small></td><td class="n big" data-l="Rating">${r}</td>`,3,{x,upLab:`Raise to ${r+1}`,why:x?pgShortWhy(x.cost).trim():'',yes:'Spend anyway',chip:x&&x.cost>av?'Not enough Karma':'',lo,loLab:r>1?`Lower to ${r-1}`:'Forget it'}));});
    (S.langs||[]).forEach((L,i)=>{if(!L.name) return; const x=T.find(t=>t.id==='lang:'+i); const lo=pgLast(e=>(e.kind==='lang'&&+e.idx===i)||(e.kind==='newlang'&&e.lid&&e.lid===L.lid));
      const loLab=lo>=0&&S.adv[lo].kind==='newlang'?'Forget it':`Lower to ${(+L.rating||0)-1}`;
      rows.push(pgRow(`<td><b>${esc(L.name)}</b><small class="afx">Language${L.karma?', learned with Karma':''}</small></td><td class="n big" data-l="Rating">${+L.rating||0}</td>`,3,{x,upLab:`Raise to ${(+L.rating||0)+1}`,why:x?pgShortWhy(x.cost).trim():'',yes:'Spend anyway',chip:x&&x.cost>av?'Not enough Karma':'',lo,loLab}));});
-   $('pgSkillBody').innerHTML=rows.join('')||'<tr><td colspan="3" class="note">No skills on the sheet yet.</td></tr>';}
+   $('pgSkillBody').innerHTML=rows.join('')||'<tr><td colspan="3" class="note">No skills on the sheet yet.</td></tr>'; pgNarDraw();}
   // spells and foci
   {const card=$('pg-magic'), foci=S.gear.filter(g=>canBondFocus(g)); card.hidden=!isMagician()&&!foci.length; const rows=[];
    if(isMagician()) S.powers.filter(p=>p.name).forEach(p=>{const f=+p.cost||1; if(f>=12&&pgLast(e=>(e.kind==='spellF'&&e.name===p.name)||(e.kind==='spell'&&e.lid&&e.lid===p.lid))<0) return;
@@ -131,6 +157,7 @@ function pgMount(){const lay=document.querySelector('.layout'), src=$('sec-prog'
   // #menus in the address keeps the old Pick anything to raise menu on screen, for the older checks that spend through it
   const lg=$('pgLegacy'); if(lg) lg.hidden=!/(^#|,)menus\b/.test(location.hash);
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button'); if(b&&!b.closest('.pgshort')) PGLAST=b;},true);
+  {const sk=$('pgNarSkill'), ks=$('pgNarKind'), bb=$('pgNarBuy'); if(sk) sk.onchange=()=>{$('pgNarKind').value=''; pgNarDraw();}; if(ks) ks.onchange=pgNarDraw; if(bb) bb.onclick=pgNarBuy;}
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pgup],[data-pgdown],[data-pgyes],[data-pgno],[data-pggo],[data-pgshortyes],[data-pgshortno],[data-pgnav]'); if(!t) return;
     if(t.dataset.pgnav){e.preventDefault(); const c=$(t.dataset.pgnav); if(c){c.scrollIntoView({block:'start'}); const h=c.querySelector('h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}} return;}
     if(t.dataset.pggo!==undefined){PG.go=t.dataset.pggo?'pg-'+t.dataset.pggo:''; pgTab('prog'); return;}
