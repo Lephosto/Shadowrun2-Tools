@@ -24,10 +24,12 @@ const mkMode=()=>SH.to==='market'&&!!window.SR2MK;
 const mkCbNote=()=>`<div class="shp-buy"><span class="note">Cyberlimbs and their parts go into the cyber body: on the Build tab, Gear › Body Augment Shop, paid at list price.</span></div>`;
 function mkBuyHTML(k,it,r,c,e,lo,hi){if(cbPlanned(k)) return mkCbNote();
   return `<div class="shp-buy">`+(it.r?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
-    gradeHTML(it)+cultHTML(it)+`<span class="shp-pr">List ${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
+    gradeHTML(it)+cultHTML(it)+(k==='ammo:Spare Clip'&&typeof forOptsHTML==='function'?`<label for="shopFor">For<select id="shopFor" data-shopfor="${H(k)}">${forOptsHTML(k,shopForDef(k)).replace('>Not set<','>Pick a gun…<')}</select></label>`:'')+`<span class="shp-pr">List ${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
     `<span class="note shp-mk">${H(SR2MK.avLine(k,r))}</span>`+
     `<button type="button" class="primary" data-shopmk="${H(k)}">Put it on the shopping list</button>`+(SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`;}
 function mkPut(k){const it=GEARDB[k]; if(!it||!window.SR2MK) return; const rs=$('shopRate'), x={key:k,qty:1};
+  if(k==='ammo:Spare Clip'&&!shopForDef(k)){SH.msg='Pick the gun this clip is for first (For): a clip only fits its own model (core p. 241). You can change it later on the Gear row.'; draw(); const f=$('shopFor'); if(f) f.focus({preventScroll:true}); return;}
+  if(k==='ammo:Spare Clip') x.forKey=shopForDef(k);
   if(it.r) x.r=rs?+rs.value:it.r[0]; if(gradeOK(it)&&SH.grade&&SH.grade!=='std') x.grade=SH.grade; if(cultOK(it)&&SH.cult) x.cultured=true;
   const n=SR2MK.addItems([x],'from the shop'); const L=SR2MK.mk().cart.length;
   SH.msg=n?`${it.n} is on the Marketplace list (${L} line${L===1?'':'s'}).${mkMode()?' Close the shop to roll for it.':' Roll for it on the Marketplace tab.'}`:'Not added.';
@@ -588,7 +590,7 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     gradeHTML(it)+cultHTML(it)+
     // ammo and spare clips say what they're for before Add (2026-11-30): a class of gun for rounds, a gun model for clips (core p. 241)
     (typeof FOCUS_TO!=='undefined'&&FOCUS_TO[k]?`<label for="shopBond">Bonded to<select id="shopBond" data-shopbond="${H(k)}"><option value="">Name it later</option>${focusToOptsHTML(k,(SH.bondv||{})[k]||'')}</select></label>`:'')+
-    (typeof forGunItem==='function'&&forGunItem(k)&&typeof forOptsHTML==='function'?`<label for="shopFor">For<select id="shopFor" data-shopfor="${H(k)}">${forOptsHTML(k,shopForDef(k))}</select></label>`:'')+
+    (typeof forGunItem==='function'&&forGunItem(k)&&typeof forOptsHTML==='function'?`<label for="shopFor">For<select id="shopFor" data-shopfor="${H(k)}">${k==='ammo:Spare Clip'?forOptsHTML(k,shopForDef(k)).replace('>Not set<','>Pick a gun…<'):forOptsHTML(k,shopForDef(k))}</select></label>`:'')+
     `<span class="shp-pr">${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
     (MODE==='B'&&build&&owned(k)?`<button type="button" class="ghost" data-shopwork="${H(k)}">Build out the one you own</button>`:'')+
     (creating()&&left()!=null&&c>left()?`<span class="sgwarn">That's ${fmtY(c-left())} more than you have left (${fmtY(Math.max(0,left()))}). You can still add it, but the Checklist will show Resources overspent until you free up the money.</span>`:'')+
@@ -664,6 +666,7 @@ function suggHTML(L){if(!SH.sugg) return ''; const narrowed=!!SH.q||(SH.kf[SH.se
   return `<div class="shp-sugg" role="note"><span>Suggested for <b>${H(SH.sugg)}</b>: ${L.length} of ${tot} in ${H(sn)}. There's more to choose from.</span><button type="button" class="ghost" data-shopsuggall>Show everything in ${H(sn)}</button></div>`;}
 function shopForDef(k){SH.forv=SH.forv||{}; if(SH.forv[k]!=null) return SH.forv[k]; const O=forOpts(k); return O.mine.length===1?O.mine[0][0]:'';}
 function add(k,o){o=o||{}; const it=GEARDB[k]; if(!it) return; const cat=k.split(':')[0];
+  if(k==='ammo:Spare Clip'&&!shopForDef(k)){SH.msg='Pick the gun this clip is for first (For): a clip only fits its own model (core p. 241). You can change it later on the Gear row.'; draw(); const f=$('shopFor'); if(f) f.focus({preventScroll:true}); return;}
   if(typeof forGunItem==='function'&&forGunItem(k)){const v=shopForDef(k); window.ADDLINK=v?{[k==='ammo:Spare Clip'?'forKey':'forCls']:v}:null;}
   if(typeof FOCUS_TO!=='undefined'&&FOCUS_TO[k]&&(SH.bondv||{})[k]) window.ADDLINK={bondTo:SH.bondv[k]};
   $('gCat').value=cat; fillGearItems(); $('gItem').value=k; gearRateReset(); gearWarn(''); gearPreview();

@@ -343,3 +343,62 @@ body.b2af #b2afBooks{display:block}
 .layout .card .b2h h3{font-size:var(--t-md)}
 #swTbl th{font-size:var(--t-xs)}
 @media (max-width:40em){#appRoot details>summary{min-height:44px;padding-block:12px;line-height:20px;box-sizing:border-box}}
+
+/* the Sheet's Carried tonight card: folds in two fixed columns, Weapons on the right */
+.b2car{grid-column:1/-1}
+.b2cc{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px;align-items:start;padding:0 12px 8px}
+@media (min-width:52em){.b2cc.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.b2cf{border-bottom:1px solid var(--line)}
+.b2cf>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:var(--tap);padding:8px 0;cursor:pointer;list-style:none;font-size:var(--t-sm);font-weight:600}
+.b2co{display:block;color:var(--muted)}
+.b2cf>summary::-webkit-details-marker{display:none}
+.b2cf>summary::before{content:"›";color:var(--brand);margin-right:8px;transition:transform .15s}
+.b2cf[open]>summary::before{transform:rotate(90deg)}
+.b2cf>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.b2cft{flex:1;min-width:0}
+.b2cf>summary b{font-family:var(--f-mono);font-size:var(--t-xs);font-weight:500;color:var(--muted);white-space:nowrap}
+.b2cpv{font-style:normal;font-weight:400;font-size:var(--t-xs);color:var(--muted)}
+.b2cf[open] .b2cpv{display:none}
+.b2cf .b2r{padding:4px 0;font-size:var(--t-sm)}
+.b2cf .b2r:first-of-type{border-top:1px solid var(--line)}
+.b2cf .b2r.has{padding-bottom:0}
+.b2cf .b2r b{font-weight:500;white-space:nowrap}
+.b2cg{break-inside:avoid}
+.b2cs{display:flex;gap:8px;font-size:var(--t-xs);color:var(--muted);padding:0 0 2px 12px}
+.b2cs.last{padding-bottom:4px}
+.b2ck{flex:none;min-width:6.5em}
+.b2cv{min-width:0;font-family:var(--f-mono);color:var(--ink)}
+.b2cv i{font-family:var(--f-body);color:var(--muted)}
+.b2nw{white-space:nowrap}
+.b2nw.mt,.b2cmt,.b2r.b2cmt{color:var(--muted)}
+.b2cld{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--brand);background:var(--brand-soft);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.b2cld.mt{color:var(--muted);background:var(--panel-2)}
+@media (prefers-reduced-motion:reduce){.b2cf>summary::before{transition:none}}
+@media (max-width:51.99em){.b2cc>div{display:contents}.b2cf{order:3}.b2cf[data-carf="worn"]{order:1}.b2cf[data-carf="weap"]{order:2}}
+
+/* Drones tab: a card per drone */
+.b2dbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:8px 12px;margin:0 12px 8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel-2);font-size:var(--t-sm)}
+.b2drones .b2ctl{align-items:end}
+.b2trk{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:var(--t-sm);min-height:var(--tap)}
+.b2dn{border:1px solid var(--line);border-radius:var(--radius);margin:0 12px 8px;background:var(--panel)}
+.b2dnh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;min-height:var(--tap);padding:8px 12px;background:transparent;border:0;border-radius:var(--radius);text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.b2dnh::before{content:"›";color:var(--brand);transition:transform .15s}
+.b2dn.open .b2dnh::before{transform:rotate(90deg)}
+.b2dnh:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.b2dnn{font-weight:600;flex:1;min-width:8em}
+.b2dnm{font-family:var(--f-mono);font-size:var(--t-xs);border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap}
+.b2dnm.j{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.b2dni{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
+.b2dnb{display:grid;gap:8px;padding:0 12px 12px}
+.b2dsts{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:4px}
+.b2dst{display:grid;border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.b2dst span{font-size:var(--t-xs);color:var(--muted)}
+.b2dst b{font-family:var(--f-mono);font-weight:500;font-size:var(--t-sm)}
+.b2dmon{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.b2dr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-size:var(--t-sm)}
+.b2dr>span:first-child{flex:1;min-width:12em}
+.b2dr small{display:block;color:var(--muted);font-size:var(--t-xs)}
+.b2seg{display:inline-flex}
+.b2seg button{border-radius:0}.b2seg button:first-child{border-radius:4px 0 0 4px}.b2seg button:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+.b2seg button[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+@media (prefers-reduced-motion:reduce){.b2dnh::before{transition:none}}

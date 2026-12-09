@@ -19,12 +19,12 @@ function pgDesc(x){return x.label.replace(/(→ \d+).*$/,'$1');}
 
 // ---------- what each raise changes (layout rule 5), numbers from the Builder's own sheet ----------
 function pgAttrFx(k,x){
-  const read=()=>{const T=sheetStats(); return {b:augAttr('body'),ov:natBody(),s:augAttr('str'),w:augAttr('wil'),rc:T.reaction,cp:T.cpool};};
+  const read=()=>{const T=sheetStats(); return {b:augAttr('body'),ov:natBody(),s:augAttr('str'),w:augAttr('wil'),rc:T.reaction,cp:T.cpool+((T.ar||{}).poolPenalty||0)};};
   const a=read(), b=pgAfter(x.entry,read), L=[];
   const ch=(f,name,unit,pg)=>{if(a[f]!==b[f]) L.push(`${name} ${a[f]} → <b>${b[f]}</b>${unit} (${pg})`);};
   if(k==='body'){ch('b','damage resistance',' dice','p. 91'); ch('ov','overflow',' boxes','p. 111');}
   ch('rc','Reaction','','p. 42'); ch('cp','Combat Pool','','p. 84');
-  if(k==='str'&&a.s!==b.s) L.push(`unarmed damage ${a.s}M → <b>${b.s}M</b> Stun (p. 101)`);
+  if(k==='str'&&a.s!==b.s){const kh=adeptOn()?S.powers.find(p=>p.type==='killing'):null, lv=kh?(kh.level||'M'):'M'; L.push(kh?`unarmed damage ${a.s}${lv} → <b>${b.s}${lv}</b> with Killing Hands (p. 126)`:`unarmed damage ${a.s}M → <b>${b.s}M</b> Stun (p. 101)`);}
   if(k==='wil'&&isMagician()) ch('w','Drain resistance',' dice','p. 128');
   return L.join(' · ');}
 function pgSkillFx(s,pt,x){const cat=(SKILLDB[s.name]||{}).cat;
@@ -109,7 +109,7 @@ function pgDraw(){const wrap=$('b2prog'); const tb=document.querySelector('#b2ta
     if(far) why+=' It is also past 1.5 × the maximum, which the book asks GMs to discourage.'; if(x) why=(why+pgShortWhy(x.cost)).trim();
     const fx=x?pgAttrFx(k,x):'', lo=pgLast(e=>e.kind==='attr'&&e.key===k);
     return pgRow(`<td><b>${l}</b>${fx?`<small class="afx">Raising it: ${fx}</small>`:''}</td><td class="n big" data-l="Rating">${a>n?`${a} <span class="note">(natural ${n})</span>`:n}</td><td class="n" data-l="Racial max">${mx}</td>`,4,
-      {x, upLab:`Raise to ${to}`, why, chip:far?'Past 1.5 × racial max':over?'Above racial max':short?'Not enough Karma':'', lo, loLab:`Lower to ${n-1}`});}).join('');
+      {x, upLab:`Raise to ${to}`, why, chip:far?'Raise goes past 1.5 × racial max':over?'Raise goes past racial max':short?'Not enough Karma':'', lo, loLab:`Lower to ${n-1}`});}).join('');
   // skills, skills learned with Karma, languages
   {const rows=[];
    S.skills.filter(s=>s.name).forEach(s=>{skillParts(s).forEach(pt=>{const x=T.find(t=>t.id===`sk:${s.name}:${pt.part}:${pt.label}`); if(!x) return; const nm=pt.part==='gen'?esc(s.name):`${esc(s.name)} <span class="note">${pt.part==='conc'?'concentration':'specialization'}:</span> ${esc(pt.label)}`;

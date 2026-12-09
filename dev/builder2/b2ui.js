@@ -108,7 +108,11 @@ function chipsHTML(){const L=chipLines(); if(!L.length) return ''; const R=chipR
      ${why?`<span class="note">${E(why.charAt(0).toUpperCase()+why.slice(1))}.</span>`:''}</div>`;}).join('')}</div>
    <p class="note">While a chip is slotted, rolls for its skill use the chip’s rating only; your own rating, adept Improved Ability included, is set aside. ActiveSofts bring no Dice Pools: no Combat Pool on attacks with that skill, no Hacking Pool with a Computer chip, no Control Pool with a vehicle chip (core p. 248). Slotting or pulling a chip is a Simple Action (core p. 82). KnowSofts and LinguaSofts need only a chipjack, or headware memory plus a datasoft link.</p></section>`;}
 // Initiative: physical, or one of the Matrix modes (core p. 178; VR2 decks use their own boosts)
-function iniModes(T){const mx=T&&T.mx; if(!mx||typeof mxIniModes!=='function') return []; if(!(mx.hasDeck||mx.vr2||bestRating(/^computer/i)>0)) return []; return mxIniModes(mx);}
+// Rigging (core p. 104, 249): only the vehicle control rig helps, +2 Reaction and +1D6 a level; one total however many vehicles, worked
+// out for the one in the worst shape (core p. 106), so the worst vehicle damage modifier comes off Reaction (core p. 109)
+function rigIni(){const vcr=gearLevel('body:Vehicle Control Rig'); if(!vcr) return null; const base=Math.floor((attrNow('quick')+attrNow('int'))/2), dm=S.gear.filter(g=>isVehG(g)&&GEARDB[g.key]).reduce((m,g)=>Math.max(m,VDMT(Math.min(10,+g.vdmg||0))),0);
+  return {id:'rig',rig:true,l:'Rigging: jacked into a vehicle or a remote control deck',base,vcr,dm,r:Math.max(0,base+2*vcr-dm),d:1+vcr,pg:'core p. 104, 249'};}
+function iniModes(T){const out=[], rg=rigIni(); if(rg) out.push(rg); const mx=T&&T.mx; if(!mx||typeof mxIniModes!=='function') return out; if(!(mx.hasDeck||mx.vr2||bestRating(/^computer/i)>0)) return out; return out.concat(mxIniModes(mx));}
 function iniNow(T){const m=iniModes(T).find(x=>x.id===B.inim); return m?{r:m.r,d:m.d,m}:{r:T.reaction,d:T.dice,m:null};}
 // ---------- What you're wearing (core p. 242; SSC p. 39, 40, 70) ----------
 // Pick one body armor, one helmet and one shield from what the runner carries; the rest stay owned but not worn (g.off).
@@ -293,6 +297,50 @@ const GRP={on:'Carried',off:'Not on you: stashed or in a vehicle',base:'Basic at
 // ---------- Game night ----------
 // ---------- Game night › Sheet (2026-12-04; rulings T-23): the runner, read-only, as the numbers stand tonight ----------
 // Custom modifiers are in (amber); the base value shows small where it differs. Nothing here changes the runner.
+// The Sheet's Carried tonight card (the player, 2026-12-07): groups that fold (Worn and Weapons start open), a closed fold says what's in
+// it, Weapons keep the right column and everything else the left. Under each gun: what's loaded on its own row, then its clips by what
+// they hold (empties first) and the loose rounds left for its class (core p. 241). Read-only: nothing here is tapped but the folds.
+const CARF={worn:true,weap:true};
+document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.dataset&&d.dataset.carf) CARF[d.dataset.carf]=d.open;},true);
+function carriedHTML(T,G){const nm=g=>(GEARDB[g.key]||{}).n||g.name||'item', qn=g=>+g.qty||1, cat=g=>String(g.key||'').split(':')[0];
+  const mine=G.map(x=>x[0]).filter(g=>!g.at&&!(+g.ess>0||+g.bi>0)&&!(typeof isVehG==='function'&&isVehG(g)));
+  const r=(k,v,cls)=>`<div class="b2r${cls?' '+cls:''}"><span>${k}</span><b>${E(String(v))}</b></div>`;
+  const sub=(k,L,last)=>`<div class="b2cs${last?' last':''}">${k?`<span class="b2ck">${E(k)}</span>`:''}<span class="b2cv">${L.join(' · ')}</span></div>`;
+  const nw=(t,cls)=>`<span class="b2nw${cls?' '+cls:''}">${E(t)}</span>`;
+  const fold=(id,t,cnt,body,pv)=>body?`<details class="b2cf" data-carf="${id}"${CARF[id]?' open':''}><summary><span class="b2cft">${E(t)}${pv&&pv.length?`<i class="b2cpv"> · ${E(pv.slice(0,4).join(', ')+(pv.length>4?', +'+(pv.length-4):''))}</i>`:''}</span><b>${E(String(cnt))}</b></summary>${body}</details>`:'';
+  // worn armor, from the same parts the Wearing block adds up
+  const ar=T.ar, hopt=mine.filter(g=>/^armor:Helmet option: /.test(g.key||'')), isArm=g=>!!ASTAT[g.key];
+  const hG=ar.helmG||ar.saG, hoptN=[...new Set([...((hG&&hG.hb&&hG.hb.opts)||[]).map(o=>(GEARDB[o.id]||{}).n||''),...hopt.map(nm)].filter(Boolean).map(n=>n.replace(/^Helmet option: /,'')))];
+  const wornB=(ar.parts||[]).map(p=>{const pl=p.k==='body'?'':'+'; let o=r(E(p.l),`${pl}${p.b} / ${pl}${p.i}`);
+    if(p.k==='helmet'&&hoptN.length) o+=`<div class="b2cs last b2co">${E(hoptN.join(' · '))}</div>`; return o;}).join('');
+  const notW=mine.filter(g=>isArm(g)&&g.off);
+  // weapons
+  const fg=feedGuns().filter(x=>carried(x.g)), cls1={}, mod1={}, used=new Set();
+  const isAmmo=g=>forGunItem(g.key), ammoRows=mine.filter(g=>isAmmo(g)&&g.key!=='ammo:Spare Clip'&&GEARDB[g.key]);
+  const weap=mine.filter(g=>(WSTAT[g.key]||MSTAT[g.key])&&!isAmmo(g)&&cat(g)!=='boom'&&!isArm(g));
+  const wB=weap.map(g=>{const ws=WSTAT[g.key], ms=MSTAT[g.key], f=fg.find(x=>x.g===g), at=f&&(S.ammoT||{})[f.gid];
+    if(!f||!at) return `<div class="b2cg">${r(E(nm(g))+(qn(g)>1?' ×'+qn(g):''),ws?String(ws[4]||'')+(ws[3]?' · '+ws[3]:''):String(strDmg(ms[2],augAttr('str'))||''))}</div>`;
+    const sp=feedSpec(g.key), c=gunCls(g), ld=at.in.n?`${AMSHORT(at.in.t)} ${at.in.n}${sp.cap!=null?'/'+sp.cap:''}`:'Empty';
+    let o=r(`${E(f.label)} <span class="b2cld${at.in.n?'':' mt'}">${E(ld)}</span>`,String(ws[4]||'')+(ws[3]?' · '+ws[3]:''),'has');
+    if(sp.clip&&at.clips.length){o+=mod1[g.key]?sub('Clips',[`<i>same clips as the ${E(mod1[g.key])}</i>`]):sub('Clips',clipStacks(at,sp.cap).map(s=>s.part?nw(`${AMSHORT(s.t)} ${s.part}/${sp.cap}`):nw(`${s.t?AMSHORT(s.t):'Empty'} ×${s.n}`,s.t?'':'mt'))); mod1[g.key]=mod1[g.key]||f.label;}
+    const rows=ammoRows.filter(x=>x.forCls===c&&amLeft(x)>0); rows.forEach(x=>used.add(x)); const by=new Map(); rows.forEach(x=>by.set(x.key,(by.get(x.key)||0)+amLeft(x)));
+    o+=sub('Loose rounds',cls1[c]?[`<i>same stock as the ${E(cls1[c])}</i>`]:by.size?[...by].map(([k,n])=>nw(`${AMSHORT(k)} ×${n}`)):[`<i>none left loose</i>`],true); cls1[c]=cls1[c]||f.label;
+    return `<div class="b2cg">${o}</div>`;}).join('');
+  const un=attacks().find(a=>a.id==='unarmed'), unB=un?`<div class="b2cg">${r(E(un.n),un.dmg||'')}</div>`:'';
+  // ammo no carried gun is set up for: a class nothing here has, or no class set yet
+  const lost=ammoRows.filter(x=>!used.has(x)&&amLeft(x)>0), lostBy=new Map(); lost.forEach(x=>{const k=x.forCls?clsName(x.forCls):'No class set'; (lostBy.get(k)||lostBy.set(k,new Map()).get(k)).set(x.key,((lostBy.get(k).get(x.key))||0)+amLeft(x));});
+  const loseClip=mine.filter(g=>g.key==='ammo:Spare Clip'&&!(g.forKey&&fg.some(x=>x.g.key===g.forKey))&&!(!g.forKey&&new Set(fg.filter(x=>feedSpec(x.g.key).clip).map(x=>x.g.key)).size===1)).reduce((a,g)=>a+qn(g),0);
+  const lostB=(lostBy.size||loseClip)?`<div class="b2cg">${r('<span class="b2cmt">Ammo and clips not set to a gun here</span>','','has')}${[...lostBy].map(([k,M],i,A)=>sub(k.charAt(0).toUpperCase()+k.slice(1),[...M].map(([t,n])=>nw(`${AMSHORT(t)} ×${n}`)),i===A.length-1&&!loseClip)).join('')}${loseClip?sub('Clips, no gun',[nw('×'+loseClip)],true):''}</div>`:'';
+  // the rest, by kind
+  const rest=mine.filter(g=>!isArm(g)&&!weap.includes(g)&&!isAmmo(g)&&!hopt.includes(g)), kind=g=>cat(g)==='med'?'med':cat(g)==='boom'?'boom':'other';
+  const grp=k=>rest.filter(g=>kind(g)===k), rowsOf=L=>L.map(g=>r(E(nm(g)+(g.r&&!/\(Rating/.test(nm(g))?' (Rating '+g.r+')':'')),qn(g)>1?'×'+qn(g):'')).join(''), pvOf=L=>L.map(g=>nm(g).replace(/ \(.*\)$/,'')+(qn(g)>1?' ×'+qn(g):''));
+  const left=fold('worn','Worn',`${ar.b} / ${ar.i}`,wornB,(ar.parts||[]).map(p=>p.l))
+    +fold('med','Medical',grp('med').length,rowsOf(grp('med')),pvOf(grp('med')))+fold('boom','Grenades and explosives',grp('boom').length,rowsOf(grp('boom')),pvOf(grp('boom')))
+    +fold('other','Everything else',grp('other').length,rowsOf(grp('other')),pvOf(grp('other')))
+    +fold('notw','Not worn',notW.length,notW.map(g=>r(E(nm(g)),`${ASTAT[g.key][0]} / ${ASTAT[g.key][1]}`,'b2cmt')).join(''),notW.map(nm));
+  const right=fold('weap','Weapons',weap.length+(un?1:0),wB+unB+lostB,weap.map(nm));
+  if(!left&&!right) return '';
+  return `<div class="b2cc${left&&right?' two':''}">${left?`<div>${left}</div>`:''}${right?`<div>${right}</div>`:''}</div>`;}
 function sheetViewHTML(T){const w=T.wmod.m, I=iniNow(T), cmb=fn=>{const o=CMBASE; CMBASE=true; try{return fn();}finally{CMBASE=o;}};
   const row=(k,v,sub,cls)=>`<div class="b2r"><span>${E(k)}${sub?` <small>${E(sub)}</small>`:''}</span><b class="${cls||''}">${E(String(v))}</b></div>`;
   const pan=(t,h,id)=>h?`<section class="b2pan b2shp"${id?` id="${id}"`:''}><div class="b2h"><h3>${E(t)}</h3></div><div class="b2rows">${h}</div></section>`:'';
@@ -304,18 +352,18 @@ function sheetViewHTML(T){const w=T.wmod.m, I=iniNow(T), cmb=fn=>{const o=CMBASE
     ...(T.mx&&(T.mx.vr2||T.mx.hasDeck)?[row('Hacking Pool',T.mx.pool)]:[]),...T.rows.filter(r=>/^Control Pool/.test(r[0])).map(r=>row(r[0],r[1]))].join('');
   const sk=(S.skills||[]).filter(x=>x&&x.name).map(x=>skillPartsNow(x).filter(p=>p.r).map((p,j)=>row(j?'· '+p.label:p.label,p.r,[j?(p.part==='conc'?'concentration':'specialization'):'',p.chip?'chip':'',p.cm?'CM '+cmSg(p.cm):''].filter(Boolean).join(' · '),p.cm?'b2cmv':'')).join('')).join('')
     +Object.entries(advSkills()).map(([n,r])=>{const c=cmSum('skill',n); return row(n,Math.max(0,r+c),'learned with Karma'+(c?' · CM '+cmSg(c):''),c?'b2cmv':'');}).join('')
-    +row('Native language',nativeLang())+(S.langs||[]).filter(L=>L&&L.name).map(L=>row(L.name,+L.rating||0,'language')).join('');
+    +row(S.natLang||'Native language',nativeLang(),S.natLang?'native language':'')+(S.langs||[]).filter(L=>L&&L.name).map(L=>row(L.name,+L.rating||0,'language')).join('');
   let mag='';
-  if(S.magic==='adept') mag=(S.powers||[]).map(p=>{const P=allPowers()[p.type||'custom']||POWERS.custom, c=powerCost(p); return row(p.type==='custom'?p.name:P.label,c.cost+' PP',P.pg||'');}).join('');
+  if(S.magic==='adept') mag=(S.powers||[]).map(p=>{const P=allPowers()[p.type||'custom']||POWERS.custom, c=powerCost(p); const lv=p.type==='incReflexes'?' +'+(+p.level||1):p.type==='killing'?' ('+(p.level||'M')+')':p.type==='improvedAbility'?': '+(p.skill||'')+' +'+(+p.n||1):p.type==='pain'?' '+(+p.n||1):''; return row((p.type==='custom'?p.name:P.label)+lv,c.cost+' PP',P.pg||'');}).join('');
   else if(isMag) mag=(S.powers||[]).filter(p=>p&&p.name).map(p=>{const sp=spellFind(p.name), F=+p.cost||1; return row(p.name,'Force '+F,sp?[sp.cat,sp.ty==='M'?'mana':'physical','Drain '+drainText(sp,F)].join(' · '):'');}).join('');
   const G=S.gear.map((g,i)=>[g,i]).filter(([g])=>g&&(g.key||g.name)), nm=g=>(GEARDB[g.key]||{}).n||g.name||'item', q=g=>(+g.qty||1)>1?' ×'+(+g.qty||1):'';
   const imp=G.filter(([g])=>(+g.ess>0||+g.bi>0)&&!g.sp).map(([g])=>row(nm(g)+(g.r?' '+g.r:''),+g.bi>0?'BI '+(+(+g.bi).toFixed(3)):'Ess '+(+(+g.ess).toFixed(2)))).join('');
   const veh=G.filter(([g])=>typeof isVehG==='function'&&isVehG(g)).map(([g])=>row(nm(g),g.at?'kept: '+g.at:'with you')).join('');
-  const car=G.filter(([g])=>!g.at&&!(+g.ess>0||+g.bi>0)&&!(typeof isVehG==='function'&&isVehG(g))).map(([g])=>{const ws=WSTAT[g.key], ms=MSTAT[g.key]; return row(nm(g)+q(g),ws?String(ws[4]||''):ms?String(ms[2]||''):'',ws?'damage':ms?'damage':'');}).join('');
+  const car=carriedHTML(T,G);
   const off=G.filter(([g])=>g.at&&!(typeof isVehG==='function'&&isVehG(g))).length;
   const ct=(S.contacts||[]).filter(c=>c&&c.name).map(c=>row(c.name,c.level||'Contact',typeof ctRole==='function'?ctRole(c):(c.role||''))).join('');
   return `<p class="note b2shn">The runner as the numbers stand tonight${cmList().length?', custom modifiers in (amber)':''}. Nothing here changes the sheet: raises are in Progression, gear in the Marketplace and the Workshop.</p>
-   <div class="b2grid b2shg">${pan('Attributes',att)}${pan('Derived',der)}${pan('Pools',pools)}${pan('Skills and languages',sk)}${pan(S.magic==='adept'?'Adept powers':'Spells',mag)}${pan('Carried tonight',car+(off?`<div class="b2r"><span>${off} item${off>1?'s':''} kept elsewhere</span><button type="button" class="ghost" data-b2a="gvgear">Gear and ammo</button></div>`:''))}${pan('Implants',imp)}${pan('Vehicles and drones',veh)}${pan('Contacts',ct)}</div>`;}
+   <div class="b2grid b2shg">${pan('Attributes',att)}${pan('Derived',der)}${pan('Pools',pools)}${pan('Skills and languages',sk)}${pan(S.magic==='adept'?'Adept powers':'Spells',mag)}${(car||off)?`<section class="b2pan b2shp b2car" id="b2car"><div class="b2h"><h3>Carried tonight</h3></div>${car}${off?`<div class="b2rows"><div class="b2r"><span>${off} item${off>1?'s':''} kept elsewhere</span><button type="button" class="ghost" data-b2a="gvgear">Gear and ammo</button></div></div>`:''}</section>`:''}${pan('Implants',imp)}${pan('Vehicles and drones',veh)}${pan('Contacts',ct)}</div>`;}
 function nightHTML(){
   const T=sheetStats(), ar=T.ar, w=T.wmod.m, A=attacks(); if(!A.find(a=>a.id===B.wid)){const by=(B.widBy||{})[S.id]; B.wid=(by&&A.find(a=>a.id===by)?by:(A.find(a=>a.grp==='on'&&a.id!=='unarmed')||A.find(a=>a.id!=='unarmed')||A[0]).id);} const W=A.find(a=>a.id===B.wid);
   const bodyR=augAttr('body')+hasDerm(), isMag=isMagician(), poolName=W.kind==='spell'?'Magic Pool':'Combat Pool';
@@ -359,7 +407,7 @@ function nightHTML(){
     SITS.forEach(([id,lab,opts])=>sitPills(id,lab,opts));
     situ+=step('aim','Take Aim actions (max '+Math.floor((W.skill||0)/2)+')',B.aim||0);
     if(B.aim){rows.push(['Aimed shot',B.aim+' Simple Action'+(B.aim>1?'s':'')+' · core p. 82',SIGN(-B.aim)]); tn-=B.aim; sitAdd('aim '+B.aim,-B.aim);}
-    if(W.gid){const at=(S.ammoT||{})[W.gid]; if(at){const types=amTypes(W.gid); ammoLine=`<div class="b2f b2wide b2ammo"><span class="b2k">Loaded</span><div class="b2am"><b>${at.in.n}${W.cap!=null?'/'+W.cap:''}</b> ${E(at.in.n?AMSHORT(at.in.t):'empty')}${at.clips.length?' · spare clips '+at.clips.map(c=>c.n).join(', '):''}
+    if(W.gid){const at=(S.ammoT||{})[W.gid]; if(at){const types=amTypes(W.gid); ammoLine=`<div class="b2f b2wide b2ammo"><span class="b2k">Loaded</span><div class="b2am"><b>${at.in.n}${W.cap!=null?'/'+W.cap:''}</b> ${E(at.in.n?AMSHORT(at.in.t):'empty')}${at.clips.length?' · '+clipStacks(at,W.cap).map(s=>clipStackLab(s,W.cap).toLowerCase()).join(', '):''}
         ${types.length?`<select data-b2="amsel" aria-label="Ammo to load">${types.map(t=>`<option value="${E(t)}" ${t===at.sel?'selected':''}>${E(AMSHORT(t))} (${amPool(W.gid,t)} left)</option>`).join('')}</select><button class="ghost" data-b2a="load">Load</button>`:''}${at.clips.some(c=>c.n>0)?'<button class="ghost" data-b2a="swap">Change clip</button>':''}</div></div>`;
         if(at.in.n<rounds) dmgNote=(dmgNote?dmgNote+' · ':'')+'not enough rounds loaded';}}
   } else if(W.kind==='melee'){
@@ -518,11 +566,12 @@ function nightHTML(){
   const sitN=sitSum.reduce((a,x)=>a+x[1],0), sitLab=sitSum.length?`Situation: ${SIGN(sitN)} (${sitSum.map(x=>x[0]).join(', ')})`:'Situation: none';
   // phone tabs under the vitals line, and the More tests tabs on wider screens (fix8)
   const magN=isMag?'Magic':S.magic==='adept'?'Adept powers':'', magH=(isMag?susHTML()+spiritsHTML():'')+(pw?`<section class="b2pan"><div class="b2h"><h3>${S.magic==='adept'?'Adept powers':'Spells'}</h3></div>${pw}</section>`:''), vehH=vehHTML(), chipH=chipsHTML();
-  const MT=[['skills','Skill checks'],...(chipH?[['chips','Slotted chips']]:[]),...(vehH?[['veh','Vehicle tests']]:[]),...(magH?[['magic',magN]]:[])];
+  const dnH=dronesHTML(T,cbox);
+  const MT=[['skills','Skill checks'],...(chipH?[['chips','Slotted chips']]:[]),...(dnH?[['drones','Drones']]:[]),...(vehH?[['veh','Vehicle tests']]:[]),...(magH?[['magic',magN]]:[])];
   const mt=MT.some(x=>x[0]===B.mt)?B.mt:'skills';
-  const NT=[['atk','Attack'],['hit','Got hit'],['tests','Tests'],...(magH?[['magic',isMag?'Magic':'Powers']]:[]),...(vehH?[['veh','Vehicles']]:[])];
+  const NT=[['atk','Attack'],['hit','Got hit'],['tests','Tests'],...(magH?[['magic',isMag?'Magic':'Powers']]:[]),...(dnH?[['drones','Drones']]:[]),...(vehH?[['veh','Vehicles']]:[])];
   const nt=NT.some(x=>x[0]===B.nt)?B.nt:'atk', ntc=k=>k===nt?' nton':'';
-  const ntCtl={atk:'b2nt-atk',hit:'b2nt-hit',tests:'b2mt-skills'+(chipH?' b2mt-chips':''),magic:'b2mt-magic',veh:'b2mt-veh'};
+  const ntCtl={atk:'b2nt-atk',hit:'b2nt-hit',tests:'b2mt-skills'+(chipH?' b2mt-chips':''),magic:'b2mt-magic',veh:'b2mt-veh',drones:'b2mt-drones'};
   const ntabs=`<div class="b2ntabs" role="tablist" aria-label="Game night">${NT.map(([k,l])=>`<button type="button" role="tab" data-b2a="nt" data-d="${k}" aria-selected="${k===nt}" aria-controls="${ntCtl[k]}">${E(l)}</button>`).join('')}</div>`;
   const mtp=(k,h,ntk,cls)=>`<div class="b2mtp${cls||''}${k===mt?' on':''}${ntk===nt?' nton':''}" id="b2mt-${k}"${MT.length>1?` role="tabpanel" aria-labelledby="b2mtt-${k}"`:''} data-mt="${k}" data-nt="${ntk}">${h}</div>`;
   const vit=(()=>{const tk=tkGet(), mb=n=>Array.from({length:10},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join(''), ph=Math.min(10,S.phys), sn=Math.min(10,S.stun);
@@ -554,9 +603,9 @@ function nightHTML(){
      ${S.phys>10&&S.phys<=10+B10?`<div class="b2dying"><b>Bleeding out.</b> One more box every 10 minutes until someone stabilizes you; past ${10+B10} boxes you’re dead (core p. 111). To stabilize (core p. 115): First Aid, a Biotech test at the Deadly target number (10, “special”) within the first hour, then your own natural Body test against 10 if it fails; a trauma patch gives another natural Body test against 4 + dermal armor. A Heal or Treat spell or a DocWagon crew also works. Karma Pool can reroll your own Body tests.</div>`:''}
      ${dkI&&!dkI.vr2?`<span class="b2k">Persona (Matrix)</span><div class="b2boxes">${Array.from({length:10},(_,j)=>{const v=j+1,on=v<=(S.mxDmg||0); return `<button class="b2box${on?' on':''}" data-b2trk="mxDmg" data-v="${v}" aria-pressed="${on}" aria-label="Persona box ${v}"></button>`;}).join('')}</div>${(S.mxDmg||0)>=10?'<p class="note b2warn">Crashed: the deck dumps you (dump shock, core p. 165, 179). It’s back to full when restarted.</p>':''}`:''}${T.wmod.pain?`<p class="note">Pain Resistance ${T.wmod.pain} is already taken off the wound modifier.</p>`:''}</section>`)}${vp('wear',wearPanelHTML())}${whyP}${vp('ini',`<section class="b2pan b2vini b2why" aria-label="Initiative: how it adds up"><div class="b2h"><h3>Initiative</h3><b class="b2whyb">${iniNow(T).r}${w?' − '+w:''} + ${iniNow(T).d}D6</b></div>
      <div class="b2rows">${whyRows(whyIniRows(T,w),iniNow(T).m?'':'ini')}</div>
-     ${iniModes(T).length?`<label class="b2f b2inim"><span class="b2k">Where</span><select data-b2="inim"><option value="" ${!B.inim?'selected':''}>Physical world: ${T.reaction} + ${T.dice}D6</option>${iniModes(T).map(m=>`<option value="${m.id}" ${B.inim===m.id?'selected':''}>Matrix, ${E(m.l.charAt(0).toLowerCase()+m.l.slice(1))}: ${m.r} + ${m.d}D6</option>`).join('')}</select></label>`:''}
+     ${iniModes(T).length?`<label class="b2f b2inim"><span class="b2k">Where</span><select data-b2="inim"><option value="" ${!B.inim?'selected':''}>Physical world: ${T.reaction} + ${T.dice}D6</option>${iniModes(T).map(m=>`<option value="${m.id}" ${B.inim===m.id?'selected':''}>${m.rig?E(m.l):'Matrix, '+E(m.l.charAt(0).toLowerCase()+m.l.slice(1))}: ${m.r} + ${m.d}D6</option>`).join('')}</select></label>`:''}
      <div class="b2ini"><b>${B.ini==null?'—':Math.max(0,B.ini-w)}</b><span>${B.ini==null?'Roll to see your passes':'Acts on '+(()=>{const o=[];for(let x=Math.max(0,B.ini-w);x>0;x-=10)o.push(x);return o.join(', ')||'—';})()}</span></div>
-     <div class="b2row"><button class="ghost" data-b2a="cini">Copy for Roll20</button></div>${cbox('ini')}<p class="note">Each pass is 10 lower; wounds come off the total (core p. 78).${iniNow(T).m?` In the Matrix, wired reflexes, magic and a VCR add nothing (core p. 178)${iniNow(T).m.id==='kb'?'; keyboard only halves Reaction, rounded down here, and keeps the response-increase dice':''}. Talking with the physical world by voice or screen costs 1D6 of Matrix Initiative under VR2 (p. 120).`:''}</p></section>`,'b2whysh')}</div></div>`;})();
+     <div class="b2row"><button class="ghost" data-b2a="cini">Copy for Roll20</button></div>${trkHTML()}${cbox('ini')}<p class="note">Each pass is 10 lower; wounds come off the total (core p. 78).${iniNow(T).m&&iniNow(T).m.rig?' While rigging, only the vehicle control rig adds to Reaction and Initiative; wired reflexes, magic and the rest add nothing (core p. 104). Your drones act in your Combat Phase, after you (R2 p. 67).':iniNow(T).m?` In the Matrix, wired reflexes, magic and a VCR add nothing (core p. 178)${iniNow(T).m.id==='kb'?'; keyboard only halves Reaction, rounded down here, and keeps the response-increase dice':''}. Talking with the physical world by voice or screen costs 1D6 of Matrix Initiative under VR2 (p. 120).`:''}</p></section>`,'b2whysh')}</div></div>`;})();
   if(B.gv==='sheet') return `${vit}${cmFormHTML()}${gmHitsHTML()}${sheetViewHTML(T)}`;
   return `${vit}${cmFormHTML()}${gmHitsHTML()}<div class="b2top2">
    <section class="b2pan b2atk${ntc('atk')}" id="b2nt-atk" data-nt="atk" aria-label="Attack"><div class="b2h"><h3>Attack</h3><span class="note">pick and roll; what rarely changes between shots sits under Situation</span></div>
@@ -584,7 +633,7 @@ function nightHTML(){
   <div class="b2mtw">${MT.length>1?`<div class="b2mtabs" role="tablist" aria-label="More tests">${MT.map(([k,l])=>`<button type="button" role="tab" id="b2mtt-${k}" data-b2a="mt" data-d="${k}" aria-selected="${k===mt}" aria-controls="b2mt-${k}">${E(l)}</button>`).join('')}</div>`:''}
    ${mtp('skills',`
    <section class="b2pan"><div class="b2h"><h3>Skill checks</h3>${step('sk:tn','Target number',B.sk.tn)}</div>
-     <div class="b2skills">${skl.map(([n,r,ch,sn,cm])=>{const x=ch?0:ia.filter(p=>n===p.skill||n.startsWith(p.skill)).reduce((a,p)=>a+(+p.n||0),0), ct=cmSum('sktn',sn||n); return `<div class="b2r${ch?' b2chipped':''}"><span>${E(n)}${ch?' <span class="b2tag">chip</span>':''}${cm||ct?` <span class="b2tag b2cmtag" title="custom modifier">CM${cm?' '+cmSg(cm)+' dice':''}${ct?' '+cmSg(ct)+' TN':''}</span>`:''}</span><b class="${cm?'b2cmv':''}">${r}${x?'+'+x:''}</b><span class="b2row"><button class="ghost" data-b2k="${E(n)}" data-b2sn="${E(sn||n)}" data-d="${r+x}">Roll</button><button class="ghost" data-b2k="${E(n)}" data-b2sn="${E(sn||n)}" data-d="${r+x}" data-copy="1" aria-label="Copy ${E(n)} for Roll20">Roll20</button></span></div>`;}).join('')||'<p class="note">No skills.</p>'}</div>
+     <div class="b2skills">${skl.map(([n,r,ch,sn,cm])=>{const x=ch?0:ia.filter(p=>(sn||n)===p.skill||n.startsWith(p.skill)).reduce((a,p)=>a+(+p.n||0),0), ct=cmSum('sktn',sn||n); return `<div class="b2r${ch?' b2chipped':''}"><span>${E(n)}${ch?' <span class="b2tag">chip</span>':''}${cm||ct?` <span class="b2tag b2cmtag" title="custom modifier">CM${cm?' '+cmSg(cm)+' dice':''}${ct?' '+cmSg(ct)+' TN':''}</span>`:''}</span><b class="${cm?'b2cmv':''}">${r}${x?'+'+x:''}</b><span class="b2row"><button class="ghost" data-b2k="${E(n)}" data-b2sn="${E(sn||n)}" data-d="${r+x}">Roll</button><button class="ghost" data-b2k="${E(n)}" data-b2sn="${E(sn||n)}" data-d="${r+x}" data-copy="1" aria-label="Copy ${E(n)} for Roll20">Roll20</button></span></div>`;}).join('')||'<p class="note">No skills.</p>'}</div>
      ${(()=>{if(typeof SKILLWEB==='undefined'||typeof swOptions!=='function') return ''; const have=swHave(); const L=SKILLWEB.SKILLS.filter(n=>!have[n]); if(!L.length) return ''; const tgt=L.includes(B.dft)?B.dft:L[0]; const o=swOptions(tgt,B.sk.tn)[0];
        return `<div class="b2ctl b2dft"><label class="b2f"><span class="b2k">Default on a skill you don’t have</span><select data-b2="dft">${L.map(n=>`<option value="${E(n)}" ${n===tgt?'selected':''}>${E(swLabel(n))}</option>`).join('')}</select></label>${o?`<div class="b2f"><span class="b2k">Best route (Skill Web, core p. 66–69)</span><span>${E(o.from)}${o.kind==='attr'?' (attribute)':''}: ${o.dice} dice, TN +${o.tn}</span></div><div class="b2f"><span class="b2k">&nbsp;</span><button class="primary" data-b2a="dfroll">Roll it</button></div>`:'<p class="note">No route: the GM decides.</p>'}</div>`;})()}
      ${(()=>{const L=(S.contacts||[]).filter(c=>c&&c.name); if(!L.length) return ''; const C=L[Math.min(L.length-1,+B.ctc||0)], st=ctStats(C), et=ctEtq(st,C), cur=C.cb==null?(st?st.id:''):C.cb;
@@ -596,6 +645,7 @@ function nightHTML(){
        <p class="note">${st?`${E(C.name)} rolls as ${E(st.n)}${st.guess?' (matched from the role; change it above)':''}: Charisma ${st.cha}, Intelligence ${st.int}. `:''}Your Etiquette roll is how well you ask; the GM sets the target number from the information table. A baseline fee is their Etiquette × your successes × (their Charisma + Intelligence) × 10¥, then Negotiation (core p. 202). “Check around” is the contact’s own Etiquette Test at +2; any success and they report back in 2D6 hours (core p. 202). Buddies help more readily than Contacts.</p>`;})()}
      ${resHTML(B.sk.res,'Wound modifiers'+(susOnly()?' and the +'+susOnly()+' for sustaining':'')+(cmTN()?', and the custom modifier '+cmSg(cmTN()):'')+' are added to the target number for you.')}${cbox('sk')}</section>`,'tests')}
    ${chipH?mtp('chips',chipH,'tests'):''}
+   ${dnH?mtp('drones',dnH,'drones'):''}
    ${vehH?mtp('veh',vehH,'veh'):''}
    ${magH?mtp('magic',magH,'magic',' b2grid'):''}
   </div>`;
@@ -607,6 +657,66 @@ function spiritsHTML(){const L=S.spirits||[], herm=typeof tradOf==='function'?tr
    <div class="b2ctl"><label class="b2f"><span class="b2k">Kind</span><select data-b2="spt">${(herm?[['earth','Earth elemental'],['fire','Fire elemental'],['water','Water elemental'],['air','Air elemental']].filter(([v])=>S.magic!=='elemadept'||!S.element||v===S.element.toLowerCase()):[['nature','Nature spirit']]).map(([v,l])=>`<option value="${v}" ${t===v?'selected':''}>${l}</option>`).join('')}</select></label>${step('spf','Force',B.spf||3)}<div class="b2f"><span class="b2k">&nbsp;</span><button data-b2a="conjure">Conjure (roll)</button></div></div>
    ${B.drainHit&&B.drainHit.what==='conjuring Drain'?`<div class="b2row"><button class="primary" data-b2a="drmark">Mark the conjuring Drain: ${B.drainHit.n} ${B.drainHit.phys?'Physical':'Stun'}</button></div>`:''}${resHTML(B.conjRes,`Conjuring ${bestRating(/^conjuring/i)} dice against the Force; each success is a service, none means no spirit. Then Drain: Charisma ${attrNow('cha')} dice against the Force (core p. 139–140). No Magic Pool.`)}
    <details class="b2more"><summary>Rolled it at the table instead</summary><div class="b2ctl">${step('spsv','Services owed',B.spsv==null?1:B.spsv)}<div class="b2f"><span class="b2k">&nbsp;</span><button class="primary" data-b2a="spadd">Add spirit</button></div></div></details></section>`;}
+// ---------- Drones (the player, 2026-12-08; mockup "Drone Card Mockups", option A) ----------
+// One card per drone on its own tab. Shut: how it's run, what its guns hold and its damage. Open: its numbers, the damage track, its
+// guns (Set up the shot hands the gun to the Attack card), the Comprehension Test for an order (R2 p. 67) and the way to its vehicle tests.
+// Drones in the network act in the rigger's Combat Phase, the rigger first (R2 p. 67), so one Initiative roll covers them all; rolling
+// one for each drone is a table's own rule and is offered as such.
+const isDroneG=g=>{const it=GEARDB[g.key]; if(!it) return false; const R=typeof R2OBJ!=='undefined'?R2OBJ[g.key]:null; return R&&typeof VTYPE!=='undefined'&&VTYPE[R.n]?!!VTYPE[R.n][1]:/\bDrone\b/i.test(it.n);};
+function droneList(){const V=S.gear.filter(g=>isVehG(g)&&GEARDB[g.key]); return V.map((g,vi)=>({g,vi,gi:S.gear.indexOf(g)})).filter(x=>isDroneG(x.g));}
+const DN=()=>B.dn||(B.dn={open:{},jump:null,tn:4,res:{},each:'rig'});
+const trkOn=()=>{try{return localStorage.getItem('sr2-r20trk')==='1';}catch(e){return !!B.trk;}};
+function trkHTML(){return `<label class="b2chk b2trk"><input type="checkbox" id="b2trk" data-b2c="trk" ${trkOn()?'checked':''}> Send Initiative to Roll20’s turn tracker <span class="note">select your token in Roll20 before you paste</span></label>`;}
+function dnNums(g){const R=typeof R2OBJ!=='undefined'?R2OBJ[g.key]:null, VS=typeof VSTAT!=='undefined'?VSTAT[g.key]:null, r=R?Object.assign({},R.r):{};
+  if(R&&g.vb&&g.vb.mods&&g.vb.mods.length&&typeof vbFixG==='function'){try{const vv=vbFixG(g), rc=VB.calc(vv,g.vb); if(rc&&rc.s){['H','Sp','Ac','B','A','Si','P','Se'].forEach(k=>{if(rc.s[k]!=null) r[k]=rc.s[k];});}}catch(e){}}
+  if(!R&&VS){r.B=VS[2]; r.A=VS[3];} return {r,pil:parseInt(r.P,10)||0,sen:parseInt(r.Se,10)||0,r2:!!R};}
+function dnNmp(){let n=0; S.skills.filter(x=>/^computer/i.test(x.name||'')).forEach(x=>skillPartsNow(x).forEach(p=>{if(/non.?matrix/i.test(p.label||'')) n=Math.max(n,+p.r||0);})); return n;}
+function dnIniOf(x){const D=DN(), T=sheetStats(), n=dnNums(x.g); if(D.each==='robot') return {r:2*n.pil,d:Math.min(4,n.pil+1),src:'robot rule: Reaction 2 × Pilot, Pilot + 1 dice (R2 p. 67)'};
+  const rg=rigIni(), w=T.wmod.m; return rg?{r:Math.max(0,rg.r-w),d:rg.d,src:'the rigger’s Initiative'}:{r:Math.max(0,T.reaction-w),d:T.dice,src:'your Initiative'};}
+function dronesHTML(T,cbox){const L=droneList(); if(!L.length) return ''; const D=DN(), vcr=gearLevel('body:Vehicle Control Rig'), A=attacks().filter(a=>a.kind==='drone'), nmp=dnNmp();
+  if(D.jump!=null&&!L.some(x=>x.gi===D.jump)) D.jump=null;
+  const cards=L.map(x=>{const g=x.g, nm=vehName(g), N=dnNums(g), r=N.r, jump=D.jump===x.gi, dmg=Math.max(0,Math.min(10,+g.vdmg||0)), guns=A.filter(a=>a.veh===nm);
+    const gl=guns.length?guns.map(a=>a.n.replace(nm+': ','')).join(', '):'no weapon', open=!!D.open[x.gi];
+    const st=[['Handling',r.H],['Speed',r.Sp],['Accel',r.Ac],['Body',r.B],['Armor',r.A],['Signature',r.Si],['Pilot',r.P],['Sensor',r.Se]].filter(y=>y[1]!=null&&y[1]!=='').map(([k,v])=>`<div class="b2dst"><span>${k}</span><b>${E(String(v))}</b></div>`).join('');
+    const boxes=Array.from({length:10},(_,j)=>{const v=j+1,on=v<=dmg; return `<button type="button" class="b2box${on?' on':''}" data-b2a="dn:dmg" data-d="${x.gi}:${v}" aria-pressed="${on}" aria-label="${E(nm)} damage box ${v}"></button>`;}).join('');
+    const other=D.jump!=null&&!jump, tn=Math.max(2,D.tn+(other?2:0)), cd=N.pil+Math.min(nmp,N.pil), res=D.res[x.gi];
+    const gunRows=guns.map(a=>`<div class="b2dr"><span>${E(a.n.replace(nm+': ',''))} <small>${E(a.dmg)}${a.mode?' · '+E(a.mode):''} · ${jump?'your Gunnery '+a.gun:'Pilot '+a.pil} dice</small></span><button type="button" data-b2a="dn:atk" data-d="${x.gi}:${a.id}">Set up the shot</button></div>`).join('');
+    const body=open?`<div class="b2dnb">${st?`<div class="b2dsts">${st}</div>`:''}
+      <div class="b2dmon"><span class="b2k">Damage</span><div class="b2boxes">${boxes}</div><span class="note">${dmg?`${VDM(dmg)}${dmg<10?`: +${VDMT(dmg)} to its tests`:''} (core p. 109)`:'none marked'}</span></div>
+      ${gunRows||'<p class="note">No weapon mounted. A gun kept on this drone in Stash counts as mounted.</p>'}
+      ${jump?'':`<div class="b2dr"><span>Comprehension Test <small>when you give it an order: Pilot ${N.pil}${Math.min(nmp,N.pil)?' + Non-Matrix Programming '+Math.min(nmp,N.pil):''} dice against the order’s difficulty${other?', +2 while you’re jumped into another drone (R2 p. 66)':''} · R2 p. 67</small></span>
+        <span class="b2step"><button type="button" class="ghost" data-b2a="dn:tn" data-d="-1" aria-label="Lower the order’s difficulty">−</button><b>TN ${tn}</b><button type="button" class="ghost" data-b2a="dn:tn" data-d="1" aria-label="Raise the order’s difficulty">+</button></span>
+        <button type="button" class="primary" data-b2a="dn:comp" data-d="${x.gi}" ${cd?'':'disabled'}>Roll ${cd} dice</button><button type="button" class="ghost" data-b2a="dn:compc" data-d="${x.gi}" ${cd?'':'disabled'}>Copy for Roll20</button></div>`}
+      ${res?resHTML(res):''}
+      <div class="b2dr"><span>Chases, crashes and getting hit <small>Position, Crash and vehicle damage tests for this drone</small></span><button type="button" data-b2a="dn:veh" data-d="${x.vi}">Open its vehicle tests</button></div>
+      <div class="b2dr"><span>Run it <small>${jump?'you control it as if driving it: your skills and Control Pool (R2 p. 66)':'it uses its Pilot in place of your skills, and no dice pools (R2 p. 67)'}</small></span>
+        <span class="b2seg" role="group" aria-label="How ${E(nm)} is run"><button type="button" data-b2a="dn:mode" data-d="${x.gi}:c" aria-pressed="${!jump}">Commanded</button><button type="button" data-b2a="dn:mode" data-d="${x.gi}:j" aria-pressed="${jump}" ${vcr?'':'disabled'}>Jumped in</button></span>
+        <button type="button" class="ghost" data-b2a="dn:ini" data-d="${x.gi}">Its own Initiative for Roll20</button></div>
+      ${vcr?'':'<p class="note">Jumping in needs a vehicle control rig (core p. 104).</p>'}</div>`:'';
+    return `<div class="b2dn${open?' open':''}"><button type="button" class="b2dnh" data-b2a="dn:open" data-d="${x.gi}" aria-expanded="${open}"><span class="b2dnn">${E(nm)}</span><span class="b2dnm${jump?' j':''}">${jump?'Jumped in':'Commanded'}</span><span class="b2dni">${E(gl)} · ${dmg?VDM(dmg):'Unhurt'}</span></button>${body}</div>`;}).join('');
+  return `<section class="b2pan b2drones"><div class="b2h"><h3>Drones</h3><span class="note">R2 p. 62–67</span></div>
+    <div class="b2dbar"><span><b>${L.length} drone${L.length>1?'s':''}</b> · they act in your Combat Phase, after you: one Initiative roll covers them (R2 p. 67; core p. 106)</span>
+      <span class="b2row"><button type="button" class="ghost" data-b2a="dn:iall">Copy Initiative for Roll20</button><button type="button" class="ghost" data-b2a="dn:ieach">One roll for each drone</button></span></div>
+    <div class="b2ctl"><label class="b2f"><span class="b2k">A drone’s own roll uses <small>your table’s rule, not the book’s</small></span><select data-b2="dneach"><option value="rig" ${D.each!=='robot'?'selected':''}>Your Initiative, rolled again for it</option><option value="robot" ${D.each==='robot'?'selected':''}>The robot rule: 2 × Pilot + (Pilot + 1)D6, 4 dice at most (R2 p. 67)</option></select></label>${trkHTML().replace('id="b2trk"','id="b2trk2"')}</div>
+    ${cbox('dn')}${cards}</section>`;}
+function dnAct(a,d){const D=DN(), L=droneList(), [p,q]=String(d||'').split(':'), x=L.find(y=>y.gi===+p), T=sheetStats();
+  if(a==='open'){D.open[+p]=!D.open[+p]; return false;}
+  if(a==='tn'){D.tn=Math.max(2,Math.min(12,D.tn+(+d||0))); return false;}
+  if(a==='mode'&&x){D.jump=q==='j'?x.gi:(D.jump===x.gi?null:D.jump); return false;}
+  if(a==='dmg'&&x){const v=+q, cur=+x.g.vdmg||0; if(cur===v){if(v>1) x.g.vdmg=v-1; else delete x.g.vdmg;} else x.g.vdmg=v; return true;}
+  if(a==='veh'){B.vveh=+d; B.mt='veh'; B.nt='veh'; B.vRes=''; B.vhRes=null; return false;}
+  if(a==='atk'&&x){B.wid=q; B.widBy=B.widBy||{}; B.widBy[S.id]=q; B.dmode=D.jump===x.gi?'rig':'auto'; B.mode='s1'; B.rng=0; B.roll=null; B.spend=0; B.aim=0; B.mount=null; B.nt='atk'; setTimeout(()=>{const e=document.querySelector('#b2nt-atk')||$('b2night'); if(e&&e.scrollIntoView) e.scrollIntoView({block:'start',behavior:'auto'});},0); return false;}
+  if((a==='comp'||a==='compc')&&x){const N=dnNums(x.g), nmp=Math.min(dnNmp(),N.pil), n=N.pil+nmp, other=D.jump!=null&&D.jump!==x.gi, tn=Math.max(2,D.tn+(other?2:0)), nm=vehName(x.g); if(!n) return false;
+    if(a==='comp') D.res[x.gi]=RR(rollN(n,tn),tn,{head:nm+': Comprehension Test',mods:`TN ${tn}: the order’s difficulty ${D.tn}${other?', +2 jumped into another drone':''} · Pilot ${N.pil}${nmp?' + Non-Matrix Programming '+nmp:''}`,tail:'One success and it carries the order out; more successes, more leeway in how it reads it (R2 p. 67).'});
+    else copyOut(`&{template:default} {{name=${nm}: Comprehension Test}} {{Dice=${n} (Pilot ${N.pil}${nmp?' + Non-Matrix Programming '+nmp:''})}} {{Target number=${tn}${other?' (+2 jumped into another drone)':''}}} {{Successes=${r20(n,tn)}}}`,'Comprehension Test','dn');
+    return false;}
+  const trk=trkOn()?' &{tracker}':'';
+  if(a==='ini'&&x){const I=dnIniOf(x), nm=vehName(x.g); copyOut(`&{template:default} {{name=${nm}: Initiative}} {{Initiative=[[${I.r}+${I.d}d6${trk}]]}} {{From=${I.src}}}`,nm+'’s Initiative'+(trk?' (select its token in Roll20 first)':''),'dn'); return false;}
+  if(a==='iall'){const rg=rigIni(), w=T.wmod.m, r=rg?Math.max(0,rg.r-w):Math.max(0,T.reaction-w), dd=rg?rg.d:T.dice;
+    copyOut(`&{template:default} {{name=${who()}: ${rg?'Rigging ':''}Initiative}} {{Initiative=[[${r}+${dd}d6${trk}]]}} {{Drones act after ${who()}, same phase (R2 p. 67)=${L.map(y=>vehName(y.g)+(D.jump===y.gi?' (jumped in)':'')).join(', ')}}}`,'Initiative for you and your drones'+(trk?' (select your token in Roll20 first)':''),'dn'); return false;}
+  if(a==='ieach'){copyOut(`&{template:default} {{name=${who()}’s drones: Initiative}} `+L.map(y=>{const I=dnIniOf(y); return `{{${vehName(y.g)}=[[${I.r}+${I.d}d6]]}}`;}).join(' ')+` {{Note=one roll each is a table rule; by the book they act with ${who()} (R2 p. 67)}}`,'One Initiative roll for each drone','dn'); return false;}
+  return false;}
+// ---------- Vehicle tests ----------
 // vehicle tests (core p. 106-107): Position Test and Crash Test, with Control Pool for riggers
 const VSKILLS=/^(Car|Bike|Hovercraft|Motorboat|Rotor Craft|Sailboat|Vectored Thrust|Winged Plane|Ship|Walker|LTA|Submarine)/i;
 // Vehicle tests: Position, Crash and Escape (core p. 106-107) and the vehicle's own Damage Resistance Test (R2 p. 53, or core
@@ -753,7 +863,8 @@ function whyReactRows(T){const qb=bioAug('quick'), q=attrEff('quick')+qb, ib=bio
   if(sum!==T.reaction) L.push(['Other','',SIGN(T.reaction-sum)]);
   return L;}
 function whyIniRows(T,w){const I=iniNow(T), L=[];
-  if(I.m) L.push(['Matrix · core p. 178','','','h'],[I.m.l,'',`${I.m.r} + ${I.m.d}D6`]);
+  if(I.m&&I.m.rig) L.push(['Rigging · core p. 104, 249','','','h'],['(Quickness + Intelligence) ÷ 2','',String(I.m.base)],['Vehicle control rig '+I.m.vcr,'+2 Reaction, +1D6 a level','+'+2*I.m.vcr],...(I.m.dm?[['Worst vehicle damage','one total for every vehicle · core p. 106, 109','−'+I.m.dm]]:[]),['Rigging Initiative','',`${I.m.r} + ${I.m.d}D6`,'t']);
+  else if(I.m) L.push(['Matrix · core p. 178','','','h'],[I.m.l,'',`${I.m.r} + ${I.m.d}D6`]);
   else {L.push(['Reaction · core p. 45','','','h'],...whyReactRows(T),['Reaction','',String(T.reaction),'t'],['Dice · core p. 78','','','h'],['Base die','','1D6']);
     let d=1; const add=(k,s,n)=>{if(n){L.push([k,s,'+'+n+'D6']); d+=n;}};
     const wr=whyWired(), bo=gearLevel('body:Boosted Reflexes'), sa=gearLevel('bio:Synaptic Accelerator');
@@ -848,7 +959,8 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn='';
   if(a==='cmto'){const d=B._actD||'tn', i=d.indexOf(':'); return cmFormGo(i>0?d.slice(0,i):d,i>0?d.slice(i+1):'');}
   if(a==='anyway'){B.anyway=true; return redraw();}
   if(a==='ini'){const T=sheetStats(), I=iniNow(T); B.ini=I.r+Array.from({length:I.d},d6p).reduce((x,y)=>x+y,0);}
-  else if(a==='cini'){const T=sheetStats(), I=iniNow(T); copyOut(`&{template:default} {{name=${who()}: ${I.m?'Matrix ':''}Initiative}} {{Initiative=[[${I.r-T.wmod.m}+${I.d}d6]]}}`+(I.m?'':cmR20([['ini'],['react'],['attr','quick'],['attr','int']])),'Initiative','ini');}
+  else if(a==='cini'){const T=sheetStats(), I=iniNow(T); copyOut(`&{template:default} {{name=${who()}: ${I.m?(I.m.rig?'Rigging ':'Matrix '):''}Initiative}} {{Initiative=[[${I.r-T.wmod.m}+${I.d}d6${trkOn()?' &{tracker}':''}]]}}`+(I.m?'':cmR20([['ini'],['react'],['attr','quick'],['attr','int']])),'Initiative'+(trkOn()?' (select your token in Roll20 first)':''),'ini');}
+  else if(a.slice(0,3)==='dn:'){if(dnAct(a.slice(3),B._actD)) render(); else redraw(); return;}
   else if(a==='roll'||a==='copy'){
     if(W.kind==='gun'&&W.gid){const at=(S.ammoT||{})[W.gid]; if(at){if(at.in.n<C.rounds){B.warn='Not enough rounds loaded: load or change the clip first.'; return redraw();} ammoAct(W.gid,'fire',C.rounds);}}
     if(W.kind==='gun'||W.kind==='drone') B.fired+=C.rounds;
@@ -1150,6 +1262,7 @@ function mount(){
     if(k){if(setB2(k,t.value)) redraw(); return;}
     if(c==='gh:fl'){B.gh.fl=t.checked;B.gh.roll=null;}
     else if(c==='kvote'){B.kvote=t.checked;}
+    else if(c==='trk'){B.trk=t.checked; try{localStorage.setItem('sr2-r20trk',t.checked?'1':'0');}catch(e){} B.copy=null;}
     else if(c==='keepnat'){S.keepNatEyes=t.checked; sv();}
     else if(n){const f=n.slice(3), v=Math.max(0,Math.round(+t.value||0)); if(f.startsWith('u:')) B.af.use[f.slice(2)]=v; else B.af[f]=v; B.af.saved=''; return afTotals();}
     else if(c==='af:keepSus'){B.af.keepSus=t.checked; return afTotals();}
@@ -1160,7 +1273,7 @@ function setB2(k,v){const t={value:v};
     if(k==='wid'){B.wid=t.value; B.widBy=B.widBy||{}; B.widBy[S.id]=t.value;B.mode='s1';B.rng=0;B.roll=null;B.spend=0;B.aim=0;B.force=0;B.mount=null;}
     else if(k==='mode') B.mode=t.value==='fa'?'f'+(B.faN||3):t.value; else if(k==='dmode'){B.dmode=t.value; B.spend=0;} else if(k==='mount') B.mount=t.value; else if(k==='urb') B.urb=t.value; else if(k==='los') B.los=t.value; else if(k==='spt') B.spt=t.value; else if(k==='susp') B.susp=t.value; else if(k==='hwl'){B.hWl=t.value; B.drainHit=null; B.drainRes=null;} else if(k==='v2sc'){B.v2sc=+t.value; B.roll=null;} else if(k==='v2st'){B.v2st=t.value; B.roll=null;} else if(k==='vsub'){B.vsub=t.value; B.roll=null;} else if(k==='vut'){B.vut=t.value; B.roll=null;} else if(k==='rng') B.rng=+t.value; else if(k==='dmglv') B.dmgLv=t.value; else if(k==='amsel') B.amSel=t.value;
     else if(k&&k.startsWith('sit:')) B.sit[k.slice(4)]=t.value; else if(k&&k.startsWith('msit:')) B.msit[k.slice(5)]=t.value;
-    else if(k==='gh:kind'){B.gh.kind=t.value;B.gh.roll=null;} else if(k==='gh:lvl'){B.gh.lvl=t.value;B.gh.roll=null;} else if(k==='gh:dt'){B.gh.stun=t.value==='s';B.gh.roll=null;} else if(k==='dtgt'){B.dtgt=t.value;B.rng=0;} else if(k==='dft'){B.dft=t.value;} else if(k==='sec'){B.sec=Math.max(0,Math.min(4,+t.value||0)); B.roll=null;} else if(k==='ctc'){B.ctc=+t.value;} else if(k==='inim'){B.inim=t.value; B.ini=null;} else if(k==='ctb'||k==='cte'){const L=(S.contacts||[]).filter(c=>c&&c.name), C=L[Math.min(L.length-1,+B.ctc||0)]; if(C){if(k==='ctb') {C.cb=t.value; delete C.cei;} else C.cei=+t.value; if(typeof save==='function') save();}} else if(k==='vveh'){B.vveh=+t.value;B.vRes='';B.vhRes=null;B.vLast=null;} else if(k==='vint'){B.vint=t.value;} else if(k==='vocs'){B.vocs=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vdist'){B.vdist=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vhl'||k==='vhk'){const H=B.vh||(B.vh={pow:6,lvl:'M',att:1,av:false}); if(k==='vhl') H.lvl=t.value; else H.av=t.value==='av'; B.vhRes=null;} else if(k==='vsk'){B.vsk=+t.value;} else if(k==='vtest'){B.vtest=t.value;B.vRes='';} else if(k==='vter'){B.vter=t.value;}
+    else if(k==='gh:kind'){B.gh.kind=t.value;B.gh.roll=null;} else if(k==='gh:lvl'){B.gh.lvl=t.value;B.gh.roll=null;} else if(k==='gh:dt'){B.gh.stun=t.value==='s';B.gh.roll=null;} else if(k==='dtgt'){B.dtgt=t.value;B.rng=0;} else if(k==='dft'){B.dft=t.value;} else if(k==='sec'){B.sec=Math.max(0,Math.min(4,+t.value||0)); B.roll=null;} else if(k==='ctc'){B.ctc=+t.value;} else if(k==='dneach'){DN().each=t.value==='robot'?'robot':'rig'; B.copy=null;} else if(k==='inim'){B.inim=t.value; B.ini=null;} else if(k==='ctb'||k==='cte'){const L=(S.contacts||[]).filter(c=>c&&c.name), C=L[Math.min(L.length-1,+B.ctc||0)]; if(C){if(k==='ctb') {C.cb=t.value; delete C.cei;} else C.cei=+t.value; if(typeof save==='function') save();}} else if(k==='vveh'){B.vveh=+t.value;B.vRes='';B.vhRes=null;B.vLast=null;} else if(k==='vint'){B.vint=t.value;} else if(k==='vocs'){B.vocs=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vdist'){B.vdist=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vhl'||k==='vhk'){const H=B.vh||(B.vh={pow:6,lvl:'M',att:1,av:false}); if(k==='vhl') H.lvl=t.value; else H.av=t.value==='av'; B.vhRes=null;} else if(k==='vsk'){B.vsk=+t.value;} else if(k==='vtest'){B.vtest=t.value;B.vRes='';} else if(k==='vter'){B.vter=t.value;}
     else return false;
     return true;}
   // the custom modifier form: typing keeps focus; a new kind redraws the form
