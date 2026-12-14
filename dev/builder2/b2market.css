@@ -54,3 +54,5 @@ body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2m
 #b2market .mksel{display:flex;align-items:center;min-width:24px;margin:0}#b2market .mksel input{width:24px;height:24px;margin:0}
 .mkline.off{opacity:.65}.mkown{color:var(--muted);font-size:var(--t-xs)}.mkover{color:var(--bad)}
 .mkitems{margin:4px 0 0;padding-left:16px;font-size:var(--t-sm);color:var(--muted)}
+/* lost or destroyed: the are-you-sure step */
+.mksure{border:2px solid var(--warn);border-radius:var(--radius);padding:12px;margin-top:8px;color:var(--ink);background:var(--panel)}.mksure p{margin:0 0 6px}.mksure .mkitems{color:var(--ink);margin-bottom:6px}.mksure .b2row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.mksure button{min-height:var(--tap)}.mklost>label.b2f{margin-top:8px}

@@ -363,7 +363,7 @@ function sheetViewHTML(T){const w=T.wmod.m, I=iniNow(T), cmb=fn=>{const o=CMBASE
   const off=G.filter(([g])=>g.at&&!(typeof isVehG==='function'&&isVehG(g))).length;
   const ct=(S.contacts||[]).filter(c=>c&&c.name).map(c=>row(c.name,c.level||'Contact',typeof ctRole==='function'?ctRole(c):(c.role||''))).join('');
   return `<p class="note b2shn">The runner as the numbers stand tonight${cmList().length?', custom modifiers in (amber)':''}. Nothing here changes the sheet: raises are in Progression, gear in the Marketplace and the Workshop.</p>
-   <div class="b2grid b2shg">${pan('Attributes',att)}${pan('Derived',der)}${pan('Pools',pools)}${pan('Skills and languages',sk)}${pan(S.magic==='adept'?'Adept powers':'Spells',mag)}${(car||off)?`<section class="b2pan b2shp b2car" id="b2car"><div class="b2h"><h3>Carried tonight</h3></div>${car}${off?`<div class="b2rows"><div class="b2r"><span>${off} item${off>1?'s':''} kept elsewhere</span><button type="button" class="ghost" data-b2a="gvgear">Gear and ammo</button></div></div>`:''}</section>`:''}${pan('Implants',imp)}${pan('Vehicles and drones',veh)}${pan('Contacts',ct)}</div>`;}
+   <div class="b2grid b2shg">${pan('Attributes',att)}${pan('Derived',der)}${pan('Pools',pools)}${pan('Skills and languages',sk)}${pan(S.magic==='adept'?'Adept powers':'Spells',mag)}${(car||off)?`<section class="b2pan b2shp b2car" id="b2car"><div class="b2h"><h3>Carried tonight</h3>${S.established&&!S.entering?'<button type="button" class="ghost" data-b2a="lostgear">Remove lost gear</button>':''}</div>${car}${off?`<div class="b2rows"><div class="b2r"><span>${off} item${off>1?'s':''} kept elsewhere</span><button type="button" class="ghost" data-b2a="gvgear">Gear and ammo</button></div></div>`:''}</section>`:''}${pan('Implants',imp)}${pan('Vehicles and drones',veh)}${pan('Contacts',ct)}</div>`;}
 function nightHTML(){
   const T=sheetStats(), ar=T.ar, w=T.wmod.m, A=attacks(); if(!A.find(a=>a.id===B.wid)){const by=(B.widBy||{})[S.id]; B.wid=(by&&A.find(a=>a.id===by)?by:(A.find(a=>a.grp==='on'&&a.id!=='unarmed')||A.find(a=>a.id!=='unarmed')||A[0]).id);} const W=A.find(a=>a.id===B.wid);
   const bodyR=augAttr('body')+hasDerm(), isMag=isMagician(), poolName=W.kind==='spell'?'Magic Pool':'Combat Pool';
@@ -948,6 +948,7 @@ function copyOut(text,msg,at){let ok=false; try{if(navigator.clipboard){navigato
 function who(){return S.handle||S.name||'Runner';}
 function act(a){const C=B._cur, W=C&&C.W; B.warn='';
   if(a==='gvgear') return setGv('gear');
+  if(a==='lostgear'){if(window.SR2MK&&SR2MK.openLost) SR2MK.openLost(); setTab('market'); setTimeout(()=>{if(window.SR2MK) SR2MK.draw(); const h=document.getElementById('mkL'); if(h) h.scrollIntoView({block:'start'}); const i=document.querySelector('#b2market .mklost input'); if(i) i.focus({preventScroll:true});},60); return;}
   if(a==='afgain'){setTab('market'); setTimeout(()=>{const R=document.getElementById('b2market'); if(!R) return; const v=R.querySelector('[data-mkv="buy"]'); if(v&&v.getAttribute('aria-current')!=='page') v.click(); const d=document.querySelector('#b2market details.mkfree'); if(d){d.open=true; d.scrollIntoView({block:'center'}); const i=d.querySelector('input,select'); if(i) i.focus({preventScroll:true});}},60); return;}
   if(a==='cmnew') return cmFormGo('ini');
   if(a==='cmcancel'){B.cmf=null; redraw(); const c=document.querySelector('#b2night .b2vcm'); if(c) c.focus({preventScroll:true}); return;}
@@ -1078,6 +1079,7 @@ function afterHTML(){const a=B.af, ny=S.nuyenNow===''||S.nuyenNow==null?0:+S.nuy
    ${field('nin','Nuyen in','pay, loot sold',a.nin,'¥')}${field('nout','Nuyen out','bribes, bills, gifts',a.nout,'¥')}
    <label class="b2f b2wide"><span class="b2k">Note for the nuyen log</span><input type="text" data-b2t="af:note" value="${E(a.note)}" placeholder="the run, who paid, what the GM ruled"></label>
    <div class="b2af"><div><b>Items gained</b><small>loot and gifts go on hand at no cost, with where they came from</small></div>${S.established?'<button type="button" class="ghost" data-b2a="afgain">Add them in the Marketplace</button>':'<span class="note">in the Gear step while the runner is being made</span>'}</div>
+   ${S.established?'<div class="b2af"><div><b>Items lost or destroyed</b><small>wrecked, taken or left behind: they come off the sheet with no nuyen back</small></div><button type="button" class="ghost" data-b2a="lostgear">Remove them in the Marketplace</button></div>':''}
    ${held?`<p class="note">Physical boxes stay at ${S.phys} unless the GM says they live.</p>`:field('phys','Physical boxes still marked','carried to next session',ph,'box')}${field('stun','Stun boxes still marked','usually rested off',st,'box')}
    <div id="b2heal">${healHTML(held?0:S.phys,S.stun)}</div>
    <label class="b2f b2wide"><span class="b2k">Session notes</span><textarea data-b2t="af:snote" rows="3" placeholder="What happened, who you met, loose ends">${E(a.snote||'')}</textarea></label>

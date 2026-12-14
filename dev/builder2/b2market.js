@@ -18,7 +18,7 @@ const uid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const pct=x=>Math.round(x*100)+'%';
 function mk(){if(!S.mk||typeof S.mk!=='object') S.mk={}; const M=S.mk; M.cart=Array.isArray(M.cart)?M.cart:[]; M.log=Array.isArray(M.log)?M.log:[]; M.hist=Array.isArray(M.hist)?M.hist:[];
-  if(M.hag==null) M.hag=true; if(!M.o) M.o={dice:4,wil:4,neg:4}; if(!M.f) M.f={pick:{},kind:'std',heat:'',reg:false,others:0,oth:0}; return M;}
+  if(M.hag==null) M.hag=true; if(!M.o) M.o={dice:4,wil:4,neg:4}; if(!M.f) M.f={pick:{},kind:'std',heat:'',reg:false,others:0,oth:0}; if(!M.l||typeof M.l!=='object') M.l={pick:{},note:''}; if(!M.l.pick) M.l.pick={}; return M;}
 function logAdd(e){const M=mk(); e.id=e.id||uid(); e.d=e.d||day(); M.log.push(e); if(M.log.length>400) M.log.splice(0,M.log.length-400); return e;}
 const rollD=(n,tn)=>{const r=[]; for(let i=0;i<Math.max(0,n);i++) r.push(r6(tn)); return r;};
 const succ=(r,tn)=>r.filter(x=>x>=tn).length;
@@ -100,7 +100,7 @@ function nameList(){const seen=new Set(); return Object.keys(GEARDB).filter(k=>{
 let NAMES=null, NAMES_FOR='';
 function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const rows=M.cart.map(c=>lineInfo(c,P,s));
   const readyAll=rows.filter(o=>o.ready), ready=readyAll.filter(o=>!o.L.skip), cost=ready.reduce((a,o)=>a+o.street,0), essUse=ready.reduce((a,o)=>a+o.ess,0), have=S.nuyenNow===''||S.nuyenNow==null?null:+S.nuyenNow;
-  const view=['buy','sell','hist'].includes(M.view)?M.view:'buy';
+  const view=['buy','sell','lost','hist'].includes(M.view)?M.view:'buy';
   const ess0=S._calc&&S._calc.ess!=null?S._calc.ess:null; const sk=srcSkill(s); const need=rows.filter(o=>o.kind==='ok'&&!o.roll&&o.rec&&o.rec.tn!=null).length;
   const booksKey=JSON.stringify(S.books||{}); if(NAMES==null||NAMES_FOR!==booksKey){NAMES=nameList(); NAMES_FOR=booksKey;}
   const line=o=>{const c=o.L; const r=o.it&&o.it.r&&!o.p.up?`<label class="mkq"><span class="b2k">${esc(o.it.r[2])}</span><input type="number" min="${o.it.r[0]}" max="${o.it.r[1]}" value="${esc(c.it.r!=null?c.it.r:o.it.r[0])}" data-mkr="${c.id}" ${o.roll?'disabled':''}></label>`:'';
@@ -144,8 +144,8 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
       ${s&&s.self?'<small class="note">The book has a source (usually a fixer) make this roll, with their skill or Etiquette +2. Rolling it yourself is the GM’s call.</small>':''}</section>${pay}</aside>`;
   const bar=`<div class="mkbar" aria-label="Paying"><div><span>${have==null?'Nuyen on hand not set':fmt(have)+'¥ on hand'}</span><span>left after <b>${have==null?'—':fmt(have-cost)+'¥'}</b></span></div><button type="button" class="primary" data-mka="buy" ${!ready.length||have==null||cost>have?'disabled':''}>Buy ${ready.length} line${ready.length===1?'':'s'} · ${fmt(cost)}¥</button></div>`;
   // the Marketplace window, like the Runner tab's: its three parts down the left (a row of buttons on phones), the one open beside it
-  const nav=`<nav class="mknav" aria-label="Marketplace"><div class="b2st-head"><h2>Marketplace</h2></div><ol class="b2st-list">${[['buy','Buy',rows.length?rows.length+' on the list':''],['sell','Sell to a fence',''],['hist','History',M.hist.length?M.hist.length+' entr'+(M.hist.length===1?'y':'ies'):'']].map(([k,l,sub],i)=>`<li><button type="button" class="b2st" data-mkv="${k}" aria-current="${view===k?'page':'false'}"><span class="b2st-n" aria-hidden="true">${i+1}</span><span class="b2st-nm">${esc(l)}${sub?`<small>${esc(sub)}</small>`:''}</span></button></li>`).join('')}</ol></nav>`;
-  const body=view==='sell'?fenceHTML():view==='hist'?histHTML():`<div class="mkgrid"><div class="mkmain">${main}</div>${side}</div>${rows.length?bar:''}`;
+  const nav=`<nav class="mknav" aria-label="Marketplace"><div class="b2st-head"><h2>Marketplace</h2></div><ol class="b2st-list">${[['buy','Buy',rows.length?rows.length+' on the list':''],['sell','Sell to a fence',''],['lost','Lost or destroyed',''],['hist','History',M.hist.length?M.hist.length+' entr'+(M.hist.length===1?'y':'ies'):'']].map(([k,l,sub],i)=>`<li><button type="button" class="b2st" data-mkv="${k}" aria-current="${view===k?'page':'false'}"><span class="b2st-n" aria-hidden="true">${i+1}</span><span class="b2st-nm">${esc(l)}${sub?`<small>${esc(sub)}</small>`:''}</span></button></li>`).join('')}</ol></nav>`;
+  const body=view==='sell'?fenceHTML():view==='lost'?lostHTML():view==='hist'?histHTML():`<div class="mkgrid"><div class="mkmain">${main}</div>${side}</div>${rows.length?bar:''}`;
   return `<div class="mkwrap">${nav}<div class="mkview">${body}</div></div>`;}
 function ctEditHTML(s){const c=s.c, C=CT(), cur=c.cb==null?'':c.cb; const own=c.cb==='own';
   const num=(k,lab)=>`<label class="mkq"><span class="b2k">${esc(lab)}</span><input type="number" min="0" max="12" value="${esc(c[k]||0)}" data-mkct="${k}"></label>`;
@@ -183,12 +183,25 @@ function etqInfo(){const sd=skillDiceFor('Etiquette','Street',''); if(sd&&sd.dic
 function etqStreet(){return etqInfo().dice;}
 
 // ---------- history ----------
+// ---------- lost or destroyed (2026-12-13): gear that is simply gone. No nuyen moves; it is logged in History and can be undone there ----------
+const lostName=o=>o.g.vname||o.g.name||(o.it&&o.it.n)||'item';
+function lostPicked(){const L=mk().l; return fenceItems().filter(o=>L.pick[o.i]).map(o=>{const q=+o.g.qty||1; return {o,q,n:Math.min(q,Math.max(1,+L.pick[o.i]||1))};});}
+function lostHTML(){const M=mk(), L=M.l, I=fenceItems(), P=lostPicked(), ask=!!L.ask&&P.length>0;
+  const rows=I.length?I.map(o=>{const q=+o.g.qty||1; return `<label class="mkpick"><input type="checkbox" data-mklp="${o.i}" ${L.pick[o.i]?'checked':''} ${ask?'disabled':''}> <span>${esc(lostName(o))}${q>1?' ×'+q:''}</span>${L.pick[o.i]&&q>1?`<input type="number" min="1" max="${q}" value="${Math.min(q,Math.max(1,+L.pick[o.i]||1))}" data-mklq="${o.i}" aria-label="How many are gone" ${ask?'disabled':''}>`:''}</label>`;}).join(''):'<p class="note">Nothing here to remove. Implants aren’t on this list: taking one out is surgery, not a loss.</p>';
+  const names=P.map(x=>lostName(x.o)+(x.n>1||x.q>1?' ×'+x.n:''));
+  const sure=ask?`<div class="b2warn mksure" role="alertdialog" aria-labelledby="mkLs"><p id="mkLs"><b>Remove ${P.length===1?'this':'these '+P.length+' lines'} for good?</b></p><ul class="mkitems">${names.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note">No nuyen comes back, and anything fitted to ${P.length===1?'it':'them'} goes too. History can undo it until the gear changes again.</p><div class="b2row"><button type="button" class="primary" data-mka="lostyes">Yes, remove ${P.length===1?'it':'them'}</button><button type="button" class="ghost" data-mka="lostno">Cancel</button></div></div>`:'';
+  return `<section class="b2pan mkfence mklost" aria-labelledby="mkL"><div class="b2h"><h2 id="mkL">Lost or destroyed</h2></div>
+    <p class="note">For gear that is simply gone: wrecked, taken, left behind, given away. Tick it and it comes off the runner with no nuyen back. To get paid for it, use Sell to a fence.</p>
+    <div class="mkpicks">${rows}</div>
+    <label class="b2f"><span class="b2k">What happened (for History)</span><input type="text" data-mkt="lostNote" value="${esc(L.note||'')}" placeholder="wrecked in the chase, taken by Lone Star" maxlength="120" ${ask?'disabled':''}></label>
+    ${sure||`<button type="button" class="primary" data-mka="lostask" ${P.length?'':'disabled'}>Remove ${P.length} line${P.length===1?'':'s'}…</button>`}</section>`;}
+
 function histHTML(){const M=mk(); const last=M.hist[M.hist.length-1]; const canUndo=last&&!last.undone&&JSON.stringify(S.gear)===last.after;
   const H=M.hist.slice(-8).reverse().map(h=>`<li><b>${esc(h.d)}</b> ${esc(h.head||h.note)}${h.undone?' <i>(undone)</i>':''}${h.items&&h.items.length?`<ul class="mkitems">${h.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</li>`).join('');
   const Lg=M.log.slice(-12).reverse().map(e=>`<li><b>${esc(e.d)}</b> ${esc(logText(e))}</li>`).join('');
   return `<section class="b2pan mkhist" aria-labelledby="mkH"><div class="b2h"><h2 id="mkH">History</h2>${last&&!last.undone?`<button type="button" class="ghost" data-mka="undo" ${canUndo?'':'disabled'}>Undo: ${esc(last.note.slice(0,60))}</button>`:''}</div>
     ${last&&!last.undone&&!canUndo?'<p class="note">The gear has changed since, so Undo would undo more than this; change it back by hand.</p>':''}
-    ${H?`<ul class="mkul">${H}</ul>`:'<p class="note">No purchases, gifts or sales yet.</p>'}
+    ${H?`<ul class="mkul">${H}</ul>`:'<p class="note">No purchases, gifts, sales or losses yet.</p>'}
     ${Lg?`<details class="mkrolls"><summary>Rolls (${M.log.length})</summary><ul class="mkul">${Lg}</ul></details>`:''}</section>`;}
 function logText(e){const n=e.n||'';
   if(e.kind==='avail') return `${n}: ${e.who} rolled ${e.dice} dice against ${e.tn} → ${e.r.join(' ')}, ${e.k?e.k+' success'+(e.k>1?'es':'')+', about '+e.time:'not available'}${e.neg?`; Negotiation ${e.neg.bk} to ${e.neg.sk}`:''}${e.used?' · bought':''}`;
@@ -240,8 +253,14 @@ function act(a,id){const M=mk(); M.msg=''; const s=curSrc();
     I.sort((x,y)=>y.i-x.i).forEach(o=>{const q=+o.g.qty||1, n=Math.min(q,Math.max(1,+F.pick[o.i]||1)); val+=Math.round((+o.g.cost||0)*n); names.push((o.g.name||o.it.n)+(n>1?' ×'+n:'')); if(n>=q) gearRemoveAt(o.i); else o.g.qty=q-n;});
     const got=Math.round(val*F.meet.pct/100); const note=`Sold to a fence: ${names.reverse().join(', ')} at ${F.meet.pct}% of list`; const h=histPush(note,got,before); h.sold=true; h.head=`Sold to a fence at ${F.meet.pct}% of list for ${fmt(got)}¥`; h.items=names.slice(); S.nuyenNow=(+S.nuyenNow||0)+got; nyPush(got,'Marketplace: '+note,h.id);
     M.f={pick:{},kind:F.kind,heat:F.heat,reg:F.reg,others:F.others,oth:F.oth,fneg:F.fneg,fwil:F.fwil}; M.msg=`Sold for ${fmt(got)}¥.`;}
+  else if(a==='lostask'){if(!lostPicked().length) return; M.l.ask=true; M_FOCUS='[data-mka="lostno"]';}
+  else if(a==='lostno'){M.l.ask=false; M_FOCUS='[data-mka="lostask"]';}
+  else if(a==='lostyes'){const L=M.l, P=lostPicked(); if(!L.ask||!P.length) return; const before=snapshot(); const names=[];
+    P.sort((x,y)=>y.o.i-x.o.i).forEach(x=>{names.push(lostName(x.o)+(x.n>1||x.q>1?' ×'+x.n:'')); if(x.n>=x.q) gearRemoveAt(x.o.i); else x.o.g.qty=x.q-x.n;});
+    names.reverse(); const why=String(L.note||'').trim().slice(0,120); const note=`Lost or destroyed: ${names.join(', ')}${why?' ('+why+')':''}`; const h=histPush(note,0,before); h.lost=true; h.head=`Lost or destroyed${why?': '+why:''}`; h.items=names.slice();
+    M.l={pick:{},note:''}; M.f.pick={}; M.msg=`Removed ${names.length} line${names.length===1?'':'s'}. History can undo it.`; if(typeof fillGearCats==='function') fillGearCats();}
   else if(a==='nodeal'||a==='fclear'){const F=M.f; logAdd({kind:'fclear'}); M.f={pick:a==='nodeal'?F.pick:{},kind:F.kind,heat:F.heat,reg:F.reg,others:F.others,oth:F.oth,fneg:F.fneg,fwil:F.fwil};}
-  render();}
+  const fq=(a==='lostask'||a==='lostno')?M_FOCUS:null; render(); if(fq){const f=document.querySelector('#b2market '+fq); if(f) f.focus(); M_FOCUS=null;}}
 function stepK(k,d){const M=mk(); if(k==='mark') M.mark=Math.max(-50,Math.min(200,(+M.mark||0)+5*d)); else if(k.startsWith('o.')){const f=k.slice(2); M.o[f]=Math.max(f==='wil'?1:0,Math.min(12,(+M.o[f]||0)+d));}
   else if(k.startsWith('f.')){const f=k.slice(2); M.f[f]=Math.max(f==='fwil'?1:0,Math.min(f==='oth'?60:12,(+M.f[f]||(f==='fneg'||f==='fwil'?4:0))+d));} render();}
 
@@ -249,7 +268,7 @@ function stepK(k,d){const M=mk(); if(k==='mark') M.mark=Math.max(-50,Math.min(20
 let BOUND=false;
 function bind(){if(BOUND) return; BOUND=true; const root=()=>document.getElementById('b2market');
   document.addEventListener('click',e=>{const R=root(); if(!R||!R.contains(e.target)) return; const v=e.target.closest('[data-mkv]'); if(v){mk().view=v.dataset.mkv; render(); return;} const b=e.target.closest('[data-mka],[data-mks]'); if(!b) return; if(b.dataset.mka) act(b.dataset.mka,b.dataset.id); else stepK(b.dataset.mks,+b.dataset.d);});
-  document.addEventListener('input',e=>{const R=root(); if(!R||!R.contains(e.target)) return; const t=e.target, M=mk(); if(t.dataset.mkt==='addName') M.addName=t.value; else if(t.dataset.mkt==='freeNote') M.freeNote=t.value;});
+  document.addEventListener('input',e=>{const R=root(); if(!R||!R.contains(e.target)) return; const t=e.target, M=mk(); if(t.dataset.mkt==='addName') M.addName=t.value; else if(t.dataset.mkt==='freeNote') M.freeNote=t.value; else if(t.dataset.mkt==='lostNote') M.l.note=t.value;});
   document.addEventListener('keydown',e=>{if(e.key!=='Enter') return; const t=e.target; if(t&&t.dataset&&t.dataset.mkt==='addName'){e.preventDefault(); mk().addName=t.value; act('addname');} else if(t&&t.dataset&&t.dataset.mkt==='code'){e.preventDefault(); act('code');}});
   document.addEventListener('change',e=>{const R=root(); if(!R||!R.contains(e.target)) return; const t=e.target, M=mk(), d=t.dataset;
     if(d.mksel){const c=M.cart.find(x=>x.id===d.mksel); if(c){if(t.checked) delete c.skip; else c.skip=true;}}
@@ -258,6 +277,7 @@ function bind(){if(BOUND) return; BOUND=true; const root=()=>document.getElement
     else if(d.mkr||d.mkn){const c=M.cart.find(x=>x.id===(d.mkr||d.mkn)); if(c){const it=GEARDB[c.it.key]; if(d.mkr&&it&&it.r) c.it.r=Math.max(it.r[0],Math.min(it.r[1],Math.round(+t.value||it.r[0]))); if(d.mkn) c.it.qty=Math.max(1,Math.min(9999,Math.round(+t.value||1)));}}
     else if(d.mkct){const s=curSrc(); if(s&&s.c){const c=s.c; if(d.mkct==='cb'){if(t.value) c.cb=t.value; else delete c.cb; delete c.cei;} else c[d.mkct]=Math.max(0,Math.min(12,Math.round(+t.value||0)));}}
     else if(d.mkfp!=null){if(t.checked) M.f.pick[d.mkfp]=1; else delete M.f.pick[d.mkfp];} else if(d.mkfq!=null) M.f.pick[d.mkfq]=Math.max(1,Math.round(+t.value||1));
+    else if(d.mklp!=null){if(t.checked) M.l.pick[d.mklp]=1; else delete M.l.pick[d.mklp];} else if(d.mklq!=null) M.l.pick[d.mklq]=Math.max(1,Math.round(+t.value||1));
     else if(d.mkfs) M.f[d.mkfs]=t.value; else if(d.mkfc) M.f[d.mkfc]=t.checked; else return;
     render();});}
 let M_FOCUS=null;
@@ -278,5 +298,5 @@ function creHTML(){const c=S._calc||{}, left=c.resLeft!=null?c.resLeft:null, M=m
   return `<div class="mkcre"><section class="b2pan"><div class="b2h"><h3>Marketplace: creation</h3><span class="note">list prices from Resources</span></div>
    <p class="note">While a runner is being made, gear is bought at list price from Resources, with no availability rolls and ratings of 6 at most (core p. 46). Once the runner is in play, this page finds things through fixers and contacts, at street price from nuyen on hand (core p. 184–185).</p>
    ${left!=null?`<p class="mkcrel">Resources left: <b>${fmt(left)}¥</b></p>`:''}<div class="b2row"><button type="button" class="primary" data-mka="creshop">Open the shop</button></div>${M.msg?`<p class="note" role="status">${esc(M.msg)}</p>`:''}${tpHTML()}</section></div>`;}
-window.SR2MK={draw,fromSend,addItems,priceAll,avRec,avLine,CTTRADE,mk};
+window.SR2MK={draw,fromSend,addItems,priceAll,avRec,avLine,CTTRADE,mk,openLost(){const M=mk(); M.view='lost'; M.l.ask=false;}};
 })();
