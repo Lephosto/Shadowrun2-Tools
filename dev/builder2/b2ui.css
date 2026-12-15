@@ -402,3 +402,6 @@ body.b2af #b2afBooks{display:block}
 .b2seg button{border-radius:0}.b2seg button:first-child{border-radius:4px 0 0 4px}.b2seg button:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
 .b2seg button[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
 @media (prefers-reduced-motion:reduce){.b2dnh::before{transition:none}}
+
+/* the names of the foci under a focus dice stepper (2026-12-14) */
+.b2fnote{display:block;margin-top:4px;max-width:16rem}
