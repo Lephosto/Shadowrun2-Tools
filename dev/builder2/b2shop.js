@@ -82,7 +82,7 @@ const fmtY=n=>n==null||isNaN(n)?'':fmt(Math.round(n))+'¥';
 function priceAt(it,r){const c=typeof it.c==='function'?it.c(r):it.c, f=typeof muscleCutF==='function'?muscleCutF(it):1; return f<1&&r?r*Math.ceil(c/r*f-1e-9):c;}
 function essAt(it,r){const e=typeof it.e==='function'?it.e(r):it.e, f=typeof muscleCutF==='function'?muscleCutF(it):1; return f<1&&r&&e>0?r*Math.ceil(e/r*f*100-1e-9)/100:e;}
 function statLine(k,it){const w=WSTAT[k],m=MSTAT[k],a=ASTAT[k],d=DSTAT[k],v=VSTAT[k],P=[];
-  if(w) P.push(w[4],w[3],w[2],w[1]!=null?'Conceal '+w[1]:'');
+  if(w){P.push(w[4],w[3],w[2],w[1]!=null?'Conceal '+w[1]:''); const I=typeof GB!=='undefined'&&GB.integral?GB.integral({id:k}):[]; if(I.length) P.push('Built in: '+I.map(x=>String(x.n||'')).join(', '));}
   else if(m) P.push(m[2],'Reach '+m[1],m[0]!=null?'Conceal '+m[0]:'');
   else if(a) P.push(`Ballistic ${a[0]} · Impact ${a[1]}`);
   else if(d) P.push(it.mpcp?'MPCP '+it.mpcp:'',`${fmt(d[1])} Mp active`,`${fmt(d[2])} Mp storage`);

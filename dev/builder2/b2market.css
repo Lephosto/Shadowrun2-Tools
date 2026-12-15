@@ -56,3 +56,6 @@ body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2m
 .mkitems{margin:4px 0 0;padding-left:16px;font-size:var(--t-sm);color:var(--muted)}
 /* lost or destroyed: the are-you-sure step */
 .mksure{border:2px solid var(--warn);border-radius:var(--radius);padding:12px;margin-top:8px;color:var(--ink);background:var(--panel)}.mksure p{margin:0 0 6px}.mksure .mkitems{color:var(--ink);margin-bottom:6px}.mksure .b2row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.mksure button{min-height:var(--tap)}.mklost>label.b2f{margin-top:8px}
+
+/* implant lines: keep it as a spare (2026-12-15) */
+.mkspare{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--t-s);margin-top:2px}

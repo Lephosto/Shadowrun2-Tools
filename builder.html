@@ -998,6 +998,9 @@ body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2m
 /* lost or destroyed: the are-you-sure step */
 .mksure{border:2px solid var(--warn);border-radius:var(--radius);padding:12px;margin-top:8px;color:var(--ink);background:var(--panel)}.mksure p{margin:0 0 6px}.mksure .mkitems{color:var(--ink);margin-bottom:6px}.mksure .b2row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.mksure button{min-height:var(--tap)}.mklost>label.b2f{margin-top:8px}
 
+/* implant lines: keep it as a spare (2026-12-15) */
+.mkspare{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--t-s);margin-top:2px}
+
 /* Progression tab (2026-12-04); approved mockup: Phase 4 design board, row 14 */
 #b2prog{display:none}
 body.b2pg #b2prog{display:block}
@@ -1749,7 +1752,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1797355100299","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmxoytj54","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1797355100221}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1797374635414","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmxpag8j9","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1797374635336}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1881,7 +1884,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='00482bf'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='a23bdc6'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -5473,6 +5476,7 @@ function summary(magicRating,rSpent,rBudget){
     if(has('bio:Suprathyroid Gland')&&eff<100){if(c.full||c.torso) iss.push(['info',`Suprathyroid gland: with a ${c.torso?'cybertorso':'whole cyberlimb'} its +1 Body, Quickness, Strength and Reaction round down to 0 (CT p. 56–57). The sheet leaves them off.`]);
       else iss.push(['warn',`Suprathyroid gland with only cyberhands, feet or partial limbs: the cut rounds its +1s down to 0, but the gland's note says only major replacements make it useless (CT p. 57). The sheet keeps the +1s: ask your GM.`]);}
     if(has('bio:Suprathyroid Gland')&&gearLevel('body:Reaction Enhancer')) iss.push(['warn','Suprathyroid gland and a reaction enhancer: the enhancer halves an adrenal pump (CT p. 56) and cyberware cuts the gland the same way (CT p. 57), which would leave its +1s at 0, but its note says only major replacements make it useless. The sheet keeps the +1s: ask your GM.']);
+    if(S.magic==='adept'){const AP=allPowers(); S.powers.forEach(pw=>{const d=AP[pw.type]; if(d&&d.max&&(+pw.n||0)>d.max) iss.push(['warn',`${d.label} is at level ${pw.n}; the power stops at ${d.max} (${d.pg}).`]);});}
     if(mbwLv()){const clash=[['body:Wired Reflexes','Wired Reflexes'],['body:Boosted Reflexes','Boosted Reflexes'],['body:Reaction Enhancer','Reaction Enhancer'],['bio:Synaptic Accelerator','Synaptic Accelerator'],['bio:Enhanced Articulation','Enhanced Articulation'],['bio:Suprathyroid Gland','Suprathyroid Gland'],['bio:Adrenal Pump','Adrenal Pump']].filter(([k])=>has(k)).map(x=>x[1]);
       if(clash.length) iss.push(['warn','A move-by-wire system doesn’t work with any other implant that raises Reaction or Initiative (CT p. 39). This runner also has: '+clash.join(', ')+'. The sheet adds them all up; ask the GM which one stays.']);}
     if(has('bio:Enhanced Articulation')&&eaLost()) iss.push(['warn','Enhanced articulation loses its +1 Reaction: more than two limbs are partly or wholly cyber, or Quickness-enhanced cyberlimbs raise your Reaction (CT p. 56). The sheet leaves it off.']);
@@ -5622,7 +5626,7 @@ let timer=null;
 // that selection, so a typed 3 became 31 (crew test 5, 2026-12-06): a box entered within the last moment and not typed in yet
 // gets its whole value selected again, as Tab leaves it.
 let RS_FOCUS_T=0, RS_LAST_IN=null; document.addEventListener('focusin',()=>{RS_FOCUS_T=Date.now();},true); document.addEventListener('input',e=>{RS_LAST_IN=e.target;},true);
-function rerenderSoon(t){clearTimeout(timer);timer=setTimeout(()=>{const a=document.activeElement, f=a&&a!==document.body&&a.id?a:null, id=f?f.id:null; let pos=null; try{pos=f?f.selectionStart:null;}catch(_){} const fresh=!!f&&f!==RS_LAST_IN&&Date.now()-RS_FOCUS_T<1500&&(f.tagName==='TEXTAREA'||f.tagName==='INPUT'&&/^(text|number|search|tel|email|url|password)$/.test(f.type)); render(); if(id){const el=$(id); if(el&&el!==document.activeElement){el.focus(); try{if(fresh&&el.select) el.select(); else if(pos!=null&&el.setSelectionRange) el.setSelectionRange(pos,pos);}catch(_){}}}},350);}
+function rerenderSoon(t){clearTimeout(timer);timer=setTimeout(()=>{const a=document.activeElement, f=a&&a!==document.body&&a.id?a:null, id=f?f.id:null; const sig=a&&a!==document.body&&!a.id&&a.tagName?[a.tagName,JSON.stringify(Object.assign({},a.dataset)),(a.textContent||'').trim().slice(0,40),(a.closest('[id]')||{}).id||'']:null; let pos=null; try{pos=f?f.selectionStart:null;}catch(_){} const fresh=!!f&&f!==RS_LAST_IN&&Date.now()-RS_FOCUS_T<1500&&(f.tagName==='TEXTAREA'||f.tagName==='INPUT'&&/^(text|number|search|tel|email|url|password)$/.test(f.type)); render(); if(sig&&(!document.activeElement||document.activeElement===document.body)){const box=sig[3]?$(sig[3]):document; const el=box&&[...box.querySelectorAll(sig[0])].find(e=>JSON.stringify(Object.assign({},e.dataset))===sig[1]&&(e.textContent||'').trim().slice(0,40)===sig[2]); if(el) el.focus();} if(id){const el=$(id); if(el&&el!==document.activeElement){el.focus(); try{if(fresh&&el.select) el.select(); else if(pos!=null&&el.setSelectionRange) el.setSelectionRange(pos,pos);}catch(_){}}}},350);}
 $('addSkill').onclick=()=>{S.skills.push({name:'',rating:1,narrow:'none',conc:'',spec:''});render();$('s_ns_'+(S.skills.length-1)).focus();};
 $('addPower').onclick=()=>{S.powers.push(S.magic==='adept'?{type:'incReflexes',level:1,n:1}:{name:'',cost:0,note:''});render();const el=$(S.magic==='adept'?'p_ty_'+(S.powers.length-1):'p_n_'+(S.powers.length-1)); if(el) el.focus();};
 // find an item by name (walkthrough item 17): every item in the books in play, as "Name · Category"
@@ -5771,7 +5775,7 @@ $('btnNew').onclick=()=>newMenu($('newMenu').hidden);
 $('gShop').onclick=()=>{const a=document.querySelector('.srh-tools a[data-tool="locker"]'); if(a&&a.href) location.href=a.href;};
 // fromSheet marks a runner copied in from their sheet: its starting cash was settled at the table long ago
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-new]');
-  if(t){newMenu(false); roster(); S=blank(); S.id='c'+Date.now().toString(36); if(t.dataset.new==='enter'){S.established=true; S.entering=true; S.fromSheet=true;} render(); $('fName').focus(); return;}
+  if(t){newMenu(false); roster(); S=blank(); S.id='c'+Date.now().toString(36); if(t.dataset.new==='enter'){S.established=true; S.entering=true; S.fromSheet=true;} render(); if(window.SR2B2&&SR2B2.setTab) SR2B2.setTab('build'); const fn=$('fName'); if(fn) fn.focus(); return;}
   if(!$('newMenu').hidden&&!(e.target.closest&&e.target.closest('.newwrap'))) newMenu(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('newMenu').hidden){newMenu(false); $('btnNew').focus();}});
 $('btnExample').onclick=()=>ask('Load the example decker into this character slot? The current character in this slot will be replaced.',()=>{const id=S.id;S=example();S.id=id;render();});
@@ -6382,6 +6386,8 @@ function attacks(){
     out.push({id:'m'+i,grp:'matrix',kind:'matrix',n:GEARDB[g.key].n+' '+r+(g.loaded?'':' (not loaded)'),rating:r,v2,lv,gi:i,loaded:!!g.loaded,hp:chipNoPool(/^computer/i)?0:(mx.pool||0),skill:r,dmg:v2?r+lv:'1 box per extra success',
       note:v2?'Matrix 2.0 cybercombat: the utility’s rating plus Hacking Pool, against a target number set by the host’s Security Code and whether the target is Legitimate or Intruding (VR2 p. 123–124).':'Only while jacked in. A target resists; extra successes over theirs (and the node’s Security Code) are boxes; 10 crash it (core p. 179).'});});
    const dk2=typeof deckInfo==='function'?deckInfo():null; if(mx&&dk2&&dk2.vr2) out.push({id:'vsys',grp:'matrix',kind:'vsys',n:'System Test (VR2): Computer, helped by a utility',hp:chipNoPool(/^computer/i)?0:(mx.pool||0),skill:0,dmg:'—',loaded:true,note:'Matrix 2.0 System Test: your Computer skill against the subsystem’s rating, less the utility you run; the host rolls its Security Value against your Detection Factor (VR2 p. 18–19).'});}
+  // two gear lines of the same grenade or thrown weapon, in the same place, read as one line with the count
+  {const seen={}; for(let j=0;j<out.length;j++){const o=out[j]; if(o.kind!=='gun'||!o.g||!/^(grenade|knife|shuriken)/.test(String(o.rt||''))) continue; const key=o.g.key+'|'+o.grp, f=seen[key]; if(!f){seen[key]=o; o._q=+o.g.qty||1; continue;} f._q+=+o.g.qty||1; f.n=GEARDB[o.g.key].n+' ×'+f._q; if(B.wid===o.id) B.wid=f.id; out.splice(j--,1);}}
   return out;
 }
 // spirit table, core p. 144 (F = Force); hermetics call elementals, shamans call nature spirits (core p. 140-144)
@@ -6518,7 +6524,11 @@ function sheetViewHTML(T){const w=T.wmod.m, I=iniNow(T), cmb=fn=>{const o=CMBASE
 function nightHTML(){
   const T=sheetStats(), ar=T.ar, w=T.wmod.m, A=attacks(); if(!A.find(a=>a.id===B.wid)){const by=(B.widBy||{})[S.id]; B.wid=(by&&A.find(a=>a.id===by)?by:(A.find(a=>a.grp==='on'&&a.id!=='unarmed')||A.find(a=>a.id!=='unarmed')||A[0]).id);} const W=A.find(a=>a.id===B.wid);
   const bodyR=augAttr('body')+hasDerm(), isMag=isMagician(), poolName=W.kind==='spell'?'Magic Pool':'Combat Pool';
-  if(B._for!==S.id){B._for=S.id; B.inim=''; B.pool=T.cpool; B.poolMax=T.cpool; B.karma=T.kpool; B.mpool=null; B.hpool=null; B.hpMax=null; B.roll=null; B.gh.roll=null; B.ini=null; B.conjRes=''; B.spNote=''; B.drainHit=null; B.warn=''; B.anyway=false; B.vRes=''; B.vhRes=null; B.vLast=null; B.vEsc=null; B.drop=null; B.vitOpen=false; B.hitMsg=null; B.hitTxt='';} // each runner has their own pools
+  // An attack with a skill the runner lacks starts from the Skill Web's best default, as Skill checks does (core p. 66-69); the GM's
+  // steppers can still move it.
+  const DFO=(()=>{if(W.dice!=null||!(W.kind==='gun'||W.kind==='melee')||typeof swOptions!=='function'||typeof SKILLWEB==='undefined') return null; const tg=swWebName(W.skn||(W.id==='unarmed'?'Unarmed Combat':W.kind==='melee'?'Armed Combat':'Firearms')); return SKILLWEB.SKILLS.includes(tg)?(swOptions(tg,4)[0]||null):null;})();
+  const dfDice=B.dfd||(DFO?DFO.dice:4);
+  if(B._for!==S.id){B._for=S.id; B.fired=0; B.firedBy={}; B.inim=''; B.pool=T.cpool; B.poolMax=T.cpool; B.karma=T.kpool; B.mpool=null; B.hpool=null; B.hpMax=null; B.roll=null; B.gh.roll=null; B.ini=null; B.conjRes=''; B.spNote=''; B.drainHit=null; B.warn=''; B.anyway=false; B.vRes=''; B.vhRes=null; B.vLast=null; B.vEsc=null; B.drop=null; B.vitOpen=false; B.hitMsg=null; B.hitTxt='';} // each runner has their own pools
   if(B.poolMax!==T.cpool){B.poolMax=T.cpool; B.pool=T.cpool;} if(B.karma==null) B.karma=T.kpool;
   const mpMax=isMag?Math.max(0,bestRating(/^sorcery/i)+powerFoci()+cmSum('mp')):0; if(B.mpool==null||B.mpMax!==mpMax){B.mpMax=mpMax;B.mpool=mpMax;}
   // fix8 (2026-11-23): the big stat tiles moved into the vitals line; Condition, Wearing and Initiative open from it as drop-downs
@@ -6571,7 +6581,7 @@ function nightHTML(){
     MSITS.forEach(([id,lab,opts])=>{const cur=B.msit[id]||opts[0][0], o=opts.find(x=>x[0]===cur)||opts[0];
       if(id==='reach'){top+=pills('msit:reach',lab+' (yours: '+W.reach+')',opts.map(x=>{const v=x[2]-W.reach; return [x[0],x[1]+(v?' · '+SIGN(v):'')];}),cur); const v=o[2]-W.reach; if(v){rows.push(['Reach '+W.reach+' vs '+o[2],'core p. 101',SIGN(v)]); tn+=v;} return;}
       situ+=pills('msit:'+id,lab,opts.map(x=>[x[0],x[1]+(x[2]?' '+SIGN(x[2]):'')]),cur); if(o!==opts[0]){rows.push([lab+': '+o[1].toLowerCase(),'core p. 101',SIGN(o[2])]); tn+=o[2]; sitAdd(o[1].toLowerCase(),o[2]);}});
-    if(W.dice==null){top+=step('dfd','Defaulting dice (GM)',B.dfd||4); top+=step('tnb','Base target number (GM)',B.tnBase);}
+    if(W.dice==null){top+=step('dfd','Defaulting dice (GM)',dfDice); top+=step('tnb','Base target number (GM)',B.tnBase);}
   } else if(W.kind==='drone'){
     const M=W.mode; const modes=[]; if(/SS|SA/.test(M)||!/BF|FA/.test(M)) modes.push(['s1','Single shot',1]); if(/SA/.test(M)) modes.push(['s2','Second shot this phase',1]); if(/BF/.test(M)) modes.push(['b1','Burst (3 rounds)',3],['b2','Second burst this phase',3]); if(/FA/.test(M)) modes.push(...(W.mini?faModes(W.mini[0],W.mini[1]):faModes(3,10)));
     if(!modes.find(m=>m[0]===B.mode)) B.mode=modes[0][0]; const md=modes.find(m=>m[0]===B.mode); rounds=md[2];
@@ -6639,7 +6649,7 @@ function nightHTML(){
     if(W.ranged){top+=step('tnb','Base target number (GM)',B.tnBase); tn=B.tnBase; rows.push(['Base target number','Ranged Combat, range '+(W.f*2)+' m · core p. 144',String(tn)]);}
     else {tn=4; rows.push(['Melee','opposed: the defender rolls too · core p. 100','4']);}
     if(W.dice==null) top+=step('dfd','Dice (GM)',B.dfd||4);
-    dmgNote=W.note;
+    dmgNote=W.note+(W.dice==null?' The GM names the power it uses and sets the dice; the roll means nothing before that.':'');
   } else if(W.kind==='spell'){
     spellF=Math.max(1,Math.min(B.force||W.maxF,W.maxF)); B.force=spellF; top+=step('force','Force (up to '+W.maxF+')',spellF);
     top+=step('tnb',`Target’s ${W.sp.ty==='M'?'Willpower':'Body'} (GM)`,B.tnBase); tn=B.tnBase; rows.push([`Target’s ${W.sp.ty==='M'?'Willpower':'Body'}`,'combat spell · core p. 129',String(tn)]);
@@ -6659,6 +6669,7 @@ function nightHTML(){
   tn=Math.max(2,tn);
   // dice
   const aimLock=W.kind==='gun'&&(B.aim||0)>=2;
+  if(DFO){tn+=DFO.tn; rows.push(['No '+(W.skn||'skill')+': defaulting to '+DFO.from+(DFO.kind==='attr'?' (attribute)':''),'Skill Web, core p. 66–69',SIGN(DFO.tn)]);}
   const LG=W.laun?(W.lg||W.g):null;
   if(LG){launSync(); const cap=launCap(LG), mag=LG.mag||[], kind=launKind(LG), SK=launStockKeys(LG), ST=kind==='g'?roundOpts('g'):[];
     const pl=LG.at||'', CL=LG.clips||[], rk=SK.includes(B.lrk)?B.lrk:(SK.find(k=>launFree(k,pl)>0)||SK[0]||''), rs=kind==='g'?((ST.find(x=>x.k===B.lrs)||ST[0]||{}).k||''):''; B.lrk=rk; B.lrs=rs;
@@ -6679,7 +6690,7 @@ function nightHTML(){
   else if(W.kind==='medic'){maxSp=0; dice=W.rating; dSrc='Medic rating '+W.rating+' (no Hacking Pool)';}
   else if(W.kind==='spirit'){maxSp=0; dice=W.dice==null?(B.dfd||4):W.dice; dSrc=W.diceSrc;}
   else if(W.kind==='drone'){const auto=B.dmode==='auto', h=B.dtgt==='p'?0:Math.floor(W.sen/2); maxSp=auto||W.gunChip?0:Math.min(B.pool,W.gun||0); const sp=Math.min(B.spend,maxSp); dice=(auto?W.pil:W.gun)+h+sp; dSrc=(auto?'Pilot '+W.pil:'Gunnery '+(W.gunChip?'chip ':'')+W.gun+(W.gunChip?' (ActiveSoft: no Combat Pool, core p. 248)':''))+(B.dtgt==='p'?'':' + half Sensor ('+h+')')+(sp?' + '+sp+' Combat Pool':'');}
-  else {maxSp=aimLock?0:Math.min(B.pool,W.skill||0); const sp=Math.min(B.spend,maxSp); dice=(W.dice==null?(B.dfd||4):W.dice)+sp; dSrc=(W.dice==null?'defaulting, GM-set':W.diceSrc)+(sp?' + '+sp+' Combat Pool':'');}
+  else {maxSp=aimLock?0:Math.min(B.pool,W.skill||0); const sp=Math.min(B.spend,maxSp); dice=(W.dice==null?dfDice:W.dice)+sp; dSrc=(W.dice==null?(DFO&&!B.dfd?'defaulting to '+DFO.from+' '+DFO.dice:'defaulting, GM-set'):W.diceSrc)+(sp?' + '+sp+' Combat Pool':'');}
   const spend=Math.min(B.spend,maxSp);
   const kOK=!(W.kind==='spirit'||(W.kind==='drone'&&B.dmode==='auto')), kdBase=kOK?Math.max(0,dice-spend):0; B._kdMax=Object.assign(B._kdMax||{},{atk:kdBase});
   const kdA=Math.min((B.kdSrc||[]).length,kdBase); if(kdA){dice+=kdA; dSrc+=' + '+kdA+' Karma';}
@@ -6705,7 +6716,7 @@ function nightHTML(){
   if(B.roll&&W.kind==='matrix'&&W.v2&&succ>0&&!B.warn){const i=Math.min(3,L4.indexOf(W.lv)+Math.floor(succ/2)); res+=` · it hits for ${W.rating}${L4[i]} before the target resists (VR2 p. 124).`;}
   if(B.roll&&B.roll.host){const H=B.roll.host; res+=` · the host rolled ${H.r.join(' ')} → ${H.k} vs your Detection Factor ${H.df}: `+(succ>H.k?'you win the test.':'the host wins; the operation fails.')+` Add ${H.k} to your security tally (VR2 p. 19).`;}
   let nodeFail=false; if(B.roll&&B.roll.node){const N=B.roll.node, sc=N.sec||0, runs=succ>N.k&&succ-N.k>=sc; nodeFail=!runs; res+=` · the node rolled ${N.r.join(' ')} → ${N.k} vs your Evasion ${N.ev}. You need more than ${N.k}${sc?`, with at least ${sc} past it for the ${SECN[sc]} code (${N.k+Math.max(sc,1)} in all)`:''}: `+(runs?'the utility runs.':'it doesn’t run.');}
-  B._cur={W,tn,dice,dSrc,dmg,rounds,spend,rows,spellF,kd:kdA,fsp,FF}; // used by the buttons
+  B._cur={W,tn,dice,dSrc,dmg,rounds,spend,rows,spellF,kd:kdA,fsp,FF,dfDice}; // used by the buttons
   const amods=`TN ${tn}: `+(rows.filter(([k,x,v])=>v&&!/^(\+?0|—|−0)$/.test(String(v))).map(([k,x,v])=>k+' '+v).join(', ')||'no modifiers')+` · ${dice} dice`;
   // got hit
   const G=B.gh, spellHit=G.kind==='mana'||G.kind==='phys', mxHit=G.kind==='icp', blackHit=G.kind==='black', derm=hasDerm()||gearLevel('body:Dermal Plating');
@@ -6799,7 +6810,7 @@ function nightHTML(){
        <div class="b2row"><button class="primary b2roll" data-b2a="roll" ${W.grp==='off'||notLoaded||stopRoll||noPilot||launEmpty?'disabled':''}>Roll ${dice} dice${rounds?' · '+rounds+' round'+(rounds>1?'s':''):''}</button></div>
        ${notLoaded?(tooBig?`<p class="note b2warn">${E(GEARDB[nlG.key].n)} ${+nlG.r||1} is ${nlSz} Mp, more than the deck’s ${nlDk.am} Mp of active memory in all, so it can never be loaded (${nlDk.vr2?'VR2 p. 85':'core p. 172'}). Lower its rating or add active memory.</p>`:`<p class="note b2warn">This program isn’t in active memory. Load it first (a Simple Action to start; big programs take longer, core p. 173–174). <button class="ghost" data-b2a="mload">Load it</button></p>${B.memAsk===W.gi?`<div class="b2am b2munl" aria-label="Loaded programs">${S.gear.map((x,j)=>[x,j]).filter(([x])=>x.loaded&&GEARDB[x.key]&&GEARDB[x.key].sz).map(([x,j])=>`<button type="button" class="ghost b2lch" data-b2a="munl" data-d="${j}">Unload ${E(GEARDB[x.key].n)} ${+x.r||1} · ${GEARDB[x.key].sz(+x.r||1)} Mp</button>`).join('')}</div>`:''}`):''}
        <div class="b2rc" aria-live="polite">${B.roll?`<b class="b2rc-big${nodeFail?' b2warn':''}">${E(res)}</b><div class="b2dice">${rolled}</div>`:`<p class="note">${E(res)}</p>`}</div>${whyCard('atk',amods,whyBox('Attack · '+W.n,`TN ${tn} · ${dice} dice`,[['Target number','','','h'],...rows.map(([k,s,v])=>{const m=String(s).match(/^(target is|target cover|you are|you’re in melee with|second firearm|other targets this phase) · (.*)$/); return m?[m[1].charAt(0).toUpperCase()+m[1].slice(1)+': '+k.charAt(0).toLowerCase()+k.slice(1),m[2],v,'tn']:[k,s,v,'tn'];}),['Target number','',String(tn),'t'],...whyDiceRows(dSrc,dice,['gun','melee'].includes(W.kind)&&!aimLock?['Combat Pool',maxSp]:null)],{cm:W.skn?'sktn:'+W.skn:'tn'}))}${hitRow}${kOK?karmaTuck(B.roll,'atk',kdBase):`<p class="note">Karma Pool is for your own tests; this is the ${W.kind==='spirit'?'spirit’s':'drone’s'} roll.</p>`}${drain}</div>
-      <div class="b2aside"><button class="ghost" data-b2a="copy" ${W.grp==='off'?'disabled':''}>Copy for Roll20</button><button class="ghost" data-b2a="newact">New action: refresh pools</button><button class="ghost" data-b2a="newturn">New Combat Turn</button><button class="ghost" data-b2a="newscene">New scene</button>
+      <div class="b2aside"><button class="ghost" data-b2a="copy" ${W.grp==='off'||((notLoaded||stopRoll||noPilot||launEmpty)&&!B.roll)?'disabled':''}>${B.roll&&B.roll.c20?'Copy this roll for Roll20':'Copy for Roll20'}</button><button class="ghost" data-b2a="newact">New action: refresh pools</button><button class="ghost" data-b2a="newturn">New Combat Turn</button><button class="ghost" data-b2a="newscene">New scene</button>
        <p class="note">Pools refresh at the start of each of your actions (core p. 78, 84). A new Combat Turn also clears Initiative. A new scene refills Karma Pool and Team Karma (core p. 191).</p></div></div>${cbox('atk')}</section>
    <section class="b2pan b2gh${ntc('hit')}" id="b2nt-hit" data-nt="hit" aria-label="Got hit"><div class="b2h"><h3>Got hit</h3><span class="note">armor follows what you wear</span></div>
      ${pasteRow}
@@ -7146,12 +7157,15 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn=''; if(a!=='munl'&&a!=='mload')
   if(a==='ini'){const T=sheetStats(), I=iniNow(T); B.ini=I.r+Array.from({length:I.d},d6p).reduce((x,y)=>x+y,0);}
   else if(a==='cini'){const T=sheetStats(), I=iniNow(T); copyOut(`&{template:default} {{name=${who()}: ${I.m?(I.m.rig?'Rigging ':'Matrix '):''}Initiative}} {{Initiative=[[${I.r-T.wmod.m}+${I.d}d6${trkOn()?' &{tracker}':''}]]}}`+(I.m?'':cmR20([['ini'],['react'],['attr','quick'],['attr','int']])),'Initiative'+(trkOn()?' (select your token in Roll20 first)':''),'ini');}
   else if(a.slice(0,3)==='dn:'){if(dnAct(a.slice(3),B._actD)) render(); else redraw(); return;}
+  else if(a==='copy'&&B.roll&&B.roll.c20){const c=B.roll.c20, r=B.roll.r||[], k=r.filter(x=>x>=B.roll.tn).length+(B.roll.ks||0);
+    copyOut(`&{template:default} {{name=${c.name}}} {{Dice=${c.dice} (${c.dSrc})}} {{Target number=${c.tn} (${c.why})}} {{Rolled in the Builder=${r.join(', ')}}} {{Successes=${k}}} {{Damage=${c.dmg}}}`+(c.extra||''),'Attack'); redraw(); return;}
   else if(a==='roll'||a==='copy'){
     let lfired=null; if(W.laun){const g=W.lg||W.g; if(!(g.mag||[]).length){B.warn='Nothing loaded: load a round first.'; return redraw();} const e=launFire(g); lfired=launLab(e)+', '+g.mag.length+' left loaded'; const n=attacks().find(x=>(x.lg||x.g)===g&&x.kind===W.kind); if(n) B.wid=n.id;}
     if(W.kind==='gun'&&W.gid&&!W.laun){const at=(S.ammoT||{})[W.gid]; if(at){if(at.in.n<C.rounds){B.warn='Not enough rounds loaded: load or change the clip first.'; return redraw();} ammoAct(W.gid,'fire',C.rounds);}}
     if(W.kind==='gun'||W.kind==='drone') B.fired+=C.rounds;
     if(W.kind==='spell'||W.kind==='cast'){B.mpool-=C.spend; if(C.fsp){fociUse(C.FF,C.fsp); B.fsp=0;}} else if(W.kind==='matrix'||W.kind==='util'||W.kind==='vsys') B.hpool-=C.spend; else B.pool-=C.spend; B.spend=0;
     const kd=kdTake(B,C.kd||0); if(a==='roll'){B.roll={r:rollN(C.dice,C.tn),tn:C.tn,pool:C.spend,kc:0,ks:0,kd}; B.copy=null;
+      B.roll.c20={name:who()+': '+W.n,dice:C.dice,dSrc:C.dSrc,tn:C.tn,why:C.rows.map(r=>r[0].toLowerCase()+' '+r[2]).join(', '),dmg:C.dmg,extra:(W.kind==='gun'&&W.gid&&!W.laun&&S.ammoT[W.gid]?` {{Rounds=${C.rounds} fired, ${S.ammoT[W.gid].in.n} left}}`:'')+(lfired?` {{Round=${lfired}}}`:'')};
       if(W.kind==='vsys'){const df=Math.max(2,B._df||2), hr=rollN(B.vsv||4,df); B.roll.host={r:hr,k:hr.filter(x=>x>=df).length,df:B._df||2};}
       if(W.kind==='util'){const ev=B._ev||0, nr=rollN(B.tnBase,Math.max(2,ev)); B.roll.node={r:nr,k:nr.filter(x=>x>=Math.max(2,ev)).length,ev,sec:Math.min(4,B.sec||0)};}
       if(W.kind==='spirit'){const x=(S.spirits||[])[+W.id.slice(1)]; if(x){x.sv=Math.max(0,(+x.sv||0)-1); if(!x.sv) B.warn=null; B.spNote=x.sv?`${x.sv} service${x.sv>1?'s':''} left.`:'That was its last service: it leaves (core p. 140).'; if(!x.sv) S.spirits.splice(+W.id.slice(1),1); render(); return;}}}
@@ -7160,7 +7174,7 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn=''; if(a!=='munl'&&a!=='mload')
       if(W.kind==='vsys') t+=` {{Host=${r20(B.vsv||4,Math.max(2,B._df||2))} vs Detection Factor ${B._df||2}: more successes than the host wins; host successes go on the security tally (VR2 p. 19)}}`;
       if(W.kind==='gun'&&W.gid&&!W.laun){const at=S.ammoT[W.gid]; t+=` {{Rounds=${C.rounds} fired, ${at.in.n} left}}`;}
       if(lfired) t+=` {{Round=${lfired}}}`;
-      if(W.kind==='spell'){const dt=Math.max(2,Math.floor(C.spellF/2)+(W.sp.m||0))+susPen(); t+=` {{Drain=${r20(attrNow('wil')+B.mpool,dt)} vs ${drainText(W.sp,C.spellF)}${C.spellF>magicNow()?' Physical':' Stun'}}}`;}
+      if((W.kind==='spell'||W.kind==='cast')&&W.sp){const dt=Math.max(2,Math.floor(C.spellF/2)+(W.sp.m||0))+susPen(); t+=` {{Drain=${r20(attrNow('wil')+B.mpool,dt)} vs ${drainText(W.sp,C.spellF)}${C.spellF>magicNow()?' Physical':' Stun'}}}`;}
       t+=cmR20([['tn'],...(W.skn?[['sktn',W.skn],['skill',W.skn]]:[])]); copyOut(t,'Attack'); B.roll=null;}
     if(W.kind==='gun'&&W.gid){render(); return;}}
   else if(a==='kfrom:own'||a==='kfrom:team'){B.kfrom=a.slice(6);}
@@ -7207,9 +7221,9 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn=''; if(a!=='munl'&&a!=='mload')
     B.conjRes=[RR(r,tn,{head:`Conjuring a ${SPIRITS[t].n.toLowerCase()}, Force ${F}`,mods:`TN ${tn}: Force ${F}${wsMods(w,susPen())} · Conjuring ${sk} dice${cfd?' + '+cfd+' focus dice':''}`,tail:k?`It comes, owing ${k} service${k>1?'s':''}.`:'No spirit comes.'}),
       RR(dr,F,{head:`Drain: ${lv0} ${phys?'Physical':'Stun'}`,mods:`TN ${F} (the Force) · Charisma ${cha} dice`,tail:(dl?`Take ${dl} ${phys?'Physical':'Stun'}: Mark the Drain below.`:'No Drain.')+(dl==='D'?' Drain that knocks you out frees the spirit (core p. 139–140).':'')})];
     render(); return;}
-  else if(a==='newact'||a==='newturn'||a==='newscene'){const T=sheetStats(); B.pool=T.cpool; B.mpool=B.mpMax; B.hpool=B.hpMax; B.roll=null; B.fired=0; B.kvote=false; B.fu={}; B.fsp=0; B.cfd=0; // pools refresh each action (core p. 78, 84)
+  else if(a==='newact'||a==='newturn'||a==='newscene'){const T=sheetStats(); B.pool=T.cpool; B.mpool=B.mpMax; B.hpool=B.hpMax; B.roll=null; B.fired=0; B.firedBy={}; B.kvote=false; B.fu={}; B.fsp=0; B.cfd=0; // pools refresh each action (core p. 78, 84)
     if(a!=='newact') B.ini=null; if(a==='newscene'){B.karma=T.kpool; const tk=tkGet(); tk.left=tk.tot; sv();}} // Karma Pool and Team Karma refill each scene (core p. 191)
-  else if(a==='newphase'){B.fired=0;}
+  else if(a==='newphase'){B.fired=0; B.firedBy={};}
   else if(a==='clear'){const sg=B.sit.sight, rc=B.msit.reach; B.sit=sg?{sight:sg}:{}; B.msit=rc?{reach:rc}:{}; B.gm=0;B.aim=0;B.urb=null;B.los=null;B.mount=null;}
   else if(a==='sit'){B.sitOpen=!B.sitOpen;} else if(a==='sitdone'){B.sitOpen=false;}
   else if(a==='vit'){B.vitOpen=!B.vitOpen; B.drop=null;}
@@ -7236,7 +7250,7 @@ function stepper(id,d){
   else if(id==='sec'){B.sec=Math.max(0,Math.min(4,(B.sec||0)+d));}
   else if(id==='spf'){B.spf=Math.max(1,(B.spf||3)+d);} else if(id==='spsv'){B.spsv=Math.max(0,(B.spsv==null?1:B.spsv)+d);}
   else if(id==='gm') B.gm+=d; else if(id==='spend') B.spend=Math.max(0,B.spend+d); else if(id==='fsp') B.fsp=Math.max(0,(B.fsp||0)+d); else if(id==='cfd') B.cfd=Math.max(0,(B.cfd||0)+d); else if(id==='force') B.force=Math.max(1,(B.force||1)+d);
-  else if(id==='tnb') B.tnBase=Math.max(2,B.tnBase+d); else if(id==='mxm') B.mxm=(B.mxm||0)+d; else if(id==='vsv') B.vsv=Math.max(1,(B.vsv||4)+d); else if(id==='dfd') B.dfd=Math.max(1,(B.dfd||4)+d);
+  else if(id==='tnb') B.tnBase=Math.max(2,B.tnBase+d); else if(id==='mxm') B.mxm=(B.mxm||0)+d; else if(id==='vsv') B.vsv=Math.max(1,(B.vsv||4)+d); else if(id==='dfd') B.dfd=Math.max(1,(B.dfd||(B._cur&&B._cur.dfDice)||4)+d);
   else if(id==='gh:pow'){B.gh.pow=Math.max(1,B.gh.pow+d);B.gh.roll=null;} else if(id==='gh:att') B.gh.att=Math.max(0,B.gh.att+d); else if(id==='gh:spend') B.gh.spend=Math.max(0,B.gh.spend+d);
   else if(id==='sk:tn') B.sk.tn=Math.max(2,B.sk.tn+d);
   else if(id==='vsp'){B.vsp=Math.max(0,Math.min(B.cpool||0,(B.vsp||0)+d));}
@@ -7465,7 +7479,7 @@ function mount(){
     else return;
     redraw();});
 function setB2(k,v){const t={value:v};
-    if(k==='wid'){B.wid=t.value; B.widBy=B.widBy||{}; B.widBy[S.id]=t.value;B.mode='s1';B.rng=0;B.roll=null;B.spend=0;B.aim=0;B.force=0;B.mount=null;}
+    if(k==='wid'){B.firedBy=B.firedBy||{}; B.firedBy[B.wid]=B.fired||0; B.fired=B.firedBy[t.value]||0; /* recoil is each weapon's own (core p. 89) */ B.wid=t.value; B.widBy=B.widBy||{}; B.widBy[S.id]=t.value;B.mode='s1';B.rng=0;B.roll=null;B.spend=0;B.aim=0;B.force=0;B.mount=null;}
     else if(k==='mode') B.mode=t.value==='fa'?'f'+(B.faN||3):t.value; else if(k==='dmode'){B.dmode=t.value; B.spend=0;} else if(k==='mount') B.mount=t.value; else if(k==='urb') B.urb=t.value; else if(k==='los') B.los=t.value; else if(k==='spt') B.spt=t.value; else if(k==='susp') B.susp=t.value; else if(k==='hwl'){B.hWl=t.value; B.drainHit=null; B.drainRes=null;} else if(k==='v2sc'){B.v2sc=+t.value; B.roll=null;} else if(k==='v2st'){B.v2st=t.value; B.roll=null;} else if(k==='vsub'){B.vsub=t.value; B.roll=null;} else if(k==='vut'){B.vut=t.value; B.roll=null;} else if(k==='mdl'){B.mdl=t.value; B.roll=null;} else if(k==='rng') B.rng=+t.value; else if(k==='dmglv') B.dmgLv=t.value; else if(k==='amsel') B.amSel=t.value;
     else if(k&&k.startsWith('sit:')) B.sit[k.slice(4)]=t.value; else if(k&&k.startsWith('msit:')) B.msit[k.slice(5)]=t.value;
     else if(k==='gh:kind'){B.gh.kind=t.value;B.gh.roll=null;} else if(k==='gh:lvl'){B.gh.lvl=t.value;B.gh.roll=null;} else if(k==='gh:dt'){B.gh.stun=t.value==='s';B.gh.roll=null;} else if(k==='dtgt'){B.dtgt=t.value;B.rng=0;} else if(k==='dft'){B.dft=t.value;} else if(k==='sec'){B.sec=Math.max(0,Math.min(4,+t.value||0)); B.roll=null;} else if(k==='ctc'){B.ctc=+t.value;} else if(k==='dneach'){DN().each=t.value==='robot'?'robot':'rig'; B.copy=null;} else if(k==='inim'){B.inim=t.value; B.ini=null;} else if(k==='ctb'||k==='cte'){const L=(S.contacts||[]).filter(c=>c&&c.name), C=L[Math.min(L.length-1,+B.ctc||0)]; if(C){if(k==='ctb') {C.cb=t.value; delete C.cei;} else C.cei=+t.value; if(typeof save==='function') save();}} else if(k==='vveh'){B.vveh=+t.value;B.vRes='';B.vhRes=null;B.vLast=null;B.vh=null;B.vsk=0;} else if(k==='lrk'){B.lrk=t.value;} else if(k==='lrs'){B.lrs=t.value;} else if(k==='lto'){B.lto=t.value;} else if(k==='vint'){B.vint=t.value;} else if(k==='vocs'){B.vocs=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vdist'){B.vdist=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vhl'||k==='vhk'){const H=B.vh||(B.vh={pow:6,lvl:'M',att:1,av:false}); if(k==='vhl') H.lvl=t.value; else H.av=t.value==='av'; B.vhRes=null;} else if(k==='vsk'){B.vsk=+t.value;} else if(k==='vtest'){B.vtest=t.value;B.vRes='';} else if(k==='vter'){B.vter=t.value;}
@@ -7969,7 +7983,7 @@ function lockerLink(){const a=[...document.querySelectorAll('.srh a[href]')].fin
 function nameList(){const seen=new Set(); return Object.keys(GEARDB).filter(k=>{const it=GEARDB[k]; if(!it||it.legacy||!itemVisible(it)||seen.has(it.n)) return false; seen.add(it.n); return true;}).map(k=>`<option value="${esc(GEARDB[k].n)}"></option>`).join('');}
 let NAMES=null, NAMES_FOR='';
 function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const rows=M.cart.map(c=>lineInfo(c,P,s));
-  const readyAll=rows.filter(o=>o.ready), ready=readyAll.filter(o=>!o.L.skip), cost=ready.reduce((a,o)=>a+o.street,0), essUse=ready.reduce((a,o)=>a+o.ess,0), have=S.nuyenNow===''||S.nuyenNow==null?null:+S.nuyenNow;
+  const readyAll=rows.filter(o=>o.ready), ready=readyAll.filter(o=>!o.L.skip), cost=ready.reduce((a,o)=>a+o.street,0), essUse=ready.reduce((a,o)=>a+(o.L.spare?0:o.ess),0), have=S.nuyenNow===''||S.nuyenNow==null?null:+S.nuyenNow;
   const view=['buy','sell','lost','hist'].includes(M.view)?M.view:'buy';
   const ess0=S._calc&&S._calc.ess!=null?S._calc.ess:null; const sk=srcSkill(s); const need=rows.filter(o=>o.kind==='ok'&&!o.roll&&o.rec&&o.rec.tn!=null).length;
   const booksKey=JSON.stringify(S.books||{}); if(NAMES==null||NAMES_FOR!==booksKey){NAMES=nameList(); NAMES_FOR=booksKey;}
@@ -7978,7 +7992,7 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
     const act=o.roll&&!o.ready?`<button type="button" class="ghost" data-mka="retry" data-id="${c.id}">The GM allows a new try</button>`:o.gmonly&&!o.roll?`<button type="button" class="ghost" data-mka="gmok" data-id="${c.id}">The GM says it’s available</button>`:'';
     const own=o.x.key?S.gear.filter(g=>g.key===o.x.key).reduce((a,g)=>a+(+g.qty||1),0):0, addon=o.x.key&&typeof GB!=='undefined'&&GB.ACC&&GB.ACC[o.x.key];
     const tick=o.ready?`<label class="mksel"><input type="checkbox" data-mksel="${c.id}" ${c.skip?'':'checked'} aria-label="Buy ${esc(o.name)}"></label>`:'<span class="mksel"></span>';
-    return `<div class="mkline${o.ready?' ok':o.roll?' no':''}${c.skip?' off':''}" data-mkline="${c.id}">${tick}<div class="mkname"><b>${esc(o.name)}</b>${o.x.want?`<span class="b2tag mkwant">${o.x.up?'Workshop job':'Wanted'} for ${esc(o.x.want.host||'')}</span>`:''}${o.x.key&&typeof tpOf==='function'&&tpOf(o.x.key,o.x.r!=null?o.x.r:(o.it&&o.it.r?o.it.r[0]:''))?`<span class="b2tag mktp">Table price</span>`:''}${o.x.key&&typeof DESC!=='undefined'&&DESC[o.x.key]?`<span class="mkdesc">${esc(DESC[o.x.key][0])}</span>`:''}<small>${esc([o.it?o.it.pg||'':'',c.from||''].filter(Boolean).join(' · '))}</small>${own?`<small class="mkown">Already on the sheet: ${own}</small>`:''}${addon?'<small class="mkown">Gun add-on: it arrives loose; fit it with Fit to on its Gear row (no extra cost).</small>':''}</div>
+    return `<div class="mkline${o.ready?' ok':o.roll?' no':''}${c.skip?' off':''}" data-mkline="${c.id}">${tick}<div class="mkname"><b>${esc(o.name)}</b>${o.x.want?`<span class="b2tag mkwant">${o.x.up?'Workshop job':'Wanted'} for ${esc(o.x.want.host||'')}</span>`:''}${o.x.key&&typeof tpOf==='function'&&tpOf(o.x.key,o.x.r!=null?o.x.r:(o.it&&o.it.r?o.it.r[0]:''))?`<span class="b2tag mktp">Table price</span>`:''}${o.x.key&&typeof DESC!=='undefined'&&DESC[o.x.key]?`<span class="mkdesc">${esc(DESC[o.x.key][0])}</span>`:''}<small>${esc([o.it?o.it.pg||'':'',c.from||''].filter(Boolean).join(' · '))}</small>${own?`<small class="mkown">Already on the sheet: ${own}</small>`:''}${addon?'<small class="mkown">Gun add-on: it arrives loose; fit it with Fit to on its Gear row (no extra cost).</small>':''}${o.x.key&&typeof spareOK==='function'&&spareOK(o.x.key)?`<label class="mkspare"><input type="checkbox" data-mkspare="${c.id}" ${c.spare?'checked':''}> Not installed: kept as a spare, with no Essence or effects</label>`:''}</div>
       <div class="mkrest"><div class="mkctl">${r}${q}</div>
       <div class="mknums"><span><small>List</small><b>${fmt(o.list)}¥</b></span><span><small>Street ×</small><b>${o.p.up||!o.it?'—':String(o.si).replace(/^0\./,'.')}</b></span><span><small>Price</small><b class="mkprice">${fmt(o.street)}¥</b></span>${o.tn!=null&&!o.roll?`<span><small>TN · odds</small><b>${o.tn} · ${pct(o.odds)}</b></span>`:''}</div>
       <div class="mkstat"><span>${esc(o.status)}</span>${o.roll&&o.roll.neg?`<small>Haggled: ${o.roll.neg.net>0?'you won by '+o.roll.neg.net+', −'+5*o.roll.neg.net+'%':o.roll.neg.net<0?'they won by '+(-o.roll.neg.net)+', +'+(-5*o.roll.neg.net)+'%':'even, no change'}</small>`:''}${act}</div></div>
@@ -7992,13 +8006,16 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
   const stoWarn=(()=>{const dk=typeof deckInfo==='function'?deckInfo():null; if(!dk||typeof isUtil!=='function'||(dk.vr2&&!(S.established&&!S.entering))) return ''; const sz=(k,r)=>GEARDB[k]&&GEARDB[k].sz?GEARDB[k].sz(+r||1)||0:0;
     const need=M.cart.reduce((a,c)=>a+(c.it&&isUtil(c.it)?sz(c.it.key,c.it.r)*(+c.it.qty||1):0),0); if(!need) return ''; const free=Math.max(0,(+dk.sm||0)-S.gear.filter(isUtil).reduce((a,g)=>a+sz(g.key,g.r),0));
     return need>free?`<p class="bad-text" data-mkstow>The programs on this list take ${fmt(need)} Mp and ${esc(dk.name||'the deck')} has ${fmt(free)} Mp of storage free. What doesn’t fit is stored at a lower rating, at the full price (${dk.vr2?'VR2 p. 88':'core p. 172'}). ${dk.vr2?'Raise the deck’s Storage memory in the Workshop first (Mp × 6¥, VR2 p. 158)':'Add Extra Storage Memory first'}, or lower a rating.</p>`:'';})();
+  // implants on the list that would be installed past Essence 0: say so, and point at keeping one as a spare (rulings T-15)
+  const essWarn=(()=>{const need=rows.reduce((a,o)=>a+(o.L.spare||o.L.skip?0:(+o.ess||0)),0); if(!(need>0)||ess0==null) return ''; const left=Math.round((ess0-need)*100)/100;
+    return left<0?`<p class="bad-text" data-mkessw>Installing every implant on this list would take Essence to ${left}. An implant you found or aren’t fitting yet can go on the sheet as a spare: tick Not installed on its line and it costs no Essence.</p>`:'';})();
   const pay=`<section class="b2pan mkpay" aria-label="Paying"><div class="b2h"><h3>Paying</h3></div>
       <div class="mksum"><span>Nuyen on hand</span><b>${have==null?'not set':fmt(have)+'¥'}</b></div>
       <div class="mksum"><span>Ticked to buy (${ready.length} of ${readyAll.length} ready)</span><b class="mkprice${have!=null&&cost>have?' mkover':''}">−${fmt(cost)}¥</b></div>
       <div class="mksum mktot"><span>Left after</span><b>${have==null?'—':fmt(have-cost)+'¥'}</b></div>
       ${essUse>0&&ess0!=null?`<div class="mksum mkess"><span>Essence</span><b>${+ess0.toFixed(2)} → ${+(ess0-essUse).toFixed(2)}</b></div>`:''}
       ${have!=null&&cost>have?`<p class="bad-text">${esc(S.handle||S.name||'The runner')} is ${fmt(cost-have)}¥ short: untick lines to buy the rest.</p>`:''}
-      ${stoWarn}<button type="button" class="primary mkbuy" data-mka="buy" ${!ready.length||have==null||cost>have?'disabled':''}>Buy ${ready.length} line${ready.length===1?'':'s'} · ${fmt(cost)}¥</button>
+      ${stoWarn}${essWarn}<button type="button" class="primary mkbuy" data-mka="buy" ${!ready.length||have==null||cost>have?'disabled':''}>Buy ${ready.length} line${ready.length===1?'':'s'} · ${fmt(cost)}¥</button>
       <small class="note">Buy each line once it turns up; untick a line to leave it for later. Logged in the nuyen log; Undo is under History.</small>
       <details class="mkfree"><summary>Add without paying (loot, a gift)</summary><label class="b2f"><span class="b2k">Where it came from</span><input data-mkt="freeNote" value="${esc(M.freeNote||'')}" placeholder="Off the guards on last night’s run"></label>
         <button type="button" class="ghost" data-mka="free" ${rows.length?'':'disabled'}>Add all ${rows.length} line${rows.length===1?'':'s'} free</button><small class="note">No rolls and no money; the History shows where it came from.</small></details>${tpHTML()}</section>`;
@@ -8109,7 +8126,7 @@ function act(a,id){const M=mk(); M.msg=''; const s=curSrc();
   else if(a==='gmok'||a==='retry'){const c=M.cart.find(x=>x.id===id); if(!c||!c.it.key) return; const sKey=c.src||srcKey(s); logAdd({kind:a==='gmok'?'gmok':'gmretry',key:c.it.key,n:(GEARDB[c.it.key]||{}).n,src:sKey,who:s?s.label:'the source'}); if(a==='retry') delete c.src;}
   else if(a==='buy'||a==='free'){const P=priceAll(M.cart); const rows=M.cart.map(c=>lineInfo(c,P,s)); const take=a==='free'?rows:rows.filter(o=>o.ready&&!o.L.skip); if(!take.length) return;
     const cost=a==='free'?0:take.reduce((x,o)=>x+o.street,0); if(a==='buy'&&(S.nuyenNow===''||S.nuyenNow==null||cost>+S.nuyenNow)) return;
-    const lowWas=new Set(S.gear.filter(g=>g.lowered)); const before=snapshot(); const r=gearImport({items:take.map(o=>o.x)}); syncGear();
+    const lowWas=new Set(S.gear.filter(g=>g.lowered)); const before=snapshot(); const r=gearImport({items:take.map(o=>o.L.spare&&o.x.key&&typeof spareKey==='function'?Object.assign({},o.x,{key:spareKey(o.x.key)}):o.x)}); syncGear();
     const lowNow=S.gear.filter(g=>g.lowered&&!lowWas.has(g)&&GEARDB[g.key]&&+g.lowered>+g.r).map(g=>GEARDB[g.key].n+' '+g.lowered+' → '+g.r);
     take.forEach(o=>{if(o.roll) o.roll.used=true;}); M.cart=M.cart.filter(c=>!take.some(o=>o.L===c));
     const note=a==='free'?`Added free: ${take.map(o=>o.name).join(', ')}${M.freeNote?' (from '+M.freeNote+')':''}`:`Bought ${take.map(o=>o.name).join(', ')}${s?' through '+s.label:''}`;
@@ -8147,6 +8164,7 @@ function bind(){if(BOUND) return; BOUND=true; const root=()=>document.getElement
   document.addEventListener('keydown',e=>{if(e.key!=='Enter') return; const t=e.target; if(t&&t.dataset&&t.dataset.mkt==='addName'){e.preventDefault(); mk().addName=t.value; act('addname');} else if(t&&t.dataset&&t.dataset.mkt==='code'){e.preventDefault(); act('code');}});
   document.addEventListener('change',e=>{const R=root(); if(!R||!R.contains(e.target)) return; const t=e.target, M=mk(), d=t.dataset;
     if(d.mksel){const c=M.cart.find(x=>x.id===d.mksel); if(c){if(t.checked) delete c.skip; else c.skip=true;}}
+    else if(d.mkspare){const c=M.cart.find(x=>x.id===d.mkspare); if(c){if(t.checked) c.spare=true; else delete c.spare;}}
     else if(d.mkw==='who'){M.who=t.value; M.wsk=null;} else if(d.mkw==='wsk') M.wsk=+t.value;
     else if(d.mkc) M[d.mkc]=t.checked;
     else if(d.mkr||d.mkn){const c=M.cart.find(x=>x.id===(d.mkr||d.mkn)); if(c){const it=GEARDB[c.it.key]; if(d.mkr&&it&&it.r) c.it.r=Math.max(it.r[0],Math.min(it.r[1],Math.round(+t.value||it.r[0]))); if(d.mkn) c.it.qty=Math.max(1,Math.min(9999,Math.round(+t.value||1)));}}
@@ -9327,7 +9345,7 @@ const fmtY=n=>n==null||isNaN(n)?'':fmt(Math.round(n))+'¥';
 function priceAt(it,r){const c=typeof it.c==='function'?it.c(r):it.c, f=typeof muscleCutF==='function'?muscleCutF(it):1; return f<1&&r?r*Math.ceil(c/r*f-1e-9):c;}
 function essAt(it,r){const e=typeof it.e==='function'?it.e(r):it.e, f=typeof muscleCutF==='function'?muscleCutF(it):1; return f<1&&r&&e>0?r*Math.ceil(e/r*f*100-1e-9)/100:e;}
 function statLine(k,it){const w=WSTAT[k],m=MSTAT[k],a=ASTAT[k],d=DSTAT[k],v=VSTAT[k],P=[];
-  if(w) P.push(w[4],w[3],w[2],w[1]!=null?'Conceal '+w[1]:'');
+  if(w){P.push(w[4],w[3],w[2],w[1]!=null?'Conceal '+w[1]:''); const I=typeof GB!=='undefined'&&GB.integral?GB.integral({id:k}):[]; if(I.length) P.push('Built in: '+I.map(x=>String(x.n||'')).join(', '));}
   else if(m) P.push(m[2],'Reach '+m[1],m[0]!=null?'Conceal '+m[0]:'');
   else if(a) P.push(`Ballistic ${a[0]} · Impact ${a[1]}`);
   else if(d) P.push(it.mpcp?'MPCP '+it.mpcp:'',`${fmt(d[1])} Mp active`,`${fmt(d[2])} Mp storage`);
