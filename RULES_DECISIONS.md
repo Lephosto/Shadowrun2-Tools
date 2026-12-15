@@ -97,6 +97,15 @@ Book names: core is the Second Edition rulebook; SSC Street Samurai Catalog; FoF
 | M-13 | **A clean miss against a vehicle.** | When the attack does no damage and the defender used more Control Pool dice than the attacker had successes. | Rigger 2 says dice, not successes (R2 p. 53), unlike the Combat Pool rule. |
 | M-15 | **A tied Position Test in a chase.** | No escape: the fleeing vehicle needs more successes. | Core p. 107. |
 
+### Implants and powers in play
+
+| Code | The question | The tools use | Why |
+|---|---|---|---|
+| M-32 | **Which skills get Enhanced Articulation's extra die?** The entry calls them "motion-intensive skills (Active Skills)" and then gives the die to any test with an Active Skill (ST p. 34). The core book's Active Skills are six groups: Combat, Physical, Technical, Magical, Social and Vehicle (core p. 70–72). | All six groups. Knowledge, Language, Special and Build and Repair skills get nothing. The die is added on skill rolls and attacks, not on Matrix or vehicle test panels. | The rule sentence says any Active Skill, and the book uses that as a defined term. A table that wants only the physical ones can ignore the die on the others. |
+| M-33 | **Does a move-by-wire system's Quickness raise Reaction a second time?** Each level lists +1 Quickness and +2 Reaction side by side (CT p. 39). Reaction is normally worked out from Quickness. | No. Quickness goes up for Combat Pool and tests; Reaction gets only the listed +2 a level. | The entry gives the Reaction bonus as its own number. Muscle replacement, the other cyberware that raises Quickness, says outright that it does not affect Reaction (core p. 249). |
+| M-34 | **A damage compensator together with Pain Resistance.** Each says no wound modifiers while damage stays at or under its level (ST p. 24; core p. 126). Neither mentions the other. | The higher of the two counts; they are not added. | Both describe a threshold, not boxes taken away. |
+| M-35 | **Bone lacing's unarmed damage.** Shadowtech prints (Str + 1)M2, + 2 and + 3 in the first edition's notation (ST p. 42). | (Strength + 1, 2 or 3)M Stun. With Killing Hands the bonus goes on the Stun blow only. | An unarmed blow is (Strength)M Stun in second edition (core p. 101), and the entry says Physical damage is a choice at half Power. Killing Hands sets its own damage code (core p. 126) and the lacing entry does not mention it. |
+
 ### Building a runner
 
 | Code | The question | The tools use | Why |
