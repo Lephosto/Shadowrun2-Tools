@@ -405,3 +405,7 @@ body.b2af #b2afBooks{display:block}
 
 /* the names of the foci under a focus dice stepper (2026-12-14) */
 .b2fnote{display:block;margin-top:4px;max-width:16rem}
+
+/* launcher magazine: one chip a loaded round, tap to unload (2026-12-15) */
+.b2lch{min-height:44px;padding:0 12px}
+.b2ammo .b2am+.b2am{margin-top:6px}

@@ -1345,6 +1345,8 @@ function stashPlaces(){const P=(Array.isArray(S.places)&&S.places.length?S.place
   S.gear.forEach(g=>{if(isVehG(g)&&GEARDB[g.key]){const n=vehName(g); if(!P.includes(n)) P.push(n);}});
   S.gear.forEach(g=>{if(g.at&&!P.includes(g.at)) P.push(g.at);}); return P;}
 const isVehG=g=>!!g&&(g.cat==='veh'||g.cat==='r2veh');
+// a vehicle or drone with stats of its own; control gear, armor kits, weapon pods and the like share the category but can't be driven (Range Day batch 4)
+function vehReal(g){return isVehG(g)&&!!g.key&&!!((typeof R2OBJ!=='undefined'&&R2OBJ[g.key])||(typeof VSTAT!=='undefined'&&VSTAT[g.key]));}
 // each vehicle or drone is its own line and its own place: "Ferret RPD-VI Perimeter Drone", then "… #2" for the second one
 const vehName=g=>g&&GEARDB[g.key]?(g.vname||GEARDB[g.key].n):'';
 const isVehPlace=n=>S.gear.some(g=>isVehG(g)&&GEARDB[g.key]&&vehName(g)===n);
@@ -1520,7 +1522,9 @@ function weapWV(w){const c=WSTAT[w.key]?WSTAT[w.key][0]:'', n=(GEARDB[w.key]||{}
   return {smg:1,sport:1,sniper:1,assault:1,lmg:1.5,mmg:2,hmg:2,cannon:3}[c]??null;}
 function weapMountKind(w){if(!w||!GEARDB[w.key]) return null; if(/^vweap:/.test(w.key)) return /missile|rocket/i.test(GEARDB[w.key].n)&&!/launcher|system/i.test(GEARDB[w.key].n)?'vmis':'heavy';
   // miniguns are heavy weapons for mounting, whatever their range class (R2 p. 92: fixed hardpoints or turrets)
-  const c=WSTAT[w.key]?WSTAT[w.key][0]:''; if(!c||c==='grenade') return null; if(/Minigun/i.test(GEARDB[w.key].n)) return 'heavy'; return MNT_SMALL.has(c)?'small':'heavy';}
+  // implanted guns stay in the body, and bows, crossbows and thrown weapons need an arm: none of them goes on a mount
+  if(/^(body|head|bio):/.test(w.key)) return null;
+  const c=WSTAT[w.key]?WSTAT[w.key][0]:''; if(!c||c==='grenade'||/^(bow|[lmh]xbow|knife|shuriken)/.test(c)) return null; if(/Minigun/i.test(GEARDB[w.key].n)) return 'heavy'; return MNT_SMALL.has(c)?'small':'heavy';}
 function vehMountCap(g){if(!(typeof R2OBJ!=='undefined'&&R2OBJ[g.key])||typeof VB==='undefined') return null;
   try{const v=vbFixG(g); if(!v) return null; const c=VB.ctxOf(v,g.vb), L=k=>+c.lv(k)||0, tur=[];
     Object.keys(TUR_WV).forEach(k=>{for(let n=0;n<L(k);n++) tur.push({k,n:TUR_N[k],wv:TUR_WV[k],left:TUR_WV[k]});});
@@ -1539,7 +1543,7 @@ function mountPlan(g){const cap=vehMountCap(g); if(!cap) return null; const name
   const placed=on.map(([w,i])=>[i,place(w,free)]);
   return {cap,free,placed,name,fits:w=>place(w,{firm:free.firm,pintle:free.pintle,hard:free.hard,ring:free.ring,mis:free.mis,tur:free.tur.map(t=>Object.assign({},t))})};}
 // a gun or vehicle weapon can sit on a drone or vehicle: Game night then fires it with Gunnery through the rig (R2 p. 58). Same as Stash › To the vehicle.
-function mountHTML(g,i){if(!(WSTAT[g.key]&&WSTAT[g.key][0]!=='grenade'||(g.key||'').startsWith('vweap:'))) return ''; const V=S.gear.filter(isVehG).map(vehName).filter(Boolean); if(!V.length) return '';
+function mountHTML(g,i){if(!(WSTAT[g.key]&&WSTAT[g.key][0]!=='grenade'||(g.key||'').startsWith('vweap:'))||(!weapMountKind(g)&&!g.at)) return ''; const V=S.gear.filter(vehReal).map(vehName).filter(Boolean); if(!V.length) return '';
   return `<div class="gstat forgun"><label for="g_mnt_${i}">Mounted on</label> <select id="g_mnt_${i}" data-mnt="${i}"><option value="">Not mounted (carried)</option>${[...new Set(V)].map(v=>{const m=vehMounts(v); const t=m&&m.n!=null?` (${m.n} mount${m.n===1?'':'s'}${m.tur?' + turret':''}, ${m.used} used)`:''; return `<option value="${esc(v)}" ${g.at===v?'selected':''}>${esc(v+t)}</option>`;}).join('')}</select>${g.at&&V.includes(g.at)?' Game night fires it from the '+esc(g.at)+' with Gunnery.':''}</div>`;}
 function fitToHTML(g,i){const f=fitSlots(g.key); if(!f) return ''; if(!f.length) return `<div class="gstat">Loose part: no gun you own has a free slot for it. Only add-ons fitted to a gun count in Game night.</div>`;
   return `<div class="gstat forgun"><label for="g_fit_${i}">Fit to</label> <select id="g_fit_${i}" data-fit="${i}"><option value="">Choose a gun…</option>${f.map(x=>`<option value="${x.j}|${esc(x.slot)}">${esc(x.label)}</option>`).join('')}</select> Loose until fitted; fitted add-ons show in Weapons and armor and count in Game night.</div>`;}

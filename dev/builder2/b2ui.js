@@ -262,7 +262,7 @@ function attacks(){
     else if(WSTAT[g.key]){const [rt,cc,ammo,mode,dmg]=WSTAT[g.key]; const [sk,conc]=RT_SKILL[rt]||['Firearms','']; const sd=skillDiceNow(sk,conc,it.n); const gc=(typeof gunCalc==='function')?gunCalc(g):null;
       const fs=feedSpec(g.key); const fg=fs?feedGuns().find(x=>x.g===g):null;
       out.push({id:'g'+i,g,grp:where,kind:'gun',rt,n:it.n+((+g.qty||1)>1?' ×'+g.qty:''),dice:sd.dice==null?null:sd.dice+(sd.ia||0)+(sd.bx||0),skill:sd.chip==='ActiveSoft'?0:(sd.dice||0),skn:sd.sn,diceSrc:sd.dice==null?'no skill: defaulting (core p. 66–68)':sd.how+' '+sd.dice+(sd.ia?' + Improved Ability '+sd.ia:'')+(sd.bx?' + '+sd.bxSrc:'')+(sd.chip==='ActiveSoft'?' (ActiveSoft: no Combat Pool, core p. 248)':''),
-        dmg:(gc&&gc.C.dmg)||strDmg(dmg,str),mode:String(mode||''),bands:typeof rangeBands==='function'?rangeBands(rt,g,str):(RANGES[rt]||['','','','']),grenade:rt==='grenade',gkey:g.key,scope:gc?(gc.C.parts||[]).filter(p=>p.vis).map(p=>p.vis):[],mag:gc?(gc.C.mag||0):0,smartOn:!!(gc&&gc.C.smart&&gc.C.userLv),aim:gc?gc.C.aim:0,aimTxt:gc?(gc.C.aimTxt||[]).filter(x=>!/pick the shooter/.test(x)).join(', '):'',rc:gc?(gc.C.rc||0):0,heavy:heavyRecoil(g.key,it.n),mini:miniRate(it.n),belt:!!(fs&&fs.cap==null&&fg),gid:fg?fg.gid:null,cap:fs?(fs.cap!=null?fs.cap:(typeof beltLen==='function'&&fg?beltLen(fg.gid):null)):null,note:sk+' · '+(it.pg||'')});}});
+        dmg:(gc&&gc.C.dmg)||strDmg(dmg,str),mode:String(mode||''),bands:typeof rangeBands==='function'?rangeBands(rt,g,str):(RANGES[rt]||['','','','']),grenade:rt==='grenade',gkey:g.key,scope:gc?(gc.C.parts||[]).filter(p=>p.vis).map(p=>p.vis):[],mag:gc?(gc.C.mag||0):0,smartOn:!!(gc&&gc.C.smart&&gc.C.userLv),aim:gc?gc.C.aim:0,aimTxt:gc?(gc.C.aimTxt||[]).filter(x=>!/pick the shooter/.test(x)).join(', '):'',rc:gc?(gc.C.rc||0):0,laun:launIs(g),heavy:heavyRecoil(g.key,it.n),mini:miniRate(it.n),belt:!!(fs&&fs.cap==null&&fg),gid:fg?fg.gid:null,cap:fs?(fs.cap!=null?fs.cap:(typeof beltLen==='function'&&fg?beltLen(fg.gid):null)):null,note:sk+' · '+(it.pg||'')});}});
   if(isMagician()){const mp=bestRating(/^sorcery/i)+powerFoci();
     S.powers.forEach((p,i)=>{const sp=spellFind(p.name); if(!sp||sp.cat!=='Combat') return;
       out.push({id:'sp'+i,grp:'spell',kind:'spell',sname:p.name,n:p.name+' (Force '+(+p.cost||1)+')',maxF:+p.cost||1,sp,dice:null,skill:mp,pool:mp,note:(sp.pg||'')+' · '+(sp.ty==='M'?'mana: target resists with Willpower':'physical: target resists with Body')});});
@@ -272,14 +272,14 @@ function attacks(){
   (S.spirits||[]).forEach((x,i)=>{const F=+x.f||1, ST=SPIRITS[x.t]; if(!ST) return;
     out.push({id:'s'+i,grp:'spirit',kind:'spirit',n:ST.n+', Force '+F+((+x.sv||0)?' · '+x.sv+' service'+(x.sv>1?'s':''):''),dice:ST.dice?ST.dice(F):null,diceSrc:ST.dice?ST.dsrc(F):'powers: the GM sets the dice',dmg:ST.dmg?ST.dmg(F):'by power',ranged:!!ST.ranged,reach:ST.reach||0,f:F,note:ST.note(F)});});
   // drones and vehicles (R2 p. 58): a weapon stowed "at" a vehicle in Stash counts as mounted on it
-  S.gear.forEach((v,vi)=>{if(!isVehG(v)||!GEARDB[v.key]) return; const vn=vehName(v), R=typeof R2OBJ!=='undefined'?R2OBJ[v.key]:null, rr=R?R.r:{};
-    const sen=parseInt(rr.Se,10)||0, pil=parseInt(rr.P,10)||0, mods=((v.vb&&v.vb.mods)||[]).map(m=>m.id).join(','), gun=bestNow(/^gunnery/i), gunChip=chipNoPool(/^gunnery/i);
+  S.gear.forEach((v,vi)=>{if(!vehReal(v)||!GEARDB[v.key]) return; const vn=vehName(v), R=typeof R2OBJ!=='undefined'?R2OBJ[v.key]:null, rr=R?R.r:{};
+    const VS0=typeof VSTAT!=='undefined'?VSTAT[v.key]:null; const sen=parseInt(rr.Se,10)||0, pil=parseInt(rr.P,10)||(VS0&&+VS0[5])||0, mods=((v.vb&&v.vb.mods)||[]).map(m=>m.id).join(','), gun=bestNow(/^gunnery/i), gunChip=chipNoPool(/^gunnery/i);
     S.gear.forEach((g,i)=>{if(g.at!==vn||!GEARDB[g.key]) return; const it=GEARDB[g.key]; let dmg=null,mode='';
       if(WSTAT[g.key]){dmg=strDmg(String(WSTAT[g.key][4]),0); mode=String(WSTAT[g.key][3]||'');}
-      else if(g.cat==='vweap'){const m=/(\d+[LMSD])/.exec(it.s||''); if(m) dmg=m[1]; const mm=/\b(SS|SA|BF|FA)(\/(SS|SA|BF|FA))*\b/.exec(it.s||''); mode=mm?mm[0]:'SS';}
-      if(!dmg) return;
+      else if(g.cat==='vweap'){const m=/(\d+[LMSD])/.exec(it.s||''); if(m) dmg=m[1]; else dmg=/launcher/i.test(it.n)?(/rocket/i.test(it.n)&&!/missile/i.test(it.n)?'As rocket':'As missile'):'Special'; const mm=/\b(SS|SA|BF|FA)(\/(SS|SA|BF|FA))*\b/.exec(it.s||''); mode=mm?mm[0]:'SS';}
+      if(!dmg||(WSTAT[g.key]&&typeof weapMountKind==='function'&&!weapMountKind(g))) return;
       const dgc=(WSTAT[g.key]&&typeof gunCalc==='function')?gunCalc(g):null;
-      out.push({id:'v'+vi+'_'+i,grp:'drone',kind:'drone',n:vn+': '+it.n,veh:vn,dmg,mode,sen,pil,gun,gunChip,skill:gun,hasR2:!!R,rc:dgc?(dgc.C.rc||0):0,heavy:heavyRecoil(g.key,it.n),mini:miniRate(it.n),autoc:/Vigilant|Victory/i.test(it.n),mount:/ring/.test(mods)?'ring':/pintle/.test(mods)?'pintle':'fixed',note:(it.pg||'')+' · stowed on the '+vn+' in Stash'});});});
+      out.push({id:'v'+vi+'_'+i,grp:'drone',kind:'drone',n:vn+': '+it.n,veh:vn,lg:g,laun:launIs(g),dmg,mode,bands:WSTAT[g.key]&&typeof rangeBands==='function'?rangeBands(WSTAT[g.key][0],g,0):null,sen,pil,gun,gunChip,skill:gun,hasR2:!!R,rc:dgc?(dgc.C.rc||0):0,heavy:heavyRecoil(g.key,it.n),mini:miniRate(it.n),autoc:/Vigilant|Victory/i.test(it.n),mount:/ring/.test(mods)?'ring':/pintle/.test(mods)?'pintle':'fixed',note:(it.pg||'')+' · stowed on the '+vn+' in Stash'});});});
   // Matrix: Attack programs on the deck (core p. 175, 179)
   {const mx=typeof matrixInfo==='function'?matrixInfo():null; if(mx&&(mx.hasDeck||mx.vr2)) S.gear.forEach((g,i)=>{if(!GEARDB[g.key]) return; const r=+g.r||1;
     const pn=GEARDB[g.key].n, hp0=chipNoPool(/^computer/i)?0:(mx.pool||0);
@@ -313,6 +313,34 @@ const V2OPER=['Analyze','Browse','Commlink','Crash','Defuse','Deception','Decryp
 function fociFor(kind,what){B.fu=B.fu||{}; return S.gear.map((g,i)=>[g,i]).filter(([g])=>g.bondTo&&(+g.r||0)>0&&typeof focusBonded==='function'&&focusBonded(g)&&(kind==='spell'?(g.key==='magic:Spell Type Focus'&&g.bondTo===what.cat)||(g.key==='magic:Specific Spell Focus'&&g.bondTo===what.name):g.key==='magic:Spirit Focus'&&(what==='nature'?!/elemental/i.test(g.bondTo):g.bondTo===what))).map(([g,i])=>({i,r:+g.r,left:Math.max(0,+g.r-(B.fu[i]||0)),n:(g.key==='magic:Spell Type Focus'?'Spell Category Focus':GEARDB[g.key].n)+' ('+g.bondTo+') '+g.r}));}
 function fociLeft(L){return L.reduce((a,f)=>a+f.left,0);}
 function fociUse(L,n){B.fu=B.fu||{}; L.forEach(f=>{const t=Math.min(f.left,n); if(t>0){B.fu[f.i]=(B.fu[f.i]||0)+t; n-=t;}});}
+// A launcher's damage is its round's ("As grenade", "As rocket"): the rounds in the books in play, the ones the runner carries first
+function roundOpts(kind){const own={}; S.gear.forEach(g=>{if(g.key) own[g.key]=(own[g.key]||0)+(+g.qty||1);}); const L=[];
+  Object.keys(GEARDB).forEach(k=>{const it=GEARDB[k]; if(!it||it.legacy||(typeof itemVisible==='function'&&!itemVisible(it))) return; let d=null;
+    if(kind==='g'){if(WSTAT[k]&&WSTAT[k][0]==='grenade'&&/^\d+[LMSD]/.test(String(WSTAT[k][4]))) d=String(WSTAT[k][4]);}
+    else if(/^(Rocket|Missile),|\b(Rocket|Missile)$/.test(it.n)&&!/Launcher/i.test(it.n)){const m=/(\d+[LMSD])/.exec(it.s||''); if(m) d=m[1];}
+    if(d) L.push({k,d,own:own[k]||0,l:it.n+' · '+d+(own[k]?' (carried ×'+own[k]+')':''),pg:it.pg||''});});
+  return L.sort((a,b)=>(b.own>0)-(a.own>0)||a.l.localeCompare(b.l));}
+// ---- Launcher magazines (the player, 2026-12-15: fully worked, not a damage menu) ----
+// A launcher whose damage is its round's ("As grenade", "As rocket", "As missile") keeps what is loaded on its own gear line, g.mag, in
+// firing order. Grenade launchers load mini-grenades, which come as offensive, defensive or concussion (core p. 240, 242; FoF p. 48 adds
+// the IPE kinds): the kind is named as each one is loaded. Rocket and missile launchers load the rockets and missiles carried.
+// Loaded rounds stay on the gear list; firing one takes it off. While a runner is still being made nothing is taken off.
+const LSTOCK_G=['boom:Mini-grenade','boom:Air-Timed Mini-Grenade'];
+function launDmg0(g){const it=GEARDB[g.key]; if(!it) return ''; if(WSTAT[g.key]) return String(WSTAT[g.key][4]||''); if(g.cat==='vweap'&&/launcher/i.test(it.n)&&!/\d+[LMSD]/.test(it.s||'')) return /rocket/i.test(it.n)&&!/missile/i.test(it.n)?'As rocket':'As missile'; return '';}
+function launIs(g){return !!(g&&g.key&&GEARDB[g.key])&&/^As (grenade|rocket|missile)/i.test(launDmg0(g));}
+function launCap(g){const w=WSTAT[g.key], n=w?parseInt(String(w[2]),10):NaN; if(n>0) return n; const m=/(\d+)\s*\((?:m|c|b|cy)\)/.exec((GEARDB[g.key]||{}).s||''); return m?+m[1]:1;}
+function launKind(g){return /grenade/i.test(launDmg0(g))?'g':'r';}
+function launStockKeys(g){if(launKind(g)==='g') return LSTOCK_G.filter(k=>GEARDB[k]&&(typeof itemVisible!=='function'||itemVisible(GEARDB[k])||launOwned(k)>0)); const bal=/Ballista/i.test(GEARDB[g.key].n); return roundOpts('r').map(x=>x.k).filter(k=>/Ballista/i.test(GEARDB[k].n)===bal);}
+function launOwned(k){return S.gear.filter(x=>x.key===k&&!x.at).reduce((a,x)=>a+(+x.qty||1),0);}
+function launFree(k){return Math.max(0,launOwned(k)-S.gear.reduce((a,x)=>a+((x.mag||[]).filter(e=>e.k===k).length),0));}
+function launSync(){S.gear.forEach(g=>{if(!g.mag) return; if(!launIs(g)){delete g.mag; return;} g.mag=g.mag.filter(e=>e&&GEARDB[e.k]).slice(0,launCap(g));});
+  // rounds sold, lost or stashed since they were loaded come out of the magazines, the last loaded first
+  const seen={}; S.gear.forEach(g=>(g.mag||[]).forEach(e=>{seen[e.k]=(seen[e.k]||0)+1;}));
+  Object.keys(seen).forEach(k=>{let over=seen[k]-launOwned(k); for(let i=S.gear.length-1;i>=0&&over>0;i--){const m=S.gear[i].mag; if(!m) continue; for(let j=m.length-1;j>=0&&over>0;j--) if(m[j].k===k){m.splice(j,1); over--;}}});}
+function launD(e){if(e.s&&WSTAT[e.s]) return String(WSTAT[e.s][4]); const m=/(\d+[LMSD])/.exec((GEARDB[e.k]||{}).s||''); return m?m[1]:'—';}
+function launLab(e){return (e.s&&GEARDB[e.s]?GEARDB[e.s].n.replace(/ Grenade$/,'')+(e.k==='boom:Mini-grenade'?'':' (air-timed)'):GEARDB[e.k].n)+' · '+launD(e);}
+// fire the round up next: it leaves the magazine and, for a runner in play, the gear list
+function launFire(g){const e=(g.mag||[]).shift(); if(!e) return null; if(S.established&&!S.entering){const i=S.gear.findIndex(x=>x.key===e.k&&!x.at); if(i>=0){const x=S.gear[i]; if((+x.qty||1)>1) x.qty=(+x.qty||1)-1; else if(typeof gearRemoveAt==='function') gearRemoveAt(i); else S.gear.splice(i,1);}} return e;}
 function coreShield(){return S.gear.filter(g=>g.key==='prog:Shield'&&g.loaded).reduce((m,g)=>Math.max(m,+g.r||0),0);}
 function v2Utils(){return S.gear.map((g,i)=>[g,i]).filter(([g])=>/^prog2:/.test(g.key||'')&&!/^prog2:Attack/.test(g.key)&&GEARDB[g.key]).map(([g,i])=>({i,n:GEARDB[g.key].n,r:+g.r||1,deg:+g.deg||0,loaded:!!g.loaded}));}
 function v2Armor(){return v2Utils().filter(u=>u.n==='Armor'&&u.loaded).reduce((m,u)=>Math.max(m,Math.max(0,u.r-u.deg)),0);} // an Armor utility loses a point each time damage gets through (VR2 p. 99); g.deg counts them
@@ -343,6 +371,7 @@ function carriedHTML(T,G){const nm=g=>(GEARDB[g.key]||{}).n||g.name||'item', qn=
   const isAmmo=g=>forGunItem(g.key), ammoRows=mine.filter(g=>isAmmo(g)&&g.key!=='ammo:Spare Clip'&&GEARDB[g.key]);
   const weap=mine.filter(g=>(WSTAT[g.key]||MSTAT[g.key])&&!isAmmo(g)&&cat(g)!=='boom'&&!isArm(g));
   const wB=weap.map(g=>{const ws=WSTAT[g.key], ms=MSTAT[g.key], f=fg.find(x=>x.g===g), at=f&&(S.ammoT||{})[f.gid];
+    if(launIs(g)){const m=g.mag||[]; return `<div class="b2cg">${r(`${E(nm(g))} <span class="b2cld${m.length?'':' mt'}">${m.length?E(m.length+'/'+launCap(g)+' · '+m.map(launLab).join(', ')):'Empty'}</span>`,String(ws[4]||'')+(ws[3]?' · '+ws[3]:''),'has')}</div>`;}
     if(!f||!at) return `<div class="b2cg">${r(E(nm(g))+(qn(g)>1?' ×'+qn(g):''),ws?String(ws[4]||'')+(ws[3]?' · '+ws[3]:''):String(strDmg(ms[2],augAttr('str'))||''))}</div>`;
     const sp=feedSpec(g.key), c=gunCls(g), ld=at.in.n?`${AMSHORT(at.in.t)} ${at.in.n}${sp.cap!=null?'/'+sp.cap:''}`:'Empty';
     let o=r(`${E(f.label)} <span class="b2cld${at.in.n?'':' mt'}">${E(ld)}</span>`,String(ws[4]||'')+(ws[3]?' · '+ws[3]:''),'has');
@@ -434,7 +463,7 @@ function nightHTML(){
     SITS.forEach(([id,lab,opts])=>sitPills(id,lab,opts));
     situ+=step('aim','Take Aim actions (max '+Math.floor((W.skill||0)/2)+')',B.aim||0);
     if(B.aim){rows.push(['Aimed shot',B.aim+' Simple Action'+(B.aim>1?'s':'')+' · core p. 82',SIGN(-B.aim)]); tn-=B.aim; sitAdd('aim '+B.aim,-B.aim);}
-    if(W.gid){const at=(S.ammoT||{})[W.gid]; if(at){const types=amTypes(W.gid); ammoLine=`<div class="b2f b2wide b2ammo"><span class="b2k">Loaded</span><div class="b2am"><b>${at.in.n}${W.cap!=null?'/'+W.cap:''}</b> ${E(at.in.n?AMSHORT(at.in.t):'empty')}${at.clips.length?' · '+clipStacks(at,W.cap).map(s=>clipStackLab(s,W.cap).toLowerCase()).join(', '):''}
+    if(W.gid&&!W.laun){const at=(S.ammoT||{})[W.gid]; if(at){const types=amTypes(W.gid); ammoLine=`<div class="b2f b2wide b2ammo"><span class="b2k">Loaded</span><div class="b2am"><b>${at.in.n}${W.cap!=null?'/'+W.cap:''}</b> ${E(at.in.n?AMSHORT(at.in.t):'empty')}${at.clips.length?' · '+clipStacks(at,W.cap).map(s=>clipStackLab(s,W.cap).toLowerCase()).join(', '):''}
         ${types.length?`<select data-b2="amsel" aria-label="Ammo to load">${types.map(t=>`<option value="${E(t)}" ${t===at.sel?'selected':''}>${E(AMSHORT(t))} (${amPool(W.gid,t)} left)</option>`).join('')}</select><button class="ghost" data-b2a="load">Load</button>`:''}${at.clips.some(c=>c.n>0)?'<button class="ghost" data-b2a="swap">Change clip</button>':''}</div></div>`;
         if(at.in.n<rounds) dmgNote=(dmgNote?dmgNote+' · ':'')+'not enough rounds loaded';
         if(W.belt) situ+=step('beltn','Rounds on a belt (Load links up this many)',beltLen(W.gid));}}
@@ -456,7 +485,7 @@ function nightHTML(){
     if(vt){top+=step('tnb','Target’s Signature (GM)',B.tnBase); tn=B.tnBase; rows.push(['Target’s Signature','sensor-enhanced gunnery · R2 p. 58',String(tn)]);
     situ+=pills('urb','Where',[['n','Not urban'],['u','Urban, built-up +2']],B.urb||'n'); if(B.urb==='u'){rows.push(['Urban environment','R2 p. 58','+2']); tn+=2; sitAdd('urban',2);}
     situ+=pills('los','Line of sight',[['i','Interrupted'],['d','Direct and clear −3']],B.los||'i'); if(B.los==='d'){rows.push(['Direct line of sight','R2 p. 58','−3']); tn-=3; sitAdd('direct line of sight',-3);}}
-    else {top+=pills('rng','Range (GM, from the weapon’s range table)',[0,1,2,3].map(j=>[j,['Short · 4','Medium · 5','Long · 6','Extreme · 9'][j]]),B.rng); tn=[4,5,6,9][B.rng]; rows.push(['Range','core p. 88; sensor-enhanced gunnery is for vehicle targets (R2 p. 58)',String(tn)]);
+    else {top+=pills('rng','Range (GM, from the weapon’s range table)',[0,1,2,3].map(j=>[j,['Short','Medium','Long','Extreme'][j]+(W.bands&&W.bands[j]?' '+W.bands[j]+' m':'')+' · '+[4,5,6,9][j]]),B.rng); tn=[4,5,6,9][B.rng]; rows.push(['Range','core p. 88; sensor-enhanced gunnery is for vehicle targets (R2 p. 58)',String(tn)]);
       SITS.forEach(([id,lab,opts])=>{if(id==='two'||id==='me') return; sitPills(id,lab,opts);});}
     let rec=0, why=''; if(B.mode==='s2'){rec=1;why='second shot +1';} else if(B.mode==='b1'){rec=3;why='burst +3';} else if(B.mode==='b2'){rec=6;why='second burst, +6 in all';} else if(B.mode[0]==='f'){rec=B.fired+rounds;why=`+1 per round this phase (${B.fired} before + ${rounds})`;}
     if(rec){// R2 p. 58, 131: a fixed mount or turret halves recoil before the weapon's own compensation, which cancels the heavy-weapon doubling;
@@ -532,6 +561,15 @@ function nightHTML(){
   tn=Math.max(2,tn);
   // dice
   const aimLock=W.kind==='gun'&&(B.aim||0)>=2;
+  const LG=W.laun?(W.lg||W.g):null;
+  if(LG){launSync(); const cap=launCap(LG), mag=LG.mag||[], kind=launKind(LG), SK=launStockKeys(LG), ST=kind==='g'?roundOpts('g'):[];
+    const rk=SK.includes(B.lrk)?B.lrk:(SK.find(k=>launFree(k)>0)||SK[0]||''), rs=kind==='g'?((ST.find(x=>x.k===B.lrs)||ST[0]||{}).k||''):''; B.lrk=rk; B.lrs=rs;
+    const canLoad=mag.length<cap&&!!rk&&launFree(rk)>0&&(kind!=='g'||!!rs), none=!SK.some(k=>launOwned(k)>0);
+    ammoLine=`<div class="b2f b2wide b2ammo"><span class="b2k">Loaded · fires in this order</span><div class="b2am"><b>${mag.length}/${cap}</b> ${mag.length?mag.map((e,j)=>`<button type="button" class="ghost b2lch" data-b2a="lunl" data-d="${j}" aria-label="Unload ${E(launLab(e))}">${j===0?'Next: ':''}${E(launLab(e))} ×</button>`).join(''):'empty'}</div>
+      <div class="b2am">${SK.length?`<select data-b2="lrk" aria-label="Round to load">${SK.map(k=>`<option value="${E(k)}" ${k===rk?'selected':''}>${E(GEARDB[k].n)} (${launFree(k)} left)</option>`).join('')}</select>`:''}${kind==='g'&&ST.length?`<select data-b2="lrs" aria-label="Kind of mini-grenade">${ST.map(x=>`<option value="${E(x.k)}" ${x.k===rs?'selected':''}>${E(GEARDB[x.k].n.replace(/ Grenade$/,''))} · ${E(x.d)}</option>`).join('')}</select>`:''}<button class="ghost" data-b2a="lload" ${canLoad?'':'disabled'}>Load one</button><button class="ghost" data-b2a="lfill" ${canLoad?'':'disabled'}>Fill</button></div>${none?`<p class="note b2warn">You carry no ${kind==='g'?'mini-grenades':'rockets or missiles'} for it. Get some in the Marketplace.</p>`:''}</div>`;
+    if(mag.length){dmg=launD(mag[0]); dmgNote='the round up next, '+launLab(mag[0])+'; it scatters and bursts as that round does';} else {dmg='—'; dmgNote='Nothing loaded: load a round first.';}}
+  const launEmpty=!!LG&&!(LG.mag||[]).length;
+  if(W.kind==='drone'&&W.dmg==='Special') dmgNote='No damage code: what a hit does is in the weapon’s own entry ('+String(W.note||'').split(' · ')[0]+').';
   const FF=(W.kind==='spell'||W.kind==='cast')&&W.sp?fociFor('spell',{name:W.sname,cat:W.sp.cat}):[], fLeft=fociLeft(FF), fsp=Math.min(B.fsp||0,fLeft); B.fsp=fsp;
   if(W.kind==='spell'){maxSp=B.mpool; const sp=Math.min(B.spend,maxSp); dice=spellF+sp+fsp; dSrc='Force '+spellF+(sp?' + '+sp+' Magic Pool':'')+(fsp?' + '+fsp+' focus dice':'');}
   else if(W.kind==='matrix'||W.kind==='util'||W.kind==='vsys'){if(B.hpool==null||B.hpMax!==W.hp){B.hpMax=W.hp;B.hpool=W.hp;} maxSp=W.v2||W.kind==='vsys'?B.hpool:Math.min(B.hpool,W.rating); const sp=Math.min(B.spend,maxSp);
@@ -552,6 +590,7 @@ function nightHTML(){
   if(FF.length) poolCtl+=step('fsp','Focus dice ('+(fLeft-fsp)+' left)',fsp).replace(/<\/div>$/,'<small class="note b2fnote">'+E(FF.map(f=>f.n).join(', '))+'</small></div>');
   const notLoaded=(W.kind==='matrix'||W.kind==='util'||W.kind==='medic')&&!W.loaded;
   const nlG=notLoaded&&W.gi!=null?S.gear[W.gi]:null, nlDk=nlG&&typeof deckInfo==='function'?deckInfo():null, nlSz=nlG&&GEARDB[nlG.key]&&GEARDB[nlG.key].sz?GEARDB[nlG.key].sz(+nlG.r||1):0, tooBig=!!(nlDk&&nlSz>nlDk.am);
+  const noPilot=W.kind==='drone'&&B.dmode==='auto'&&!(W.pil>0);
   const downNow=(S.phys>=10||S.stun>=10)&&!(W.kind==='drone'&&B.dmode==='auto'), crashedNow=['util','matrix','vsys','medic'].includes(W.kind)&&(S.mxDmg||0)>=10; if(!downNow&&!crashedNow) B.anyway=false; const stopRoll=(downNow||crashedNow)&&!B.anyway;
   const anyBtn=B.anyway?' The GM let them act anyway.':' <button class="ghost" data-b2a="anyway">Act anyway (GM’s call)</button>';
   if(aimLock) rows.push(['No Combat Pool dice','aiming over more than one Combat Phase · core p. 82','—']);
@@ -656,8 +695,8 @@ function nightHTML(){
      ${B.sitOpen?`<div class="b2sitbg" data-b2a="sitdone"></div><div class="b2sit" id="b2sit" role="dialog" aria-label="Situation"><div class="b2sith"><b>Situation</b><span class="note">${E(sitLab.replace(/^Situation: /,''))}</span></div><div class="b2sitg">${situ}</div><div class="b2sitf"><button class="ghost" data-b2a="clear">Clear</button><button class="primary" data-b2a="sitdone">Done</button></div></div>`:''}
      <div class="b2one">
       <div class="b2res"><div class="b2nums"><div><span class="b2k">Dice</span><b>${dice}</b><small>${E(dSrc)}</small></div><div><span class="b2k">Target number</span><b class="b2warn">${tn}</b></div><div><span class="b2k">Damage</span><b>${E(dmg)}</b><small>${E(dmgNote||W.note||'')}</small></div></div>
-       ${downNow?`<p class="b2warn" role="status">${S.phys>=10?"Physical track full: the runner is down and can’t act (core p. 112).":"Stun track full: the runner is unconscious (core p. 112)."} Heal or wake them first.${anyBtn}</p>`:""}${crashedNow?`<p class="b2warn" role="status">The deck has crashed: restart it before running programs (core p. 179).${downNow?"":anyBtn}</p>`:""}
-       <div class="b2row"><button class="primary b2roll" data-b2a="roll" ${W.grp==='off'||notLoaded||stopRoll?'disabled':''}>Roll ${dice} dice${rounds?' · '+rounds+' round'+(rounds>1?'s':''):''}</button></div>
+       ${noPilot?'<p class="b2warn" role="status">This one has no Pilot rating, so it can’t shoot on its own. Fire it rigged in.</p>':''}${downNow?`<p class="b2warn" role="status">${S.phys>=10?"Physical track full: the runner is down and can’t act (core p. 112).":"Stun track full: the runner is unconscious (core p. 112)."} Heal or wake them first.${anyBtn}</p>`:""}${crashedNow?`<p class="b2warn" role="status">The deck has crashed: restart it before running programs (core p. 179).${downNow?"":anyBtn}</p>`:""}
+       <div class="b2row"><button class="primary b2roll" data-b2a="roll" ${W.grp==='off'||notLoaded||stopRoll||noPilot||launEmpty?'disabled':''}>Roll ${dice} dice${rounds?' · '+rounds+' round'+(rounds>1?'s':''):''}</button></div>
        ${notLoaded?(tooBig?`<p class="note b2warn">${E(GEARDB[nlG.key].n)} ${+nlG.r||1} is ${nlSz} Mp, more than the deck’s ${nlDk.am} Mp of active memory in all, so it can never be loaded (${nlDk.vr2?'VR2 p. 85':'core p. 172'}). Lower its rating or add active memory.</p>`:`<p class="note b2warn">This program isn’t in active memory. Load it first (a Simple Action to start; big programs take longer, core p. 173–174). <button class="ghost" data-b2a="mload">Load it</button></p>`):''}
        <div class="b2rc" aria-live="polite">${B.roll?`<b class="b2rc-big${nodeFail?' b2warn':''}">${E(res)}</b><div class="b2dice">${rolled}</div>`:`<p class="note">${E(res)}</p>`}</div>${whyCard('atk',amods,whyBox('Attack · '+W.n,`TN ${tn} · ${dice} dice`,[['Target number','','','h'],...rows.map(([k,s,v])=>{const m=String(s).match(/^(target is|target cover|you are|you’re in melee with|second firearm|other targets this phase) · (.*)$/); return m?[m[1].charAt(0).toUpperCase()+m[1].slice(1)+': '+k.charAt(0).toLowerCase()+k.slice(1),m[2],v,'tn']:[k,s,v,'tn'];}),['Target number','',String(tn),'t'],...whyDiceRows(dSrc,dice,['gun','melee'].includes(W.kind)&&!aimLock?['Combat Pool',maxSp]:null)],{cm:W.skn?'sktn:'+W.skn:'tn'}))}${hitRow}${kOK?karmaTuck(B.roll,'atk',kdBase):`<p class="note">Karma Pool is for your own tests; this is the ${W.kind==='spirit'?'spirit’s':'drone’s'} roll.</p>`}${drain}</div>
       <div class="b2aside"><button class="ghost" data-b2a="copy" ${W.grp==='off'?'disabled':''}>Copy for Roll20</button><button class="ghost" data-b2a="newact">New action: refresh pools</button><button class="ghost" data-b2a="newturn">New Combat Turn</button><button class="ghost" data-b2a="newscene">New scene</button>
@@ -704,7 +743,7 @@ function spiritsHTML(){const L=S.spirits||[], herm=typeof tradOf==='function'?tr
 // Drones in the network act in the rigger's Combat Phase, the rigger first (R2 p. 67), so one Initiative roll covers them all; rolling
 // one for each drone is a table's own rule and is offered as such.
 const isDroneG=g=>{const it=GEARDB[g.key]; if(!it) return false; const R=typeof R2OBJ!=='undefined'?R2OBJ[g.key]:null; return R&&typeof VTYPE!=='undefined'&&VTYPE[R.n]?!!VTYPE[R.n][1]:/\bDrone\b/i.test(it.n);};
-function droneList(){const V=S.gear.filter(g=>isVehG(g)&&GEARDB[g.key]); return V.map((g,vi)=>({g,vi,gi:S.gear.indexOf(g)})).filter(x=>isDroneG(x.g));}
+function droneList(){const V=S.gear.filter(g=>vehReal(g)&&GEARDB[g.key]); return V.map((g,vi)=>({g,vi,gi:S.gear.indexOf(g)})).filter(x=>isDroneG(x.g));}
 const DN=()=>B.dn||(B.dn={open:{},jump:null,tn:4,res:{},each:'rig'});
 const trkOn=()=>{try{return localStorage.getItem('sr2-r20trk')==='1';}catch(e){return !!B.trk;}};
 function trkHTML(){return `<label class="b2chk b2trk"><input type="checkbox" id="b2trk" data-b2c="trk" ${trkOn()?'checked':''}> Send Initiative to Roll20’s turn tracker <span class="note">select your token in Roll20 before you paste</span></label>`;}
@@ -765,14 +804,18 @@ const VSKILLS=/^(Car|Bike|Hovercraft|Motorboat|Rotor Craft|Sailboat|Vectored Thr
 const VDM=n=>n>=10?'Destroyed':n>=6?'Serious':n>=3?'Moderate':n>=1?'Light':'';
 const VDMT=n=>n>=6?3:n>=3?2:n>=1?1:0; // vehicle damage modifier to tests that involve the vehicle (core p. 109)
 const ESCM={o:-4,n:-2,r:0,t:2};          // Escape Test modifiers (core p. 107)
-function vehCalc(){const V=S.gear.filter(g=>isVehG(g)&&GEARDB[g.key]); if(!V.length) return null;
-  const vi=Math.min(B.vveh||0,V.length-1), v=V[vi], R=typeof R2OBJ!=='undefined'?R2OBJ[v.key]:null, rr=R?R.r:{}; const hand=parseInt(String(rr.H||'').split('/')[0],10)||4, cruise=parseInt(String(rr.Sp||'').split('/')[0],10)||0;
-  const VS=typeof VSTAT!=='undefined'?VSTAT[v.key]:null; let body=VS?+VS[2]||0:null, armor=VS?+VS[3]||0:null;
+// which driving skill goes with which kind of vehicle (the kinds are the shop's, b2shop.js vkind)
+const VSKFOR={car:/^Car/i,bike:/^Bike/i,hover:/^Hovercraft/i,boat:/^(Motorboat|Sailboat|Ship)/i,plane:/^Winged Plane/i,rotor:/^(Rotor Craft|Vectored Thrust)/i,lta:/^LTA/i,walker:/^Walker/i,air:/^(Winged Plane|Rotor Craft|Vectored Thrust)/i};
+function vehCalc(){const V=S.gear.filter(g=>vehReal(g)&&GEARDB[g.key]); if(!V.length) return null;
+  const vi=Math.min(B.vveh||0,V.length-1), v=V[vi], R=typeof R2OBJ!=='undefined'?R2OBJ[v.key]:null, rr=R?R.r:{}; const VS=typeof VSTAT!=='undefined'?VSTAT[v.key]:null;
+  // no Rigger 2 line: the vehicle's own entry gives Handling and speed; with neither, Handling 4 is assumed and the panel says so
+  const handR=parseInt(String(rr.H||'').split('/')[0],10)||(VS&&+VS[0])||0, hand=handR||4, cruise=parseInt(String(rr.Sp||'').split('/')[0],10)||(VS?parseInt(String(VS[1]||'').split('/')[0],10)||0:0); let body=VS?+VS[2]||0:null, armor=VS?+VS[3]||0:null;
   if(R&&v.vb&&v.vb.mods&&v.vb.mods.length&&typeof vbFixG==='function'){try{const vv=vbFixG(v), rc=VB.calc(vv,v.vb); if(vv&&vv.B!=null) body=+vv.B||0; if(rc&&rc.s&&rc.s.A!=null) armor=+rc.s.A||0;}catch(e){}}
-  const sk=[]; S.skills.filter(x=>x.name&&VSKILLS.test(x.name)).forEach(x=>skillPartsNow(x).forEach(p=>{if(p.r) sk.push([p.label,p.r,p.chip]);})); chipsOn().forEach(([g])=>{const n=chipSkill(g), c=chipInfo(g); if(n&&(VSKILLS.test(c.sk)||VSKILLS.test(n))&&!sk.some(x=>chipEq(x[0],n))) sk.push([n,+g.r||0,true]);}); const ski=Math.min(B.vsk||0,Math.max(0,sk.length-1)); const skill=sk[ski]||['no vehicle skill: defaulting (GM)',0];
+  const sk=[]; S.skills.filter(x=>x.name&&VSKILLS.test(x.name)&&!/\(B\/R\)/.test(x.name)).forEach(x=>skillPartsNow(x).forEach(p=>{if(p.r) sk.push([p.label,p.r,p.chip]);})); chipsOn().forEach(([g])=>{const n=chipSkill(g), c=chipInfo(g); if(n&&(VSKILLS.test(c.sk)||VSKILLS.test(n))&&!sk.some(x=>chipEq(x[0],n))) sk.push([n,+g.r||0,true]);}); {const vk=window.SR2SHOP&&SR2SHOP.vkind?SR2SHOP.vkind(v.key,GEARDB[v.key]):null, re=vk&&VSKFOR[vk.type]; if(re){sk.forEach(x=>{x[3]=re.test(x[0])?1:0;}); sk.sort((a,b)=>b[3]-a[3]);}} // the skill for this kind of vehicle comes first (Range Day batch 4)
+  const ski=Math.min(B.vsk||0,Math.max(0,sk.length-1)); const skill=sk[ski]||['no vehicle skill: defaulting (GM)',0];
   const vcr=gearLevel('body:Vehicle Control Rig'), cp=vcr?Math.floor((attrNow('quick')+attrNow('int'))/2)+2*vcr:0; if(B.cpool==null||B.cpMax!==cp){B.cpMax=cp;B.cpool=cp;}
   const kind=['pos','crash','hit'].includes(B.vtest)?B.vtest:'pos', ter=B.vter||'n', vChip=!!skill[2]&&chipNoPool(VSKILLS), dmg=Math.max(0,Math.min(10,+v.vdmg||0)), vdm=VDMT(dmg), r2=!!booksOn().r2;
-  const o={V,vi,v,hand,cruise,body,armor,sk,ski,skill,cp,kind,ter,vChip,dmg,vdm,r2};
+  const o={V,vi,v,hand,handR,cruise,body,armor,sk,ski,skill,cp,kind,ter,vChip,dmg,vdm,r2};
   if(kind!=='hit'){const tm=(kind==='pos'?{o:0,n:1,r:2,t:4}:{o:-1,n:0,t:2,r:4})[ter]; o.tm=tm; o.tn=Math.max(2,hand+tm+vdm+woundMods().m+susPen()); o.sp=vChip?0:Math.min(B.vsp||0,B.cpool); o.dice=skill[1]+o.sp; return o;}
   const H=B.vh||(B.vh={pow:6,lvl:'M',att:1,av:false}); const bd=body!=null?body:Math.max(0,B.vhB||0), ar=armor!=null?armor:Math.max(0,B.vhA||0), L=L4.indexOf(H.lvl);
   o.H=H; o.bd=bd; o.ar=ar; o.lvl=H.av?H.lvl:(L>0?L4[L-1]:null); o.noPen=!H.av&&ar>0&&H.pow<=ar;
@@ -780,7 +823,7 @@ function vehCalc(){const V=S.gear.filter(g=>isVehG(g)&&GEARDB[g.key]); if(!V.len
   // core: armor works as a barrier, Power minus Body + armor (Body alone if unarmored), Body + half armor in dice; AV loses armor only
   const tnP=r2?H.pow-(H.av?Math.floor(ar/2):ar):(H.av?H.pow-ar:ar>0?H.pow-(bd+ar):H.pow-bd); o.tn=Math.max(2,tnP);
   o.cap=r2?skill[1]:Infinity; o.sp=vChip?0:Math.min(B.vsp||0,B.cpool,o.cap); o.dice=(r2||!ar?bd:bd+Math.floor(ar/2))+o.sp; o.pg=r2?'R2 p. 53':'core p. 108'; return o;}
-function vehHTML(){const o=vehCalc(); if(!o) return ''; const {V,vi,v,hand,cruise,sk,ski,skill,cp,kind,ter,vChip,dmg,vdm,r2}=o;
+function vehHTML(){const o=vehCalc(); if(!o) return ''; const {V,vi,v,hand,handR,cruise,sk,ski,skill,cp,kind,ter,vChip,dmg,vdm,r2}=o;
   const sel=(id,lab,opts,val)=>`<label class="b2f"><span class="b2k">${E(lab)}</span><select data-b2="${id}">${opts.map(([o,t])=>`<option value="${E(o)}" ${String(o)===String(val)?'selected':''}>${E(t)}</option>`).join('')}</select></label>`;
   const step=(id,lab,val)=>`<div class="b2f"><span class="b2k">${E(lab)}</span><div class="b2step"><button class="ghost" data-b2s="${id}" data-d="-1" aria-label="Lower ${E(lab)}">−</button><b>${E(val)}</b><button class="ghost" data-b2s="${id}" data-d="1" aria-label="Raise ${E(lab)}">+</button></div></div>`;
   const num=(id,lab,val)=>`<label class="b2f"><span class="b2k">${E(lab)}</span><input type="number" min="0" inputmode="numeric" data-b2="${id}" value="${val==null||val===''?'':E(val)}" style="width:6rem"></label>`;
@@ -789,9 +832,9 @@ function vehHTML(){const o=vehCalc(); if(!o) return ''; const {V,vi,v,hand,cruis
   let ctl='', rows='', btn='', tail='', extra='';
   if(kind!=='hit'){
     ctl=sel('vter','Terrain',[['o','Open'],['n','Normal'],['r','Restricted'],['t','Tight']],ter)+pool;
-    rows=`<div class="b2r"><span>Handling</span><b>${hand}</b></div><div class="b2r alt"><span>Terrain</span><b>${SIGN(o.tm)}</b></div>${vdm?`<div class="b2r"><span>Vehicle damage</span><b class="b2warn">+${vdm}</b></div>`:''}${woundMods().m?`<div class="b2r"><span>Wounds</span><b class="b2warn">+${woundMods().m}</b></div>`:''}<div class="b2r tot"><span>Target number</span><b>${o.tn}</b></div>`;
+    rows=`<div class="b2r"><span>Handling${handR?'':' <small>none listed for this vehicle: 4 assumed, ask the GM</small>'}</span><b>${hand}</b></div><div class="b2r alt"><span>Terrain</span><b>${SIGN(o.tm)}</b></div>${vdm?`<div class="b2r"><span>Vehicle damage</span><b class="b2warn">+${vdm}</b></div>`:''}${woundMods().m?`<div class="b2r"><span>Wounds</span><b class="b2warn">+${woundMods().m}</b></div>`:''}<div class="b2r tot"><span>Target number</span><b>${o.tn}</b></div>`;
     btn=`<button class="primary" data-b2a="vroll">Roll ${o.dice} dice</button><button class="ghost" data-b2a="vref">New turn${kind==='pos'?': log it and refresh Control Pool':': refresh Control Pool'}</button>`;
-    tail=kind==='pos'?`Each success moves you ${cruise||'cruising speed'} m; keep the count for the Escape Test (core p. 106–107).`:`Fail and you crash: Power ${Math.floor(cruise/10)} (cruising speed ÷ 10), damage by speed (core p. 107).`;
+    tail=kind==='pos'?(cruise?`Each success moves you ${cruise} m; keep the count for the Escape Test (core p. 106–107).`:'Each success moves you the vehicle’s cruising speed in meters; no speed is listed for this one, so ask the GM (core p. 106–107).'):(cruise?`Fail and you crash: Power ${Math.floor(cruise/10)} (cruising speed ÷ 10), damage by speed (core p. 107).`:'Fail and you crash: Power is the cruising speed ÷ 10; no speed is listed for this vehicle, so ask the GM (core p. 107).');
     if(kind==='pos') extra=chaseHTML(o,sel,step,num);}
   else {const H=o.H, known=o.body!=null;
     ctl=sel('vhk','Weapon',[['w','Ordinary weapon'],['av','Anti-vehicle (AV) munition']],H.av?'av':'w')+step('vhp','Incoming Power',H.pow)+sel('vhl','Damage level',[['L','Light'],['M','Moderate'],['S','Serious'],['D','Deadly']],H.lvl)+step('vha','Attacker’s successes',H.att)+(known?'':step('vhB','Vehicle Body',o.bd)+step('vhA','Vehicle armor',o.ar))+pool;
@@ -801,7 +844,7 @@ function vehHTML(){const o=vehCalc(); if(!o) return ''; const {V,vi,v,hand,cruis
     btn+=`<button class="ghost" data-b2a="vhmark" ${B.vhRes&&B.vhRes.boxes&&B.vhRes.vk===v.key+'|'+vi?'':'disabled'}>Mark it on the vehicle</button>${dmg?'<button class="ghost" data-b2a="vhfix">Repaired: clear the track</button>':''}`;
     tail=`${r2?`Body${o.cap?' + Control Pool (up to the skill, '+o.cap+')':''}`:`Body${o.ar?' + half armor':''}${cp?' + Control Pool':''}`} against the Power left after armor; standard staging. Serious damage from one attack means a Crash Test (${r2?'R2 p. 51':'core p. 107'}).`;}
   return `<section class="b2pan"><div class="b2h"><h3>Vehicle tests</h3><span class="note">chases, crashes and damage, core p. 106–109${r2?', R2 p. 53':''}</span></div>
-   <div class="b2ctl">${sel('vveh','Vehicle',V.map((g,j)=>[j,vehName(g)]),vi)}${sel('vsk','Skill',sk.length?sk.map((x,j)=>[j,x[0]+' '+x[1]]):[[0,'none']],ski)}
+   <div class="b2ctl">${sel('vveh','Vehicle',V.map((g,j)=>[j,vehName(g)]),vi)}${sel('vsk','Skill',sk.length?sk.map((x,j)=>[j,x[0]+' '+x[1]+(x[3]===0?' (another kind of vehicle)':'')]):[[0,'none']],ski)}
    ${sel('vtest','Test',[['pos','Position Test (each turn of a chase)'],['crash','Crash Test (Serious damage, no driver action, a ram)'],['hit','Got hit: vehicle damage']],kind)}${ctl}</div>
    <div class="b2rows">${track}${rows}</div>
    <div class="b2row">${btn}</div>
@@ -1004,7 +1047,8 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn='';
   else if(a==='cini'){const T=sheetStats(), I=iniNow(T); copyOut(`&{template:default} {{name=${who()}: ${I.m?(I.m.rig?'Rigging ':'Matrix '):''}Initiative}} {{Initiative=[[${I.r-T.wmod.m}+${I.d}d6${trkOn()?' &{tracker}':''}]]}}`+(I.m?'':cmR20([['ini'],['react'],['attr','quick'],['attr','int']])),'Initiative'+(trkOn()?' (select your token in Roll20 first)':''),'ini');}
   else if(a.slice(0,3)==='dn:'){if(dnAct(a.slice(3),B._actD)) render(); else redraw(); return;}
   else if(a==='roll'||a==='copy'){
-    if(W.kind==='gun'&&W.gid){const at=(S.ammoT||{})[W.gid]; if(at){if(at.in.n<C.rounds){B.warn='Not enough rounds loaded: load or change the clip first.'; return redraw();} ammoAct(W.gid,'fire',C.rounds);}}
+    let lfired=null; if(W.laun){const g=W.lg||W.g; if(!(g.mag||[]).length){B.warn='Nothing loaded: load a round first.'; return redraw();} const e=launFire(g); lfired=launLab(e)+', '+g.mag.length+' left loaded'; const n=attacks().find(x=>(x.lg||x.g)===g&&x.kind===W.kind); if(n) B.wid=n.id;}
+    if(W.kind==='gun'&&W.gid&&!W.laun){const at=(S.ammoT||{})[W.gid]; if(at){if(at.in.n<C.rounds){B.warn='Not enough rounds loaded: load or change the clip first.'; return redraw();} ammoAct(W.gid,'fire',C.rounds);}}
     if(W.kind==='gun'||W.kind==='drone') B.fired+=C.rounds;
     if(W.kind==='spell'||W.kind==='cast'){B.mpool-=C.spend; if(C.fsp){fociUse(C.FF,C.fsp); B.fsp=0;}} else if(W.kind==='matrix'||W.kind==='util'||W.kind==='vsys') B.hpool-=C.spend; else B.pool-=C.spend; B.spend=0;
     const kd=kdTake(B,C.kd||0); if(a==='roll'){B.roll={r:rollN(C.dice,C.tn),tn:C.tn,pool:C.spend,kc:0,ks:0,kd}; B.copy=null;
@@ -1014,7 +1058,8 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn='';
     else {const why=C.rows.map(r=>r[0].toLowerCase()+' '+r[2]).join(', '); let t=`&{template:default} {{name=${who()}: ${W.n}}} {{Dice=${C.dice} (${C.dSrc})}} {{Target number=${C.tn} (${why})}} {{Successes=${r20(C.dice,C.tn)}}} {{Damage=${C.dmg}}}`;
       if((W.kind==='util'||(W.kind==='matrix'&&!W.v2))&&B.sec){const sc=Math.min(4,B.sec); t+=` {{Security Code=${SECN[sc]}: needs ${sc} more success${sc>1?'es':''} than ${W.kind==='util'?'the node rolls':'the target rolls'} (core p. ${W.kind==='util'?174:179})}}`;} else if(W.kind==='util') t+=` {{Needs=more successes than the node rolls (core p. 174)}}`;
       if(W.kind==='vsys') t+=` {{Host=${r20(B.vsv||4,Math.max(2,B._df||2))} vs Detection Factor ${B._df||2}: more successes than the host wins; host successes go on the security tally (VR2 p. 19)}}`;
-      if(W.kind==='gun'&&W.gid){const at=S.ammoT[W.gid]; t+=` {{Rounds=${C.rounds} fired, ${at.in.n} left}}`;}
+      if(W.kind==='gun'&&W.gid&&!W.laun){const at=S.ammoT[W.gid]; t+=` {{Rounds=${C.rounds} fired, ${at.in.n} left}}`;}
+      if(lfired) t+=` {{Round=${lfired}}}`;
       if(W.kind==='spell'){const dt=Math.max(2,Math.floor(C.spellF/2)+(W.sp.m||0))+susPen(); t+=` {{Drain=${r20(attrNow('wil')+B.mpool,dt)} vs ${drainText(W.sp,C.spellF)}${C.spellF>magicNow()?' Physical':' Stun'}}}`;}
       t+=cmR20([['tn'],...(W.skn?[['sktn',W.skn],['skill',W.skn]]:[])]); copyOut(t,'Attack'); B.roll=null;}
     if(W.kind==='gun'&&W.gid){render(); return;}}
@@ -1070,6 +1115,7 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn='';
   else if(a==='hitcopy'){const t=B._hc; if(!t) return; let ok=false; try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{},()=>{}); ok=true;}}catch(e){} B.hitCopied={t,ok};}
   else if(a==='hitpaste'){const inp=document.querySelector('#b2night [data-b2in="hitpaste"]'); B.hitTxt=inp?inp.value:(B.hitTxt||''); if(!B.hitTxt.trim()&&navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(x=>{B.hitTxt=String(x||''); hitApply();},()=>{B.hitMsg={t:'Paste the line into the box first: this browser didn’t share the clipboard.',bad:1}; redraw();}); return;} return hitApply();}
   else if(a==='jumpcond'){B.vitOpen=false; B.drop='cond';}
+  else if(a==='lload'||a==='lfill'||a==='lunl'){const g=W&&W.laun?(W.lg||W.g):null; if(g){g.mag=g.mag||[]; if(a==='lunl') g.mag.splice(+B._actD||0,1); else {const cap=launCap(g); do{if(g.mag.length>=cap||!B.lrk||launFree(B.lrk)<1) break; g.mag.push(launKind(g)==='g'?{k:B.lrk,s:B.lrs}:{k:B.lrk});}while(a==='lfill');} B.roll=null; B.warn=null; render(); return;}}
   else if(a==='load'||a==='swap'){if(W.gid){if(a==='load'&&B.amSel) S.ammoT[W.gid].sel=B.amSel; ammoAct(W.gid,a); render(); return;}}
   else if(a==='drain'){const sp=W.sp, F=C.spellF, dt=Math.max(2,Math.floor(F/2)+(sp.m||0))+susPen(), fd=C.FF?fociLeft(fociFor('spell',{name:W.sname,cat:sp.cat})):0, n=attrNow('wil')+B.mpool+fd, r=rollN(n,dt), k=r.filter(x=>x>=dt).length; const lv0=sp.lv==='W'?(W.kind==='cast'&&B._heal?B._heal.wl:null):sp.lv==='X'?null:sp.lv;
     const dm=`TN ${dt}: half the Force (${F})${sp.m?(sp.m>0?' +':' −')+Math.abs(sp.m):''}${susPen()?', sustaining +'+susPen():''} · Willpower ${attrNow('wil')} + Magic Pool ${B.mpool}${fd?' + focus dice '+fd:''}`;
@@ -1318,7 +1364,7 @@ function setB2(k,v){const t={value:v};
     if(k==='wid'){B.wid=t.value; B.widBy=B.widBy||{}; B.widBy[S.id]=t.value;B.mode='s1';B.rng=0;B.roll=null;B.spend=0;B.aim=0;B.force=0;B.mount=null;}
     else if(k==='mode') B.mode=t.value==='fa'?'f'+(B.faN||3):t.value; else if(k==='dmode'){B.dmode=t.value; B.spend=0;} else if(k==='mount') B.mount=t.value; else if(k==='urb') B.urb=t.value; else if(k==='los') B.los=t.value; else if(k==='spt') B.spt=t.value; else if(k==='susp') B.susp=t.value; else if(k==='hwl'){B.hWl=t.value; B.drainHit=null; B.drainRes=null;} else if(k==='v2sc'){B.v2sc=+t.value; B.roll=null;} else if(k==='v2st'){B.v2st=t.value; B.roll=null;} else if(k==='vsub'){B.vsub=t.value; B.roll=null;} else if(k==='vut'){B.vut=t.value; B.roll=null;} else if(k==='mdl'){B.mdl=t.value; B.roll=null;} else if(k==='rng') B.rng=+t.value; else if(k==='dmglv') B.dmgLv=t.value; else if(k==='amsel') B.amSel=t.value;
     else if(k&&k.startsWith('sit:')) B.sit[k.slice(4)]=t.value; else if(k&&k.startsWith('msit:')) B.msit[k.slice(5)]=t.value;
-    else if(k==='gh:kind'){B.gh.kind=t.value;B.gh.roll=null;} else if(k==='gh:lvl'){B.gh.lvl=t.value;B.gh.roll=null;} else if(k==='gh:dt'){B.gh.stun=t.value==='s';B.gh.roll=null;} else if(k==='dtgt'){B.dtgt=t.value;B.rng=0;} else if(k==='dft'){B.dft=t.value;} else if(k==='sec'){B.sec=Math.max(0,Math.min(4,+t.value||0)); B.roll=null;} else if(k==='ctc'){B.ctc=+t.value;} else if(k==='dneach'){DN().each=t.value==='robot'?'robot':'rig'; B.copy=null;} else if(k==='inim'){B.inim=t.value; B.ini=null;} else if(k==='ctb'||k==='cte'){const L=(S.contacts||[]).filter(c=>c&&c.name), C=L[Math.min(L.length-1,+B.ctc||0)]; if(C){if(k==='ctb') {C.cb=t.value; delete C.cei;} else C.cei=+t.value; if(typeof save==='function') save();}} else if(k==='vveh'){B.vveh=+t.value;B.vRes='';B.vhRes=null;B.vLast=null;} else if(k==='vint'){B.vint=t.value;} else if(k==='vocs'){B.vocs=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vdist'){B.vdist=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vhl'||k==='vhk'){const H=B.vh||(B.vh={pow:6,lvl:'M',att:1,av:false}); if(k==='vhl') H.lvl=t.value; else H.av=t.value==='av'; B.vhRes=null;} else if(k==='vsk'){B.vsk=+t.value;} else if(k==='vtest'){B.vtest=t.value;B.vRes='';} else if(k==='vter'){B.vter=t.value;}
+    else if(k==='gh:kind'){B.gh.kind=t.value;B.gh.roll=null;} else if(k==='gh:lvl'){B.gh.lvl=t.value;B.gh.roll=null;} else if(k==='gh:dt'){B.gh.stun=t.value==='s';B.gh.roll=null;} else if(k==='dtgt'){B.dtgt=t.value;B.rng=0;} else if(k==='dft'){B.dft=t.value;} else if(k==='sec'){B.sec=Math.max(0,Math.min(4,+t.value||0)); B.roll=null;} else if(k==='ctc'){B.ctc=+t.value;} else if(k==='dneach'){DN().each=t.value==='robot'?'robot':'rig'; B.copy=null;} else if(k==='inim'){B.inim=t.value; B.ini=null;} else if(k==='ctb'||k==='cte'){const L=(S.contacts||[]).filter(c=>c&&c.name), C=L[Math.min(L.length-1,+B.ctc||0)]; if(C){if(k==='ctb') {C.cb=t.value; delete C.cei;} else C.cei=+t.value; if(typeof save==='function') save();}} else if(k==='vveh'){B.vveh=+t.value;B.vRes='';B.vhRes=null;B.vLast=null;B.vh=null;B.vsk=0;} else if(k==='lrk'){B.lrk=t.value;} else if(k==='lrs'){B.lrs=t.value;} else if(k==='vint'){B.vint=t.value;} else if(k==='vocs'){B.vocs=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vdist'){B.vdist=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vhl'||k==='vhk'){const H=B.vh||(B.vh={pow:6,lvl:'M',att:1,av:false}); if(k==='vhl') H.lvl=t.value; else H.av=t.value==='av'; B.vhRes=null;} else if(k==='vsk'){B.vsk=+t.value;} else if(k==='vtest'){B.vtest=t.value;B.vRes='';} else if(k==='vter'){B.vter=t.value;}
     else return false;
     return true;}
   // the custom modifier form: typing keeps focus; a new kind redraws the form

@@ -775,7 +775,7 @@ function magButtons(){const a=$('spellShop'), b=$('powerShop'); if(a) a.hidden=!
 const R0=render; render=function(){R0.apply(this,arguments); try{mount(); drawTop(); magButtons(); if(SH.open) draw();}catch(e){console.error(e);}};
 // set before the first render, so the Gear step's Body Augment Shop button shows from the start. refresh(): for checks that change the
 // sheet through window.__sr2.render, which skips the wrapped render
-window.SR2SHOP={open,close,SH,openMarket:()=>{SH.to='market'; SH.from='mkShop'; open(['spells','powers'].includes(SH.sect)?'weap':null);},fxLine,workOn:gi=>{open('ware'); work(gi);},openArea:a=>{SH.area=a; open('ware');},augWhere,NEEDCY,augFit:(k,a)=>{AUGC={}; return augFit(k,a);},augHere,pumpEff,cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
+window.SR2SHOP={open,close,SH,vkind,openMarket:()=>{SH.to='market'; SH.from='mkShop'; open(['spells','powers'].includes(SH.sect)?'weap':null);},fxLine,workOn:gi=>{open('ware'); work(gi);},openArea:a=>{SH.area=a; open('ware');},augWhere,NEEDCY,augFit:(k,a)=>{AUGC={}; return augFit(k,a);},augHere,pumpEff,cbGi,data:()=>({CAT,GCATS,DESC,WSTAT,MSTAT,ASTAT,ACC:GB.ACC}),refresh:()=>{mount(); drawTop(); magButtons(); if(SH.open) draw();}};
 mount(); render();
 window.SR2IP_GUNS=true;
 })();
