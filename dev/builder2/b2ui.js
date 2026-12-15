@@ -13,6 +13,14 @@ const r20=(n,tn)=>tn<=6?`[[${n}d6>${tn}]]`:`[[${n}d6!!6>${tn}]]`;
 // every damage code in the text (a gun can show two, e.g. flechette vs unarmored / armored): add Power, then levels (max D)
 const bump=(d,lv)=>String(d||'').replace(/(\d+)([LMSD])/g,(m,n,l)=>n+L4[Math.min(3,L4.indexOf(l)+lv)]);
 const pow=(d,p)=>String(d||'').replace(/(\d+)([LMSD])/g,(m,n,l)=>(+n+p)+l);
+// Heavy-weapon recoil (2026-12-14): uncompensated recoil is doubled for medium and heavy machine guns and shotguns (core p. 89) and for
+// miniguns (core p. 277; SSC p. 58; R2 p. 92). Light machine guns and assault cannons aren't on the book's list. The Narcoject Rifle and
+// the Ares Cascade Rifle only borrow the shotgun range line, so they don't count.
+const heavyRecoil=(key,nm)=>{const w=typeof WSTAT!=='undefined'&&WSTAT[key], rt=w?String(w[0]):''; if(/minigun/i.test(nm||'')) return true; if(rt==='mmg'||rt==='hmg') return true; if(rt==='shotgun') return !/Narcoject|Cascade/i.test(nm||''); return /^(MMG|HMG)\b/.test(String((typeof GEARDB!=='undefined'&&GEARDB[key]&&GEARDB[key].s)||''));};
+// Miniguns: the Vindicator always fires 15 rounds (SSC p. 58; core p. 277; FoF p. 81, fewer only when fewer are loaded); the vehicle
+// miniguns fire 6 to 15 (R2 p. 92). Returns [fewest, most] rounds per burst, or null for an ordinary gun.
+const miniRate=nm=>/Vengeance|Vanquisher/i.test(nm||'')?[6,15]:/minigun/i.test(nm||'')?[15,15]:null;
+const faModes=(lo,hi)=>{const o=[]; for(let n=lo;n<=hi;n++) o.push(['f'+n,`Full-auto burst, ${n} rounds`,n]); return o;};
 let ST={}; try{ST=JSON.parse(localStorage.getItem('sr2-b2')||'{}')||{};}catch(e){ST={};}
 const keep=()=>{try{localStorage.setItem('sr2-b2',JSON.stringify({tab:B.tab,gv:B.gv}));}catch(e){}};
 // per-session table state (not saved with the character)
@@ -254,7 +262,7 @@ function attacks(){
     else if(WSTAT[g.key]){const [rt,cc,ammo,mode,dmg]=WSTAT[g.key]; const [sk,conc]=RT_SKILL[rt]||['Firearms','']; const sd=skillDiceNow(sk,conc,it.n); const gc=(typeof gunCalc==='function')?gunCalc(g):null;
       const fs=feedSpec(g.key); const fg=fs?feedGuns().find(x=>x.g===g):null;
       out.push({id:'g'+i,g,grp:where,kind:'gun',rt,n:it.n+((+g.qty||1)>1?' ×'+g.qty:''),dice:sd.dice==null?null:sd.dice+(sd.ia||0),skill:sd.chip==='ActiveSoft'?0:(sd.dice||0),skn:sd.sn,diceSrc:sd.dice==null?'no skill: defaulting (core p. 66–68)':sd.how+' '+sd.dice+(sd.chip==='ActiveSoft'?' (ActiveSoft: no Combat Pool, core p. 248)':''),
-        dmg:(gc&&gc.C.dmg)||strDmg(dmg,str),mode:String(mode||''),bands:typeof rangeBands==='function'?rangeBands(rt,g,str):(RANGES[rt]||['','','','']),grenade:rt==='grenade',gkey:g.key,scope:gc?(gc.C.parts||[]).filter(p=>p.vis).map(p=>p.vis):[],mag:gc?(gc.C.mag||0):0,smartOn:!!(gc&&gc.C.smart&&gc.C.userLv),aim:gc?gc.C.aim:0,aimTxt:gc?(gc.C.aimTxt||[]).filter(x=>!/pick the shooter/.test(x)).join(', '):'',rc:gc?(gc.C.rc||0):0,gid:fg?fg.gid:null,cap:fs?fs.cap:null,note:sk+' · '+(it.pg||'')});}});
+        dmg:(gc&&gc.C.dmg)||strDmg(dmg,str),mode:String(mode||''),bands:typeof rangeBands==='function'?rangeBands(rt,g,str):(RANGES[rt]||['','','','']),grenade:rt==='grenade',gkey:g.key,scope:gc?(gc.C.parts||[]).filter(p=>p.vis).map(p=>p.vis):[],mag:gc?(gc.C.mag||0):0,smartOn:!!(gc&&gc.C.smart&&gc.C.userLv),aim:gc?gc.C.aim:0,aimTxt:gc?(gc.C.aimTxt||[]).filter(x=>!/pick the shooter/.test(x)).join(', '):'',rc:gc?(gc.C.rc||0):0,heavy:heavyRecoil(g.key,it.n),mini:miniRate(it.n),belt:!!(fs&&fs.cap==null&&fg),gid:fg?fg.gid:null,cap:fs?(fs.cap!=null?fs.cap:(typeof beltLen==='function'&&fg?beltLen(fg.gid):null)):null,note:sk+' · '+(it.pg||'')});}});
   if(isMagician()){const mp=bestRating(/^sorcery/i)+powerFoci();
     S.powers.forEach((p,i)=>{const sp=spellFind(p.name); if(!sp||sp.cat!=='Combat') return;
       out.push({id:'sp'+i,grp:'spell',kind:'spell',sname:p.name,n:p.name+' (Force '+(+p.cost||1)+')',maxF:+p.cost||1,sp,dice:null,skill:mp,pool:mp,note:(sp.pg||'')+' · '+(sp.ty==='M'?'mana: target resists with Willpower':'physical: target resists with Body')});});
@@ -270,7 +278,8 @@ function attacks(){
       if(WSTAT[g.key]){dmg=strDmg(String(WSTAT[g.key][4]),0); mode=String(WSTAT[g.key][3]||'');}
       else if(g.cat==='vweap'){const m=/(\d+[LMSD])/.exec(it.s||''); if(m) dmg=m[1]; const mm=/\b(SS|SA|BF|FA)(\/(SS|SA|BF|FA))*\b/.exec(it.s||''); mode=mm?mm[0]:'SS';}
       if(!dmg) return;
-      out.push({id:'v'+vi+'_'+i,grp:'drone',kind:'drone',n:vn+': '+it.n,veh:vn,dmg,mode,sen,pil,gun,gunChip,skill:gun,hasR2:!!R,mount:/ring/.test(mods)?'ring':/pintle/.test(mods)?'pintle':'fixed',note:(it.pg||'')+' · stowed on the '+vn+' in Stash'});});});
+      const dgc=(WSTAT[g.key]&&typeof gunCalc==='function')?gunCalc(g):null;
+      out.push({id:'v'+vi+'_'+i,grp:'drone',kind:'drone',n:vn+': '+it.n,veh:vn,dmg,mode,sen,pil,gun,gunChip,skill:gun,hasR2:!!R,rc:dgc?(dgc.C.rc||0):0,heavy:heavyRecoil(g.key,it.n),mini:miniRate(it.n),autoc:/Vigilant|Victory/i.test(it.n),mount:/ring/.test(mods)?'ring':/pintle/.test(mods)?'pintle':'fixed',note:(it.pg||'')+' · stowed on the '+vn+' in Stash'});});});
   // Matrix: Attack programs on the deck (core p. 175, 179)
   {const mx=typeof matrixInfo==='function'?matrixInfo():null; if(mx&&(mx.hasDeck||mx.vr2)) S.gear.forEach((g,i)=>{if(!GEARDB[g.key]) return; const r=+g.r||1;
     if(/^prog:/.test(g.key)&&!/^prog:(Attack|Persona)/.test(g.key)) return out.push({id:'u'+i,grp:'matrix',kind:'util',n:GEARDB[g.key].n+' '+r+(g.loaded?'':' (not loaded)'),rating:r,gi:i,loaded:!!g.loaded,hp:chipNoPool(/^computer/i)?0:(mx.pool||0),skill:r,dmg:'—',note:'Utility test: rating + Hacking Pool (up to the rating) against the node\u2019s System Rating; the node rolls its System Rating against your Evasion; you need more successes than the node plus its Security Code (core p. 174).'});
@@ -315,7 +324,7 @@ function carriedHTML(T,G){const nm=g=>(GEARDB[g.key]||{}).n||g.name||'item', qn=
     if(p.k==='helmet'&&hoptN.length) o+=`<div class="b2cs last b2co">${E(hoptN.join(' · '))}</div>`; return o;}).join('');
   const notW=mine.filter(g=>isArm(g)&&g.off);
   // weapons
-  const fg=feedGuns().filter(x=>carried(x.g)), cls1={}, mod1={}, used=new Set();
+  const fg=feedGuns().filter(x=>carried(x.g)), cls1={}, mod1={}, used=new Set(), oneCls=new Set(fg.map(x=>gunCls(x.g))).size===1;
   const isAmmo=g=>forGunItem(g.key), ammoRows=mine.filter(g=>isAmmo(g)&&g.key!=='ammo:Spare Clip'&&GEARDB[g.key]);
   const weap=mine.filter(g=>(WSTAT[g.key]||MSTAT[g.key])&&!isAmmo(g)&&cat(g)!=='boom'&&!isArm(g));
   const wB=weap.map(g=>{const ws=WSTAT[g.key], ms=MSTAT[g.key], f=fg.find(x=>x.g===g), at=f&&(S.ammoT||{})[f.gid];
@@ -323,12 +332,12 @@ function carriedHTML(T,G){const nm=g=>(GEARDB[g.key]||{}).n||g.name||'item', qn=
     const sp=feedSpec(g.key), c=gunCls(g), ld=at.in.n?`${AMSHORT(at.in.t)} ${at.in.n}${sp.cap!=null?'/'+sp.cap:''}`:'Empty';
     let o=r(`${E(f.label)} <span class="b2cld${at.in.n?'':' mt'}">${E(ld)}</span>`,String(ws[4]||'')+(ws[3]?' · '+ws[3]:''),'has');
     if(sp.clip&&at.clips.length){o+=mod1[g.key]?sub('Clips',[`<i>same clips as the ${E(mod1[g.key])}</i>`]):sub('Clips',clipStacks(at,sp.cap).map(s=>s.part?nw(`${AMSHORT(s.t)} ${s.part}/${sp.cap}`):nw(`${s.t?AMSHORT(s.t):'Empty'} ×${s.n}`,s.t?'':'mt'))); mod1[g.key]=mod1[g.key]||f.label;}
-    const rows=ammoRows.filter(x=>x.forCls===c&&amLeft(x)>0); rows.forEach(x=>used.add(x)); const by=new Map(); rows.forEach(x=>by.set(x.key,(by.get(x.key)||0)+amLeft(x)));
+    const rows=ammoRows.filter(x=>(x.forCls===c||(!x.forCls&&oneCls))&&amLeft(x)>0); rows.forEach(x=>used.add(x)); const by=new Map(); rows.forEach(x=>by.set(x.key,(by.get(x.key)||0)+amLeft(x)));
     o+=sub('Loose rounds',cls1[c]?[`<i>same stock as the ${E(cls1[c])}</i>`]:by.size?[...by].map(([k,n])=>nw(`${AMSHORT(k)} ×${n}`)):[`<i>none left loose</i>`],true); cls1[c]=cls1[c]||f.label;
     return `<div class="b2cg">${o}</div>`;}).join('');
   const un=attacks().find(a=>a.id==='unarmed'), unB=un?`<div class="b2cg">${r(E(un.n),un.dmg||'')}</div>`:'';
   // ammo no carried gun is set up for: a class nothing here has, or no class set yet
-  const lost=ammoRows.filter(x=>!used.has(x)&&amLeft(x)>0), lostBy=new Map(); lost.forEach(x=>{const k=x.forCls?clsName(x.forCls):'No class set'; (lostBy.get(k)||lostBy.set(k,new Map()).get(k)).set(x.key,((lostBy.get(k).get(x.key))||0)+amLeft(x));});
+  const lost=ammoRows.filter(x=>!used.has(x)&&amLeft(x)>0), lostBy=new Map(); lost.forEach(x=>{const k=x.forCls?clsName(x.forCls):'No class set (any gun can load these)'; (lostBy.get(k)||lostBy.set(k,new Map()).get(k)).set(x.key,((lostBy.get(k).get(x.key))||0)+amLeft(x));});
   const loseClip=mine.filter(g=>g.key==='ammo:Spare Clip'&&!(g.forKey&&fg.some(x=>x.g.key===g.forKey))&&!(!g.forKey&&new Set(fg.filter(x=>feedSpec(x.g.key).clip).map(x=>x.g.key)).size===1)).reduce((a,g)=>a+qn(g),0);
   const lostB=(lostBy.size||loseClip)?`<div class="b2cg">${r('<span class="b2cmt">Ammo and clips not set to a gun here</span>','','has')}${[...lostBy].map(([k,M],i,A)=>sub(k.charAt(0).toUpperCase()+k.slice(1),[...M].map(([t,n])=>nw(`${AMSHORT(t)} ×${n}`)),i===A.length-1&&!loseClip)).join('')}${loseClip?sub('Clips, no gun',[nw('×'+loseClip)],true):''}</div>`:'';
   // the rest, by kind
@@ -385,23 +394,26 @@ function nightHTML(){
   const pills=(id,lab,opts,val)=>`<div class="b2f b2pf"><span class="b2k">${E(lab)}</span><div class="b2pills" role="radiogroup" aria-label="${E(lab)}">${opts.map(([v,t])=>{const on=String(v)===String(val); return `<button type="button" class="b2pill${on?' on':''}" role="radio" aria-checked="${on}" data-b2p="${E(id)}" data-v="${E(v)}">${E(t)}</button>`;}).join('')}</div></div>`;
   let top='', situ='', poolCtl='', ammoLine=''; const sitSum=[]; const sitAdd=(short,v,force)=>{if(v||force) sitSum.push([short,v||0]);};
   const modePills=modes=>{const nm={s1:'Single shot',s2:'Second shot +1',b1:'Burst · 3 rounds',b2:'Second burst +3'}; const pm=modes.filter(m=>m[0][0]!=='f').map(m=>[m[0],nm[m[0]]||m[1]]); if(modes.some(m=>m[0][0]==='f')) pm.push(['fa','Full auto']);
-    return pills('mode','Firing mode',pm,B.mode[0]==='f'?'fa':B.mode)+(B.mode[0]==='f'?step('fan','Full-auto rounds (3–10)',+B.mode.slice(1)):'');};
+    const fm=modes.filter(m=>m[0][0]==='f'), lo=fm.length?fm[0][2]:3, hi=fm.length?fm[fm.length-1][2]:10; B.faLo=lo; B.faHi=hi;
+    return pills('mode','Firing mode',pm,B.mode[0]==='f'?'fa':B.mode)+(B.mode[0]==='f'?(lo===hi?`<p class="note b2wide">${lo===15?'A minigun always fires 15 rounds (core p. 277)':'It fires '+lo+' rounds: that’s all that’s loaded'}.</p>`:step('fan',`Full-auto rounds (${lo}–${hi})`,+B.mode.slice(1))):'');};
   const sitPills=(id,lab,opts,skip)=>{const cur=B.sit[id]||opts[0][0], o=opts.find(x=>x[0]===cur)||opts[0]; situ+=pills('sit:'+id,lab,opts.map(x=>[x[0],x[1]+(x[2]?' '+SIGN(x[2]):'')]),cur); if(o!==opts[0]){rows.push([o[1],lab.toLowerCase()+' · core p. 89',SIGN(o[2])]); tn+=o[2]; sitAdd(o[1].toLowerCase(),o[2]);}};
   const vc=visCol();
   if(W.kind==='gun'){
-    const M=W.mode; const modes=[]; if(/SS|SA/.test(M)||!/BF|FA/.test(M)) modes.push(['s1','Single shot',1]); if(/SA/.test(M)) modes.push(['s2','Second shot this action',1]); if(/BF/.test(M)) modes.push(['b1','Burst (3 rounds)',3],['b2','Second burst this action',3]); if(/FA/.test(M)) [3,4,5,6,7,8,9,10].forEach(n=>modes.push(['f'+n,`Full-auto burst, ${n} rounds`,n]));
+    const M=W.mode; const modes=[]; if(/SS|SA/.test(M)||!/BF|FA/.test(M)) modes.push(['s1','Single shot',1]); if(/SA/.test(M)) modes.push(['s2','Second shot this action',1]); if(/BF/.test(M)) modes.push(['b1','Burst (3 rounds)',3],['b2','Second burst this action',3]);
+    if(/FA/.test(M)){if(W.mini){const at0=W.gid?(S.ammoT||{})[W.gid]:null, have=at0&&at0.in.n>0&&at0.in.n<W.mini[1]?at0.in.n:W.mini[1]; modes.push(...faModes(Math.min(W.mini[0],have),have));} else modes.push(...faModes(3,10));}
     if(!modes.find(m=>m[0]===B.mode)) B.mode=modes[0][0]; const md=modes.find(m=>m[0]===B.mode); rounds=md[2];
     top+=modePills(modes);
-    top+=pills('rng','Range',W.bands.map((b,j)=>[j,['Short','Medium','Long','Extreme'][j]+' '+b+' m · '+[4,5,6,9][j]]),B.rng);
+    const RTN=W.grenade?[4,5,8,9]:[4,5,6,9]; // thrown grenades: Grenade Range Table, core p. 96
+    top+=pills('rng','Range',W.bands.map((b,j)=>[j,['Short','Medium','Long','Extreme'][j]+' '+b+' m · '+RTN[j]]),B.rng);
     if(W.grenade){const fall=/Defensive/.test(W.gkey)?'−1 Power per half meter':/Concussion|Offensive/.test(W.gkey)?'−1 Power per meter':'the falloff in its entry'; dmgNote=(dmgNote?dmgNote+' ':'')+`Grenades scatter: each success cuts the scatter and the GM places the blast. Power drops ${fall} from where it lands; anyone caught resists with Impact armor (Got hit: blast) (core p. 96–97).`;}
     const SO=sightOpts(W), sn=sightNow(W), EK=eyeKit(); if(W.smartOn&&SO.length>1) top+=sel('sit:sight','Sights',SO,sn);
     // magnification: moves the target that many range categories closer, never below Short (core p. 90, 240); scope and eye optics don't add together
     const mg=sn==='link'?0:sn==='scope'?W.mag:sn==='eyes'?EK.mag:Math.max(W.mag,EK.mag), rb=Math.max(0,B.rng-mg);
-    tn=[4,5,6,9][rb]; rows.push(['Range',W.bands[B.rng]+' m'+(rb<B.rng?`, magnification ${mg} → ${['short','medium','long','extreme'][rb]} (${sn==='scope'?'scope':sn==='eyes'?EK.magSrc:W.mag>=EK.mag?'scope':EK.magSrc})`:'')+' · core p. 88',String(tn)]);
+    tn=RTN[rb]; rows.push(['Range',W.bands[B.rng]+' m'+(rb<B.rng?`, magnification ${mg} → ${['short','medium','long','extreme'][rb]} (${sn==='scope'?'scope':sn==='eyes'?EK.magSrc:W.mag>=EK.mag?'scope':EK.magSrc})`:'')+(W.grenade?' · Grenade Range Table, core p. 96':' · core p. 88'),String(tn)]);
     const aimNow=sn==='link'||sn==='free'?W.aim:0; if(aimNow){rows.push(['Gun add-ons',W.aimTxt||'smartgun, laser · core p. 89–90',SIGN(aimNow)]); tn+=aimNow;} else if(W.aim) rows.push(['Smartlink','not with a scope or magnification · core p. 240','0']);
     let rec=0, why='';
     if(B.mode==='s2'){rec=1;why='second shot +1';} else if(B.mode==='b1'){rec=3;why='burst +3';} else if(B.mode==='b2'){rec=6;why='second burst, +6 in all';} else if(B.mode[0]==='f'){rec=B.fired+rounds;why=`+1 per round this phase (${B.fired} before + ${rounds})`;}
-    if(rec){const net=Math.max(0,rec-W.rc); rows.push(['Recoil',why+(W.rc?', compensation −'+W.rc:'')+' · core p. 91',SIGN(net)]); tn+=net;}
+    if(rec){const unc=Math.max(0,rec-W.rc), net=W.heavy?unc*2:unc; rows.push(['Recoil',why+(W.rc?', compensation −'+W.rc:'')+(W.heavy&&unc?', what’s left doubled for a heavy weapon (core p. 89)':'')+' · core p. 91',SIGN(net)]); tn+=net;}
     if(B.mode==='b1'||B.mode==='b2'){dmg=bump(pow(W.dmg,3),1); dmgNote='burst: +3 Power, +1 level (core p. 92)';}
     if(B.mode[0]==='f'){dmg=bump(pow(W.dmg,rounds),Math.floor(rounds/3)); dmgNote=`full auto: +${rounds} Power, +${Math.floor(rounds/3)} level (core p. 92–93); Complex Action`;}
     SITS.forEach(([id,lab,opts])=>sitPills(id,lab,opts));
@@ -409,7 +421,8 @@ function nightHTML(){
     if(B.aim){rows.push(['Aimed shot',B.aim+' Simple Action'+(B.aim>1?'s':'')+' · core p. 82',SIGN(-B.aim)]); tn-=B.aim; sitAdd('aim '+B.aim,-B.aim);}
     if(W.gid){const at=(S.ammoT||{})[W.gid]; if(at){const types=amTypes(W.gid); ammoLine=`<div class="b2f b2wide b2ammo"><span class="b2k">Loaded</span><div class="b2am"><b>${at.in.n}${W.cap!=null?'/'+W.cap:''}</b> ${E(at.in.n?AMSHORT(at.in.t):'empty')}${at.clips.length?' · '+clipStacks(at,W.cap).map(s=>clipStackLab(s,W.cap).toLowerCase()).join(', '):''}
         ${types.length?`<select data-b2="amsel" aria-label="Ammo to load">${types.map(t=>`<option value="${E(t)}" ${t===at.sel?'selected':''}>${E(AMSHORT(t))} (${amPool(W.gid,t)} left)</option>`).join('')}</select><button class="ghost" data-b2a="load">Load</button>`:''}${at.clips.some(c=>c.n>0)?'<button class="ghost" data-b2a="swap">Change clip</button>':''}</div></div>`;
-        if(at.in.n<rounds) dmgNote=(dmgNote?dmgNote+' · ':'')+'not enough rounds loaded';}}
+        if(at.in.n<rounds) dmgNote=(dmgNote?dmgNote+' · ':'')+'not enough rounds loaded';
+        if(W.belt) situ+=step('beltn','Rounds on a belt (Load links up this many)',beltLen(W.gid));}}
   } else if(W.kind==='melee'){
     tn=4; rows.push(['Melee','opposed: the defender rolls too · core p. 100','4']);
     const vo=VIS.find(v=>v[0]===B.sit.vis);
@@ -418,7 +431,7 @@ function nightHTML(){
       situ+=pills('msit:'+id,lab,opts.map(x=>[x[0],x[1]+(x[2]?' '+SIGN(x[2]):'')]),cur); if(o!==opts[0]){rows.push([lab+': '+o[1].toLowerCase(),'core p. 101',SIGN(o[2])]); tn+=o[2]; sitAdd(o[1].toLowerCase(),o[2]);}});
     if(W.dice==null){top+=step('dfd','Defaulting dice (GM)',B.dfd||4); top+=step('tnb','Base target number (GM)',B.tnBase);}
   } else if(W.kind==='drone'){
-    const M=W.mode; const modes=[]; if(/SS|SA/.test(M)||!/BF|FA/.test(M)) modes.push(['s1','Single shot',1]); if(/SA/.test(M)) modes.push(['s2','Second shot this phase',1]); if(/BF/.test(M)) modes.push(['b1','Burst (3 rounds)',3],['b2','Second burst this phase',3]); if(/FA/.test(M)) [3,4,5,6,7,8,9,10].forEach(n=>modes.push(['f'+n,`Full-auto burst, ${n} rounds`,n]));
+    const M=W.mode; const modes=[]; if(/SS|SA/.test(M)||!/BF|FA/.test(M)) modes.push(['s1','Single shot',1]); if(/SA/.test(M)) modes.push(['s2','Second shot this phase',1]); if(/BF/.test(M)) modes.push(['b1','Burst (3 rounds)',3],['b2','Second burst this phase',3]); if(/FA/.test(M)) modes.push(...(W.mini?faModes(W.mini[0],W.mini[1]):faModes(3,10)));
     if(!modes.find(m=>m[0]===B.mode)) B.mode=modes[0][0]; const md=modes.find(m=>m[0]===B.mode); rounds=md[2];
     const mnt=B.mount||W.mount, auto=B.dmode==='auto';
     top+=sel('dmode','Who’s shooting',[['rig','You, rigged in: Gunnery'],['auto','The drone on its own: Pilot']],auto?'auto':'rig');
@@ -431,7 +444,10 @@ function nightHTML(){
     else {top+=pills('rng','Range (GM, from the weapon’s range table)',[0,1,2,3].map(j=>[j,['Short · 4','Medium · 5','Long · 6','Extreme · 9'][j]]),B.rng); tn=[4,5,6,9][B.rng]; rows.push(['Range','core p. 88; sensor-enhanced gunnery is for vehicle targets (R2 p. 58)',String(tn)]);
       SITS.forEach(([id,lab,opts])=>{if(id==='two'||id==='me') return; sitPills(id,lab,opts);});}
     let rec=0, why=''; if(B.mode==='s2'){rec=1;why='second shot +1';} else if(B.mode==='b1'){rec=3;why='burst +3';} else if(B.mode==='b2'){rec=6;why='second burst, +6 in all';} else if(B.mode[0]==='f'){rec=B.fired+rounds;why=`+1 per round this phase (${B.fired} before + ${rounds})`;}
-    if(rec){const net=mnt==='fixed'?Math.floor(rec/2):mnt==='ring'?Math.max(0,rec-6):mnt==='pintle'?Math.max(0,rec-2):rec; rows.push(['Recoil',why+(mnt==='fixed'?', halved on the mount':mnt==='ring'?', ring −6':mnt==='pintle'?', pintle −2':'')+' · R2 p. 58',SIGN(net)]); tn+=net;}
+    if(rec){// R2 p. 58, 131: a fixed mount or turret halves recoil before the weapon's own compensation, which cancels the heavy-weapon doubling;
+      // ring and pintle mounts add 6 and 2 points of compensation to the weapon's own. The Vigilant and Victory autocannons get no halving (R2 p. 92).
+      const rc=W.rc||0, half=mnt==='fixed'&&!W.autoc, mc=mnt==='ring'?6:mnt==='pintle'?2:0, unc=Math.max(0,(half?Math.floor(rec/2):rec)-mc-rc), dbl=W.heavy&&mnt!=='fixed'&&unc>0, net=dbl?unc*2:unc;
+      rows.push(['Recoil',why+(half?', halved on the mount':mnt==='fixed'?', no halving for an autocannon (R2 p. 92)':mnt==='ring'?', ring −6':mnt==='pintle'?', pintle −2':'')+(rc?', the weapon’s own compensation −'+rc:'')+(dbl?', what’s left doubled for a heavy weapon (core p. 89)':'')+' · R2 p. 58, 131',SIGN(net)]); tn+=net;}
     if(B.mode==='b1'||B.mode==='b2'){dmg=bump(pow(W.dmg,3),1); dmgNote='burst: +3 Power, +1 level (core p. 92)';}
     if(B.mode[0]==='f'){dmg=bump(pow(W.dmg,rounds),Math.floor(rounds/3)); dmgNote=`full auto: +${rounds} Power, +${Math.floor(rounds/3)} level (core p. 92–93)`;}
     dmgNote=(dmgNote?dmgNote+' · ':'')+'lock on first with a Sensor Test (R2 p. 28, 58); track belts by hand'+(W.hasR2?'':' · Sensor isn’t listed for this vehicle, so it counts as 0');
@@ -1055,7 +1071,8 @@ function stepper(id,d){
     if(d>0){if(st.kdSrc.length<mx&&kPay(1)) st.kdSrc.push(B.kfrom==='team'?'team':'own');} else if(st.kdSrc.length){const x=st.kdSrc.pop(); if(x==='team'){tkGet().left++; sv();} else B.karma++;}}
   else if(id==='tkleft'||id==='tktot'){const tk=tkGet(); if(id==='tktot'){tk.tot=Math.max(0,tk.tot+d); tk.left=Math.min(tk.left,tk.tot); if(d>0&&tk.left===tk.tot-1) tk.left=tk.tot;} else tk.left=Math.max(0,Math.min(tk.tot,tk.left+d)); sv();}
   else if(id==='vpool'){const T=sheetStats(); B.pool=Math.max(0,Math.min(T.cpool,B.pool+d));}
-  else if(id==='fan'){B.faN=Math.max(3,Math.min(10,(+B.mode.slice(1)||B.faN||3)+d)); B.mode='f'+B.faN;}
+  else if(id==='beltn'){const W=B._cur&&B._cur.W; const at=W&&W.gid?(S.ammoT||{})[W.gid]:null; if(at){at.belt=Math.max(10,Math.min(5000,beltLen(W.gid)+d*10)); if(at.in.n>at.belt){amGive(W.gid,at.in.t,at.in.n-at.belt); at.in.n=at.belt;} render(); return;}}
+  else if(id==='fan'){const lo=B.faLo||3, hi=B.faHi||10; B.faN=Math.max(lo,Math.min(hi,(+B.mode.slice(1)||B.faN||lo)+d)); B.mode='f'+B.faN;}
   else if(id.startsWith('af:')){const k=id.slice(3), stepv={nin:1000,nout:1000}[k]||1; if(k.startsWith('u:')){const u=k.slice(2); B.af.use[u]=Math.max(0,(B.af.use[u]||0)+d);} else B.af[k]=Math.max(0,(B.af[k]==null?(k==='phys'?S.phys:k==='stun'?S.stun:0):B.af[k])+d*stepv); B.af.saved=''; return redrawAfter();}
   redraw();}
 // ---------- After the session ----------
