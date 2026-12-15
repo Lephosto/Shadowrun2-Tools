@@ -537,7 +537,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='fb5b440'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='00482bf'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -2350,7 +2350,9 @@ function vr2Price(d){
  if(d.sat) add('Satlink interface',M*M*(pf*2+40)+M*35,`${M}² × (${pf} × 2 + 40) + ${M} × 35`);
  const sub=L.reduce((a,x)=>a+x.v,0);
  const complete=d.asist!=='none'&&+d.bod>0&&+d.eva>0&&+d.mask>0&&+d.sens>0;
- const disc=d.pkg&&complete?Math.round(sub*0.10):0;
+ // The 10 percent is for ordering a complete deck (VR2 p. 89). Parts added once the runner is in play are a later order at full price:
+ // pkgBase is the deck's parts total when it went into play, and the discount never covers more than that.
+ const disc=d.pkg&&complete?Math.round((d.pkgBase!=null?Math.min(sub,+d.pkgBase||0):sub)*0.10):0;
  const extras=[];
  if(+d.casing) extras.push({k:`Casing, Level ${d.casing}`,v:[0,500,2000,5000][d.casing],how:['','Impact 2, Ballistic 1','Impact 3, Ballistic 2','Impact 4, Ballistic 3'][d.casing],kind:'part'});
  if(+d.hitch) extras.push({k:`Hitcher jacks × ${d.hitch}`,v:250*d.hitch,how:'250¥ each',kind:'part'});

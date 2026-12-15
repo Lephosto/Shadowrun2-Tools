@@ -826,7 +826,9 @@ function vr2Price(d){
  if(d.sat) add('Satlink interface',M*M*(pf*2+40)+M*35,`${M}² × (${pf} × 2 + 40) + ${M} × 35`);
  const sub=L.reduce((a,x)=>a+x.v,0);
  const complete=d.asist!=='none'&&+d.bod>0&&+d.eva>0&&+d.mask>0&&+d.sens>0;
- const disc=d.pkg&&complete?Math.round(sub*0.10):0;
+ // The 10 percent is for ordering a complete deck (VR2 p. 89). Parts added once the runner is in play are a later order at full price:
+ // pkgBase is the deck's parts total when it went into play, and the discount never covers more than that.
+ const disc=d.pkg&&complete?Math.round((d.pkgBase!=null?Math.min(sub,+d.pkgBase||0):sub)*0.10):0;
  const extras=[];
  if(+d.casing) extras.push({k:`Casing, Level ${d.casing}`,v:[0,500,2000,5000][d.casing],how:['','Impact 2, Ballistic 1','Impact 3, Ballistic 2','Impact 4, Ballistic 3'][d.casing],kind:'part'});
  if(+d.hitch) extras.push({k:`Hitcher jacks × ${d.hitch}`,v:250*d.hitch,how:'250¥ each',kind:'part'});
@@ -1259,6 +1261,7 @@ function deckRowMax(g){
 function deckEnforce(){
  const cust=S.gear.some(g=>g.key===CUSTKEY);
  if(cust) S.vr2deck=vr2Clamp(Object.assign(vr2Default(),S.vr2deck||{}));
+ if(cust){if(S.established&&!S.entering){if(S.vr2deck.pkgBase==null) S.vr2deck.pkgBase=vr2Price(S.vr2deck).sub;} else delete S.vr2deck.pkgBase;}
  const m=deckMax(); if(!m) return;
  const fix=[];
  // options priced per MPCP always use the deck's MPCP
@@ -1283,8 +1286,11 @@ function deckEnforce(){
  let used=S.gear.filter(g=>isUtil(g)&&g.loaded).reduce((a,g)=>a+sz(g),0);
  for(let k=S.gear.length-1;k>=0&&used>dk.am;k--){const g=S.gear[k]; if(isUtil(g)&&g.loaded){g.loaded=false; used-=sz(g);}}
  const stored=S.gear.filter(isUtil).reduce((a,g)=>a+sz(g),0);
- if(cust&&stored>S.vr2deck.sm) S.vr2deck.sm=stored; // a custom deck is ordered with room for its programs
- else if(!cust&&stored>dk.sm){let over=stored-dk.sm; for(let k=S.gear.length-1;k>=0&&over>0;k--){const g=S.gear[k]; if(!isUtil(g)) continue; const r0=+g.r; while(+g.r>1&&over>0){const a=sz(g); g.r--; over-=a-sz(g);} if(+g.r<r0) g.lowered=Math.max(+g.lowered||0,r0);}}
+ // A custom deck is ordered with room for its programs while the runner is being made or entered. Once in play its storage is what
+ // was built: more has to be added to the deck (Mp x 6 nuyen, VR2 p. 88, 158), so programs past it are stored lower, as on a stock deck.
+ const inPlay=!!S.established&&!S.entering, smCap=cust?(+S.vr2deck.sm||0):dk.sm;
+ if(cust&&!inPlay&&stored>smCap) S.vr2deck.sm=stored;
+ else if(stored>smCap){let over=stored-smCap; for(let k=S.gear.length-1;k>=0&&over>0;k--){const g=S.gear[k]; if(!isUtil(g)) continue; const r0=+g.r; while(+g.r>1&&over>0){const a=sz(g); g.r--; over-=a-sz(g);} if(+g.r<r0) g.lowered=Math.max(+g.lowered||0,r0);}}
 }
 const R2_SUPERSEDES=[["Dodge Scoot", "Dodge Scoot"], ["Yamaha Rapier", "Yamaha Rapier"], ["Mitsubishi Runabout", "Mitsubishi Runabout"], ["Chrysler-Nissan Jackrabbit", "Chrysler-Nissan Jackrabbit (Elec.)"], ["Ford Americar", "Ford Americar"], ["Eurocar Westwind 2000", "Eurocar Westwind 2000 (Standard)"], ["Toyota Elite", "Toyota Elite"], ["Mitsubishi Nightsky", "Mitsubishi Nightsky"], ["Chrysler-Nissan G12a Hovercraft", "Chrysler-Nissan G12A (Pass.)"], ["Aztech Nightrunner", "Aztech Nightrunner (Standard)"], ["Sendanko Marlin", "Sendanko Marlin"], ["Cessna C750", "Cessna C750 (Standard)"], ["Lear-Cessna Platinum I", "Lear-Cessna Platinum I"], ["Hughes WK-2 Stallion", "Hughes WK-2 Stallion"], ["Ares Dragon", "Ares Dragon"], ["Federated Boeing Commuter", "Federated Boeing Commuter"], ["Surveillance Drone", "Generic Surveillance Drone"], ["Harley Scorpion", "Harley-Davidson Scorpion"], ["Samuvani Chriscraft Otter", "Samuvani Criscraft Otter"], ["Hughes Airstar", "Hughes Aerospace Airstar 2050"], ["Spotter Drone", "GM-Nissan Spotter"], ["Suzuki Aurora", "Suzuki Aurora"], ["Honda Viking", "Honda Viking"], ["GMC MPUV", "GMC MPUV"], ["LAV-103 Striker Light Tank", "LAV-103 Striker Light Tank"], ["Ferret RPD-VI Perimeter Drone", "Ferret RPD-VI Perimeter Drone"], ["Artemis Night Glider", "Artemis Industries Nightglider"], ["LAV-98 Devil Rat APC", "LAV-93 Devil Rat"], ["Aerodesign Condor II LDSD-41", "Aerodesign Systems Condor Series (LDSD-41)"], ["Steel Lynx Combat Drone", "Steel Lynx Ground Combat Drone"], ["Ares Guardian Drone (CSH)", "Ares Guardian Drone"], ["Ares Sentinel P Drone", "Ares Sentinel \"P\" Series Drone"], ["Ares TR-55T Traveler VTOL (CSH)", "Ares TR-55T Traveller"], ["Ares TR-55E Executive VTOL (CSH)", "Ares TR-55E \"President's Edition\" Executive"], ["Ares TR-55C Cargo VTOL (CSH)", "Ares TR-55C Cargoliner"]];
 // Kelmar gel-packs (FoF p. 53): any armor piece with Ballistic/Impact ratings that isn't already Hardened
@@ -3703,7 +3709,7 @@ function vr2DesignHTML(dk){
  const M=v.M, rng=(a,b,st=1)=>{const o=[];for(let x=a;x<=b;x+=st)o.push(x);return o;}, others=k=>['bod','eva','mask','sens'].reduce((a,x)=>a+(x===k?0:+d[x]||0),0);
  const sel=(f,l,opts,fo)=>`<label>${l}<select data-v2="${f}">${opts.map(x=>`<option value="${x}" ${+d[f]===x?'selected':''}>${fo?fo(x):x}</option>`).join('')}</select></label>`;
  return `<h3>Build the deck <span class="pg">VR2 p. 89</span></h3>
- <p class="note">Matrix 2.0 decks are ordered component by component. Persona chips can’t exceed the MPCP and can total 3 × MPCP (p. 16). Response Increase is limited to 3 and to MPCP ÷ 4 (p. 87). I/O speed comes in steps of 10 up to Sensor × MPCP × 10 (p. 87). Only settings this MPCP can carry are offered, and storage grows to fit your programs.</p>
+ <p class="note">Matrix 2.0 decks are ordered component by component. Persona chips can’t exceed the MPCP and can total 3 × MPCP (p. 16). Response Increase is limited to 3 and to MPCP ÷ 4 (p. 87). I/O speed comes in steps of 10 up to Sensor × MPCP × 10 (p. 87). Only settings this MPCP can carry are offered. Storage grows to fit your programs while the runner is being made; once in play you raise it here yourself.</p>
  <div class="picker" style="flex-wrap:wrap">${sel('mpcp','MPCP',rng(1,DECK.MPCP_MAX))}${['bod','eva','mask','sens'].map((k,j)=>sel(k,['Bod','Evasion','Masking','Sensor'][j],rng(0,Math.min(M,3*M-others(k))),v=>v||'None')).join('')}${sel('hard','Hardening',rng(0,DECK.HARD_MAX),v=>v||'None')}${Math.floor(M/4)?sel('ri','Response Inc.',rng(0,DECK.riMax(M)),v=>v||'None'):''}</div>
  <div class="picker" style="flex-wrap:wrap">${num('am','Active Mp',0,null,10)}${num('sm','Storage Mp',dk.stored||0,null,10)}${+d.sens?sel('io','I/O MePS',rng(0,d.sens*M*10,10),v=>v||'None'):''}
   <label>ASIST<select data-v2="asist">${[['hot','Hot'],['cool','Cool'],['none','None (tortoise)']].map(([k,l])=>`<option value="${k}" ${d.asist===k?'selected':''}>${l}</option>`).join('')}</select></label>
@@ -3712,7 +3718,7 @@ function vr2DesignHTML(dk){
  <div class="tbl"><table><thead><tr><th>Component</th><th>Formula (PF ${v.pf} for MPCP ${v.M})</th><th class="n">¥</th></tr></thead><tbody>
  ${v.lines.map(x=>`<tr><td>${esc(x.k)}</td><td class="mono small">${esc(x.how)}</td><td class="n mono">${fmt(x.v)}</td></tr>`).join('')}
  <tr><td><b>Components</b></td><td></td><td class="n mono"><b>${fmt(v.sub)}</b></td></tr>
- ${v.disc?`<tr><td>Package discount 10%</td><td></td><td class="n mono">−${fmt(v.disc)}</td></tr>`:''}
+ ${v.disc?`<tr><td>Package discount 10%${d.pkgBase!=null&&v.sub>+d.pkgBase?' of the deck as first ordered; later parts are full price (VR2 p. 89)':''}</td><td></td><td class="n mono">−${fmt(v.disc)}</td></tr>`:''}
  ${v.extras.map(x=>`<tr><td>${esc(x.k)}</td><td class="mono small">${esc(x.how)}</td><td class="n mono">${fmt(x.v)}</td></tr>`).join('')}
  <tr><td><b>Deck price</b></td><td class="note">goes into Gear</td><td class="n mono"><b>${fmt(v.total)}</b></td></tr></tbody></table></div>
  ${d.asist==='cool'&&!d.printedCool?'<p class="note">The cool ASIST formula is printed as MPCP² × (PF × 20) + MPCP × 25, which would make a cool deck cost about nine times a hot one. The construction task (p. 86) gives MPCP² × (PF + 20) + MPCP × 25, so that is used here. Tick the box above to use the printed version.</p>':''}`;
@@ -4365,7 +4371,7 @@ function summary(magicRating,rSpent,rBudget){
    if(mt.length) iss.push(['warn',`${[...new Set(mt.map(g=>vehName(g)))].join(', ')}: the weapon mounts are empty. Factory mounts come “weapon not included” (R2), and a mount added in a build-out holds no gun either. Buy a weapon that fits (Weapon Values Table, R2 p. 135), then set Mounted on in its gear row (or move it onto the vehicle in Stash). Game night then fires it with Gunnery (R2 p. 58).`]);}
   iss.st='gear'; [...new Set(S.gear.filter(g=>isVehG(g)&&!g.at).map(vehName).filter(Boolean))].forEach(nm=>{const m=vehMounts(nm); if(m&&m.n!=null&&!m.tur&&m.used>m.n) iss.push(['warn',`${nm}: ${m.used} weapons are mounted but it has ${m.n} weapon mount${m.n===1?'':'s'}. Each fixed mount, pintle, ring or missile mount holds one weapon (R2 p. 131–134). Add mounts in its build-out, or carry the rest.`]);});
   iss.st='gear'; if(!S.cashRoll&&(S.prio.res||S.established&&!S.fromSheet)) iss.push(['warn',`Starting cash isn’t rolled yet: every runner also gets 3D6 × 1,000¥ (core p. 47). Press Roll next to Resources in Gear${S.established?'; it goes into nuyen on hand':''}.`]);
-  S.gear.filter(g=>g.lowered&&isUtil(g)&&+g.lowered>+g.r).forEach(g=>iss.push(['warn',`${GEARDB[g.key].n} is rating ${g.r}: rating ${g.lowered} doesn’t fit the deck’s storage any more (core p. 172). Buy Extra Storage Memory, then set the rating again.`]));
+  S.gear.filter(g=>g.lowered&&isUtil(g)&&+g.lowered>+g.r).forEach(g=>iss.push(['warn',`${GEARDB[g.key].n} is rating ${g.r}: rating ${g.lowered} doesn’t fit the deck’s storage any more (${S.gear.some(x=>x.key===CUSTKEY)?'VR2 p. 88':'core p. 172'}). ${S.gear.some(x=>x.key===CUSTKEY)?'Raise the deck’s Storage memory in the Workshop (Mp × 6¥, VR2 p. 158)':'Buy Extra Storage Memory'}, then set the rating again.`]));
   {const dk=typeof deckInfo==='function'?deckInfo():null; const big=dk?dk.utils.filter(u=>u.size>dk.am):[]; if(big.length) iss.push(['warn',`${big.map(u=>GEARDB[u.g.key].n+' '+(+u.g.r||1)+' ('+u.size+' Mp)').join(', ')}: bigger than the deck’s ${dk.am} Mp of active memory in all, so ${big.length>1?'they':'it'} can never be loaded (${dk.vr2?'VR2 p. 85':'core p. 172'}). Lower the rating or add active memory.`]);}
   {const dk=typeof deckInfo==='function'?deckInfo():null; if(dk&&!dk.vr2&&dk.persona&&!Object.values(dk.persona).some(v=>+v>0)) iss.push(['warn',`${dk.name}: no persona programs. Bod, Evasion, Masking and Sensors are all 0, so the deck can’t resist or hide from anything. Add them in the deck’s program list; their ratings can total up to 3 × MPCP (${3*(dk.mpcp||0)}) (core p. 174).`]);}
   iss.st='between'; if(S.phys>10+natBody()) iss.unshift(['bad','This runner is dead: Physical damage went more than Body boxes past the track (p. 111). Keep the sheet for the record; a new runner starts fresh.']);
