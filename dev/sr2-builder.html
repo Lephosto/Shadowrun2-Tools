@@ -2269,7 +2269,7 @@ function renderExtras(){
   const rcs=rcDecks(); $('rigCard').hidden=!vcr&&!vehs.length&&!rcs.length;
   if(!$('rigCard').hidden){
     const baseR=Math.floor((attrNow('quick')+attrNow('int'))/2); const R2on=booksOn().r2; $('rigPg').textContent=R2on?'p. 85, 264 · R2 p. 16–18, 148':'p. 85, 104, 264'; const trig=gearLevel('body:VCR Reflex Trigger')||S.gear.some(g=>g.key==='body:VCR Reflex Trigger');
-    $('rigStats').innerHTML=(vcr?[['Vehicle Control Rig',`Level ${vcr}${trig?' with reflex trigger':''}`],['Control Pool',`${baseR+2*vcr} <span class="pg">${R2on?'R2 p. 16':'p. 85'}</span>`],['Rigged Reaction / Initiative',`${baseR+2*vcr} + ${1+vcr}D6`]]:[['Control Pool','Needs a Vehicle Control Rig (p. 85)']]).concat(rcs.map(g=>[HB.kind(g.key)==='crd'?'Remote control deck (cranial)':'Remote control deck',esc(g.name||'')])).map(([k,v])=>`<div class="stat"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')
+    $('rigStats').innerHTML=(vcr?[['Vehicle Control Rig',`Level ${vcr}${trig?' with reflex trigger':''}`],['Control Pool',`${ctlPoolOf(baseR)} <span class="pg">${R2on?'R2 p. 16':'p. 85'}</span>`],['Rigged Reaction / Initiative',`${baseR+2*vcrEff()} + ${1+vcrEff()}D6${mbwLv()?' <span class="pg">move-by-wire cancels '+Math.min(vcr,mbwLv())+' rig level'+(Math.min(vcr,mbwLv())>1?'s':'')+' · R2 p. 18</span>':''}`]]:[['Control Pool','Needs a Vehicle Control Rig (p. 85)']]).concat(rcs.map(g=>[HB.kind(g.key)==='crd'?'Remote control deck (cranial)':'Remote control deck',esc(g.name||'')])).map(([k,v])=>`<div class="stat"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')
       +(R2on&&vehs.length?`<p class="note">Monthly overhead (R2 p. 18): 1% of each vehicle’s cost value, rounded up, plus 10¥ per Stress Point that month. ${vehs.map(([g])=>`${esc(GEARDB[g.key].n)}: ${fmt(Math.ceil((+g.cost||0)/100))}¥`).join(' · ')}.</p>`:'');
     // with the item panel (Builder 2, window.SR2IP) each vehicle's name opens it, and its stat boxes and build-out live there
     const IPON=!!window.SR2IP, vnm=(g,i)=>IPON?`<button type="button" class="iplink" data-ipopen="${i}">${esc(vehName(g))}</button>`:`<b>${esc(GEARDB[g.key].n)}</b>`;
@@ -3869,6 +3869,9 @@ function gearLevel(k){return S.gear.filter(g=>g.key===k).reduce((m,g)=>Math.max(
 // (ST p. 34; the Active Skills are the Combat, Physical, Technical, Magical, Social and Vehicle groups, core p. 70-72). Synthacardium: a die
 // a level on Athletics (ST p. 16). Move-by-Wire: a die a level on Athletics and Stealth (CT p. 39). They are extra dice, not skill rating.
 function mbwLv(){return gearLevel('body:Move-by-Wire System');}
+// Rigger 2 p. 18: each level of move-by-wire cancels one level of the rig for Reaction and Initiative, and takes 1 off the Control Pool
+function vcrEff(){return Math.max(0,gearLevel('body:Vehicle Control Rig')-mbwLv());}
+function ctlPoolOf(base){return Math.max(0,base+2*gearLevel('body:Vehicle Control Rig')-mbwLv());}
 function implantDice(skill){const P=[], cat=(SKILLDB[skill]||{}).cat, add=(l,n)=>{if(n>0) P.push([l,n]);};
   if(['Combat','Physical','Technical','Magical','Social','Vehicle'].includes(cat)) add('Enhanced Articulation',has('bio:Enhanced Articulation')?1:0);
   if(skill==='Athletics') add('Synthacardium',gearLevel('bio:Synthacardium'));
@@ -4250,7 +4253,7 @@ function summary(magicRating,rSpent,rBudget){
   if(S.magic!=='none') rows.push(['Magic',magicRating]);
   if(isMagician()) rows.push(['Magic Pool',sorc]);
   if(S.magic!=='none'&&initGrade()>=0) rows.push(['Initiate grade',`${initGrade()} · Astral Pool ${initGrade()}`]);
-  {const vcr=gearLevel('body:Vehicle Control Rig'); if(vcr) rows.push(['Control Pool',baseReact+2*vcr]);}
+  {const vcr=gearLevel('body:Vehicle Control Rig'); if(vcr) rows.push(['Control Pool',ctlPoolOf(baseReact)]);}
   if(S.phys>10+natBody()) rows.unshift(['Status','Dead']); else if(S.phys>10) rows.unshift(['Status',`Past Deadly: ${S.phys-10} of ${natBody()} overflow`]); else if(S.phys>=10||S.stun>=10) rows.unshift(['Status','Unconscious']);
   if(wmod.m) rows.push(['Wound modifier',`+${wmod.m} TN`]);
   const mx=matrixInfo();
@@ -4697,7 +4700,7 @@ function sheetStats(){
   if(S.magic!=='none') rows.push(['Magic',magicRating]);
   if(isMagician()) rows.push(['Magic Pool',sorc]);
   if(S.magic!=='none'&&initGrade()>=0) rows.push(['Initiate grade',`${initGrade()} · Astral Pool ${initGrade()}`]);
-  {const vcr=gearLevel('body:Vehicle Control Rig'); if(vcr) rows.push(['Control Pool',baseReact+2*vcr]);}
+  {const vcr=gearLevel('body:Vehicle Control Rig'); if(vcr) rows.push(['Control Pool',ctlPoolOf(baseReact)]);}
   if(S.phys>10+natBody()) rows.unshift(['Status','Dead']); else if(S.phys>10) rows.unshift(['Status',`Past Deadly: ${S.phys-10} of ${natBody()} overflow`]); else if(S.phys>=10||S.stun>=10) rows.unshift(['Status','Unconscious']);
   if(wmod.m) rows.push(['Wound modifier',`+${wmod.m} TN`]);
   const mx=matrixInfo();

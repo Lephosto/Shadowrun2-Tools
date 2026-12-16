@@ -414,3 +414,18 @@ body.b2af #b2afBooks{display:block}
 .b2lclip{margin-top:6px}
 .b2lclip>span{flex:1 1 12rem;min-width:0}
 .b2munl{margin-top:6px}
+
+/* Initiative: where you are (2026-12-15): Body / Rigging / Matrix on the strip, the Matrix interface called out by name */
+.b2iw{position:relative;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:4px}
+.b2iseg{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+.b2iseg button{min-height:2.25rem;padding:0 10px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-weight:500;cursor:pointer;white-space:nowrap}
+.b2iseg button:first-child{border-left:0}
+.b2iseg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand,#fff);font-weight:600}
+.b2iseg button:focus-visible,.b2imx button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.b2icall{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--brand);color:var(--on-brand,#fff);font-size:var(--t-sm);font-weight:600}
+.b2imx{position:absolute;top:calc(100% + 6px);left:0;z-index:40;display:flex;flex-direction:column;min-width:19rem;max-width:calc(100vw - 32px);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 22px rgba(0,0,0,.18);overflow:hidden}
+.b2imx button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.b2imx button:first-child{border-top:0}
+.b2imx button[aria-pressed="true"]{background:var(--panel-2);font-weight:600}
+@media (max-width:40em){.b2vg{flex-wrap:wrap}.b2iw{flex:1 1 100%;margin-left:0}.b2iseg{display:flex;flex:1 1 100%}.b2iseg button{flex:1 1 0;min-height:44px}.b2imx{position:static;min-width:0;width:100%;box-shadow:none}}
+@media (max-width:40em){.b2vtuck .b2vmore:has(.b2vwhere){white-space:normal;line-height:1.25}.b2vwhere{display:inline-block;white-space:nowrap;color:var(--ink);font-weight:600}}

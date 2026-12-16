@@ -144,6 +144,7 @@ Book names: core is the Second Edition rulebook; SSC Street Samurai Catalog; FoF
 | M-11 | **VR2 Detection Factor with no Sleaze running.** | Half the Masking, rounded up. | The book's own Sleaze example rounds up (VR2 p. 18). |
 | M-12 | **VR2 Hacking Pool on one test.** | Any number of pool dice. | VR2 sets no cap of the kind the core rules had (VR2 p. 18). |
 | M-14 | **Weapons per vehicle mount.** | One weapon to each fixed, pintle, ring or missile mount. A turret holds weapons up to its own Weapon Value. | R2 p. 131–135. |
+| M-42 | **Move-by-Wire and a vehicle control rig together.** Each level of move-by-wire cancels one level of the rig for Reaction and Initiative and lowers the Control Pool by 1 (R2 p. 18). The Control Pool is otherwise worked out from the rigged Reaction (R2 p. 16), so it could be read as falling by 2 a level. | Rigging Initiative uses the rig's level less the move-by-wire level, never below 0. The Control Pool loses 1 for each move-by-wire level, not 2. | The book's own example lowers the pool by exactly 1 a level, including a level past the rig's own. |
 
 ## Not on this page
 

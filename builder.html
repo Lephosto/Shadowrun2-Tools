@@ -751,6 +751,21 @@ body.b2af #b2afBooks{display:block}
 .b2lclip>span{flex:1 1 12rem;min-width:0}
 .b2munl{margin-top:6px}
 
+/* Initiative: where you are (2026-12-15): Body / Rigging / Matrix on the strip, the Matrix interface called out by name */
+.b2iw{position:relative;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:4px}
+.b2iseg{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+.b2iseg button{min-height:2.25rem;padding:0 10px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-weight:500;cursor:pointer;white-space:nowrap}
+.b2iseg button:first-child{border-left:0}
+.b2iseg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand,#fff);font-weight:600}
+.b2iseg button:focus-visible,.b2imx button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.b2icall{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--brand);color:var(--on-brand,#fff);font-size:var(--t-sm);font-weight:600}
+.b2imx{position:absolute;top:calc(100% + 6px);left:0;z-index:40;display:flex;flex-direction:column;min-width:19rem;max-width:calc(100vw - 32px);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 22px rgba(0,0,0,.18);overflow:hidden}
+.b2imx button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.b2imx button:first-child{border-top:0}
+.b2imx button[aria-pressed="true"]{background:var(--panel-2);font-weight:600}
+@media (max-width:40em){.b2vg{flex-wrap:wrap}.b2iw{flex:1 1 100%;margin-left:0}.b2iseg{display:flex;flex:1 1 100%}.b2iseg button{flex:1 1 0;min-height:44px}.b2imx{position:static;min-width:0;width:100%;box-shadow:none}}
+@media (max-width:40em){.b2vtuck .b2vmore:has(.b2vwhere){white-space:normal;line-height:1.25}.b2vwhere{display:inline-block;white-space:nowrap;color:var(--ink);font-weight:600}}
+
 /* Runner Builder, redesign Phase 4: the Build tab in steps (b2steps.js). Tokens and the Builder's own skin names only. */
 .b2vh{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #b2steps,#b2stepbar,#b2stepnav,#b2forstep{display:none}
@@ -1752,7 +1767,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1797374635414","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmxpag8j9","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1797374635336}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1797383677336","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmxpfu1b1","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1797383677237}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1884,7 +1899,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='a23bdc6'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='bb210d9'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -3394,7 +3409,7 @@ function renderExtras(){
   const rcs=rcDecks(); $('rigCard').hidden=!vcr&&!vehs.length&&!rcs.length;
   if(!$('rigCard').hidden){
     const baseR=Math.floor((attrNow('quick')+attrNow('int'))/2); const R2on=booksOn().r2; $('rigPg').textContent=R2on?'p. 85, 264 · R2 p. 16–18, 148':'p. 85, 104, 264'; const trig=gearLevel('body:VCR Reflex Trigger')||S.gear.some(g=>g.key==='body:VCR Reflex Trigger');
-    $('rigStats').innerHTML=(vcr?[['Vehicle Control Rig',`Level ${vcr}${trig?' with reflex trigger':''}`],['Control Pool',`${baseR+2*vcr} <span class="pg">${R2on?'R2 p. 16':'p. 85'}</span>`],['Rigged Reaction / Initiative',`${baseR+2*vcr} + ${1+vcr}D6`]]:[['Control Pool','Needs a Vehicle Control Rig (p. 85)']]).concat(rcs.map(g=>[HB.kind(g.key)==='crd'?'Remote control deck (cranial)':'Remote control deck',esc(g.name||'')])).map(([k,v])=>`<div class="stat"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')
+    $('rigStats').innerHTML=(vcr?[['Vehicle Control Rig',`Level ${vcr}${trig?' with reflex trigger':''}`],['Control Pool',`${ctlPoolOf(baseR)} <span class="pg">${R2on?'R2 p. 16':'p. 85'}</span>`],['Rigged Reaction / Initiative',`${baseR+2*vcrEff()} + ${1+vcrEff()}D6${mbwLv()?' <span class="pg">move-by-wire cancels '+Math.min(vcr,mbwLv())+' rig level'+(Math.min(vcr,mbwLv())>1?'s':'')+' · R2 p. 18</span>':''}`]]:[['Control Pool','Needs a Vehicle Control Rig (p. 85)']]).concat(rcs.map(g=>[HB.kind(g.key)==='crd'?'Remote control deck (cranial)':'Remote control deck',esc(g.name||'')])).map(([k,v])=>`<div class="stat"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')
       +(R2on&&vehs.length?`<p class="note">Monthly overhead (R2 p. 18): 1% of each vehicle’s cost value, rounded up, plus 10¥ per Stress Point that month. ${vehs.map(([g])=>`${esc(GEARDB[g.key].n)}: ${fmt(Math.ceil((+g.cost||0)/100))}¥`).join(' · ')}.</p>`:'');
     // with the item panel (Builder 2, window.SR2IP) each vehicle's name opens it, and its stat boxes and build-out live there
     const IPON=!!window.SR2IP, vnm=(g,i)=>IPON?`<button type="button" class="iplink" data-ipopen="${i}">${esc(vehName(g))}</button>`:`<b>${esc(GEARDB[g.key].n)}</b>`;
@@ -4994,6 +5009,9 @@ function gearLevel(k){return S.gear.filter(g=>g.key===k).reduce((m,g)=>Math.max(
 // (ST p. 34; the Active Skills are the Combat, Physical, Technical, Magical, Social and Vehicle groups, core p. 70-72). Synthacardium: a die
 // a level on Athletics (ST p. 16). Move-by-Wire: a die a level on Athletics and Stealth (CT p. 39). They are extra dice, not skill rating.
 function mbwLv(){return gearLevel('body:Move-by-Wire System');}
+// Rigger 2 p. 18: each level of move-by-wire cancels one level of the rig for Reaction and Initiative, and takes 1 off the Control Pool
+function vcrEff(){return Math.max(0,gearLevel('body:Vehicle Control Rig')-mbwLv());}
+function ctlPoolOf(base){return Math.max(0,base+2*gearLevel('body:Vehicle Control Rig')-mbwLv());}
 function implantDice(skill){const P=[], cat=(SKILLDB[skill]||{}).cat, add=(l,n)=>{if(n>0) P.push([l,n]);};
   if(['Combat','Physical','Technical','Magical','Social','Vehicle'].includes(cat)) add('Enhanced Articulation',has('bio:Enhanced Articulation')?1:0);
   if(skill==='Athletics') add('Synthacardium',gearLevel('bio:Synthacardium'));
@@ -5375,7 +5393,7 @@ function summary(magicRating,rSpent,rBudget){
   if(S.magic!=='none') rows.push(['Magic',magicRating]);
   if(isMagician()) rows.push(['Magic Pool',sorc]);
   if(S.magic!=='none'&&initGrade()>=0) rows.push(['Initiate grade',`${initGrade()} · Astral Pool ${initGrade()}`]);
-  {const vcr=gearLevel('body:Vehicle Control Rig'); if(vcr) rows.push(['Control Pool',baseReact+2*vcr]);}
+  {const vcr=gearLevel('body:Vehicle Control Rig'); if(vcr) rows.push(['Control Pool',ctlPoolOf(baseReact)]);}
   if(S.phys>10+natBody()) rows.unshift(['Status','Dead']); else if(S.phys>10) rows.unshift(['Status',`Past Deadly: ${S.phys-10} of ${natBody()} overflow`]); else if(S.phys>=10||S.stun>=10) rows.unshift(['Status','Unconscious']);
   if(wmod.m) rows.push(['Wound modifier',`+${wmod.m} TN`]);
   const mx=matrixInfo();
@@ -5822,7 +5840,7 @@ function sheetStats(){
   if(S.magic!=='none') rows.push(['Magic',magicRating]);
   if(isMagician()) rows.push(['Magic Pool',sorc]);
   if(S.magic!=='none'&&initGrade()>=0) rows.push(['Initiate grade',`${initGrade()} · Astral Pool ${initGrade()}`]);
-  {const vcr=gearLevel('body:Vehicle Control Rig'); if(vcr) rows.push(['Control Pool',baseReact+2*vcr]);}
+  {const vcr=gearLevel('body:Vehicle Control Rig'); if(vcr) rows.push(['Control Pool',ctlPoolOf(baseReact)]);}
   if(S.phys>10+natBody()) rows.unshift(['Status','Dead']); else if(S.phys>10) rows.unshift(['Status',`Past Deadly: ${S.phys-10} of ${natBody()} overflow`]); else if(S.phys>=10||S.stun>=10) rows.unshift(['Status','Unconscious']);
   if(wmod.m) rows.push(['Wound modifier',`+${wmod.m} TN`]);
   const mx=matrixInfo();
@@ -6212,9 +6230,13 @@ function chipsHTML(){const L=chipLines(); if(!L.length) return ''; const R=chipR
 // Initiative: physical, or one of the Matrix modes (core p. 178; VR2 decks use their own boosts)
 // Rigging (core p. 104, 249): only the vehicle control rig helps, +2 Reaction and +1D6 a level; one total however many vehicles, worked
 // out for the one in the worst shape (core p. 106), so the worst vehicle damage modifier comes off Reaction (core p. 109)
-function rigIni(){const vcr=gearLevel('body:Vehicle Control Rig'); if(!vcr) return null; const base=Math.floor((attrNow('quick')+attrNow('int'))/2), dm=S.gear.filter(g=>isVehG(g)&&GEARDB[g.key]).reduce((m,g)=>Math.max(m,VDMT(Math.min(10,+g.vdmg||0))),0);
-  return {id:'rig',rig:true,l:'Rigging: jacked into a vehicle or a remote control deck',base,vcr,dm,r:Math.max(0,base+2*vcr-dm),d:1+vcr,pg:'core p. 104, 249'};}
+function rigIni(){const vcr0=gearLevel('body:Vehicle Control Rig'); if(!vcr0) return null; const mbw=typeof mbwLv==='function'?mbwLv():0, vcr=Math.max(0,vcr0-mbw); const base=Math.floor((attrNow('quick')+attrNow('int'))/2), dm=S.gear.filter(g=>isVehG(g)&&GEARDB[g.key]).reduce((m,g)=>Math.max(m,VDMT(Math.min(10,+g.vdmg||0))),0);
+  return {id:'rig',rig:true,l:'Rigging: jacked into a vehicle or a remote control deck',base,vcr,vcr0,mbw,dm,r:Math.max(0,base+2*vcr-dm),d:1+vcr,pg:'core p. 104, 249'};}
 function iniModes(T){const out=[], rg=rigIni(); if(rg) out.push(rg); const mx=T&&T.mx; if(!mx||typeof mxIniModes!=='function') return out; if(!(mx.hasDeck||mx.vr2||bestRating(/^computer/i)>0)) return out; return out.concat(mxIniModes(mx));}
+// where the runner is for Initiative: kept on the runner (S.inim), with the Matrix interface used last (S.inimMx)
+function iniShort(m){return !m?'body':m.rig?'rigging':'Matrix';}
+function iniCall(m){return !m||m.rig?'':m.l;}
+function iniSet(id){B.inim=id||''; B.ini=null; const m=iniModes(sheetStats()).find(x=>x.id===B.inim); if(S.inim!==B.inim||(m&&!m.rig&&S.inimMx!==m.id)){S.inim=B.inim; if(m&&!m.rig) S.inimMx=m.id; sv();}}
 function iniNow(T){const m=iniModes(T).find(x=>x.id===B.inim); return m?{r:m.r,d:m.d,m}:{r:T.reaction,d:T.dice,m:null};}
 // ---------- What you're wearing (core p. 242; SSC p. 39, 40, 70) ----------
 // Pick one body armor, one helmet and one shield from what the runner carries; the rest stay owned but not worn (g.off).
@@ -6528,7 +6550,7 @@ function nightHTML(){
   // steppers can still move it.
   const DFO=(()=>{if(W.dice!=null||!(W.kind==='gun'||W.kind==='melee')||typeof swOptions!=='function'||typeof SKILLWEB==='undefined') return null; const tg=swWebName(W.skn||(W.id==='unarmed'?'Unarmed Combat':W.kind==='melee'?'Armed Combat':'Firearms')); return SKILLWEB.SKILLS.includes(tg)?(swOptions(tg,4)[0]||null):null;})();
   const dfDice=B.dfd||(DFO?DFO.dice:4);
-  if(B._for!==S.id){B._for=S.id; B.fired=0; B.firedBy={}; B.inim=''; B.pool=T.cpool; B.poolMax=T.cpool; B.karma=T.kpool; B.mpool=null; B.hpool=null; B.hpMax=null; B.roll=null; B.gh.roll=null; B.ini=null; B.conjRes=''; B.spNote=''; B.drainHit=null; B.warn=''; B.anyway=false; B.vRes=''; B.vhRes=null; B.vLast=null; B.vEsc=null; B.drop=null; B.vitOpen=false; B.hitMsg=null; B.hitTxt='';} // each runner has their own pools
+  if(B._for!==S.id){B._for=S.id; B.fired=0; B.firedBy={}; B.inim=S.inim||''; B.mxl=false; B.pool=T.cpool; B.poolMax=T.cpool; B.karma=T.kpool; B.mpool=null; B.hpool=null; B.hpMax=null; B.roll=null; B.gh.roll=null; B.ini=null; B.conjRes=''; B.spNote=''; B.drainHit=null; B.warn=''; B.anyway=false; B.vRes=''; B.vhRes=null; B.vLast=null; B.vEsc=null; B.drop=null; B.vitOpen=false; B.hitMsg=null; B.hitTxt='';} // each runner has their own pools
   if(B.poolMax!==T.cpool){B.poolMax=T.cpool; B.pool=T.cpool;} if(B.karma==null) B.karma=T.kpool;
   const mpMax=isMag?Math.max(0,bestRating(/^sorcery/i)+powerFoci()+cmSum('mp')):0; if(B.mpool==null||B.mpMax!==mpMax){B.mpMax=mpMax;B.mpool=mpMax;}
   // fix8 (2026-11-23): the big stat tiles moved into the vitals line; Condition, Wearing and Initiative open from it as drop-downs
@@ -6770,10 +6792,11 @@ function nightHTML(){
     let rd=''; if(W.kind==='gun'&&W.gid){const at=(S.ammoT||{})[W.gid]; if(at) rd=`<span class="b2vi"><span class="b2k">Rounds</span><b>${at.in.n}${W.cap!=null?'/'+W.cap:''}</b></span>`;}
     const boxes2=`<span class="b2mb"><span class="b2k">P</span>${mb(ph)}</span><span class="b2mb st"><span class="b2k">S</span>${mb(sn)}</span>`;
     const condTxt=`Physical ${S.phys}, Stun ${S.stun}`, dd=d=>`data-b2a="drop" data-d="${d}" aria-expanded="${B.drop===d}" aria-controls="b2vp-${d}"`;
+    const IM=iniModes(T), IMX=IM.filter(m=>!m.rig);
     const wornN=ar.bodyG?wearName(ar.bodyG):'', ess=(6-essenceUsed()).toFixed(2).replace(/\.?0+$/,'');
     const items=`<button type="button" class="b2vbox" ${dd('cond')} aria-label="${condTxt}. Open the condition monitor">${boxes2}</button>
       <span class="b2vi${w?' b2warn':''}"><span class="b2k">Wounds</span><b>${w?`+${w} TN, −${w} Init`:'unhurt'}</b></span>
-      <span class="b2vg"><button type="button" class="b2vi b2whyt${cmAny([['ini'],['react'],['attr','quick'],['attr','int']])?' b2cmv':''}" ${dd('ini')} aria-label="Initiative ${I.r}${w?' minus '+w:''} plus ${I.d}D6: how it adds up, where you are and Copy for Roll20"><span class="b2k">Initiative ${I.r}${w?' − '+w:''} + ${I.d}D6</span><b>${ini}</b>${passes?`<small>${passes}</small>`:''}</button><button type="button" class="primary b2vb" data-b2a="ini">Roll</button></span>
+      <span class="b2vg"><button type="button" class="b2vi b2whyt${cmAny([['ini'],['react'],['attr','quick'],['attr','int']])?' b2cmv':''}" ${dd('ini')} aria-label="Initiative${IM.length?', '+(I.m?(I.m.rig?'rigging':'Matrix, '+E(iniCall(I.m))):'body'):''}, ${I.r}${w?' minus '+w:''} plus ${I.d}D6: how it adds up, where you are and Copy for Roll20"><span class="b2k">Initiative${IM.length?' · '+iniShort(I.m):''} ${I.r}${w?' − '+w:''} + ${I.d}D6</span><b>${ini}</b>${passes?`<small>${passes}</small>`:''}</button><button type="button" class="primary b2vb" data-b2a="ini">Roll</button>${IM.length?`<span class="b2iw"><span class="b2iseg" role="group" aria-label="Where you are, for Initiative"><button type="button" data-b2a="iw" data-d="" aria-pressed="${!I.m}">Body</button>${IM.some(m=>m.rig)?`<button type="button" data-b2a="iw" data-d="rig" aria-pressed="${!!(I.m&&I.m.rig)}">Rigging</button>`:''}${IMX.length?`<button type="button" data-b2a="iw" data-d="mx" aria-pressed="${!!(I.m&&!I.m.rig)}"${IMX.length>1?` aria-haspopup="true" aria-expanded="${!!B.mxl}" aria-controls="b2imx"`:''}>Matrix${IMX.length>1?' <span aria-hidden="true">'+(B.mxl?'▴':'▾')+'</span>':''}</button>`:''}</span>${I.m&&!I.m.rig?`<span class="b2icall">${E(iniCall(I.m))}</span>`:''}${B.mxl&&IMX.length>1?`<span class="b2imx" id="b2imx" role="group" aria-label="Matrix interface">${IMX.map(m=>`<button type="button" data-b2a="imx" data-d="${m.id}" aria-pressed="${!!(I.m&&I.m.id===m.id)}"><span>${E(m.l)}</span><b>${m.r} + ${m.d}D6</b></button>`).join('')}</span>`:''}</span>`:''}</span>
       <span class="b2vi${cmAny([['cp'],['attr','quick'],['attr','int'],['attr','wil']])?' b2cmv':''}"><button type="button" class="b2k b2whyt b2whyk" ${dd('cp')} aria-label="Combat Pool ${B.pool} of ${T.cpool}: how it adds up">Combat Pool</button><span class="b2vs"><button class="ghost" data-b2s="vpool" data-d="-1" aria-label="Combat Pool down one">−</button><b>${B.pool}/${T.cpool}</b><button class="ghost" data-b2s="vpool" data-d="1" aria-label="Combat Pool up one">+</button></span></span>
       ${isMag?`<button type="button" class="b2vi b2whyt${cmAny([['mp']])?' b2cmv':''}" ${dd('mp')} aria-label="Magic Pool ${B.mpool} of ${mpMax}: how it adds up"><span class="b2k">Magic Pool</span><b>${B.mpool}/${mpMax}</b></button>`:''}
       <button type="button" class="b2vi b2whyt${cmAny([['kp']])?' b2cmv':''}" ${dd('karma')} aria-label="Karma Pool ${B.karma} of ${T.kpool}: how it adds up"><span class="b2k">Karma</span><b>${B.karma}/${T.kpool}</b>${tk.tot?`<small>team ${tk.left}/${tk.tot}</small>`:''}</button>${rd}
@@ -6786,7 +6809,7 @@ function nightHTML(){
     const vp=(d,h,c)=>`<div class="b2vp${c?' '+c:''}" id="b2vp-${d}" data-p="${d}"${B.drop===d?'':' hidden'}><button type="button" class="ghost b2vx" data-b2a="drop" data-d="${d}">Close</button>${h}</div>`;
     const whyP=B.drop==='cp'?vp('cp',whyCp(T),'b2whysh'):B.drop==='mp'&&isMag?vp('mp',whyMp(mpMax),'b2whysh'):B.drop==='karma'?vp('karma',whyKarma(T),'b2whysh'):B.drop==='body'?vp('body',whyBody(),'b2whysh'):B.drop==='react'?vp('react',whyReact(T),'b2whysh'):B.drop==='magic'&&S.magic!=='none'?vp('magic',whyMagic(),'b2whysh'):B.drop==='sus'&&isMag?vp('sus',whySus(),'b2whysh'):B.drop==='cm'?vp('cm',cmPanelHTML(),'b2whysh'):'';
     return `<div class="b2vit${B.vitOpen?' open':''}" role="region" aria-label="Vitals"><div class="b2vrow" id="b2vrow">${items}</div>
-     <button type="button" class="b2vtuck" data-b2a="vit" aria-expanded="${!!B.vitOpen}" aria-controls="b2vrow" aria-label="Vitals: ${condTxt}${w?', wounds +'+w:''}${cmList().length?', custom modifiers '+cmList().length:''}. Show more">${boxes2}${w?`<b class="b2warn">+${w}</b>`:''}<span class="b2vmore">${B.ini==null?'':'Init '+ini+' · '}Pool ${B.pool} · Karma ${B.karma}${cmList().length?` · <b class="b2cmv">CM ${cmList().length}</b>`:''}</span><span aria-hidden="true">${B.vitOpen?'▴':'▾'}</span></button>
+     <button type="button" class="b2vtuck" data-b2a="vit" aria-expanded="${!!B.vitOpen}" aria-controls="b2vrow" aria-label="Vitals: ${condTxt}${w?', wounds +'+w:''}${cmList().length?', custom modifiers '+cmList().length:''}. Show more">${boxes2}${w?`<b class="b2warn">+${w}</b>`:''}<span class="b2vmore">${B.ini==null?'':'Init '+ini+' · '}Pool ${B.pool} · Karma ${B.karma}${I.m?' · <span class="b2vwhere">'+(I.m.rig?'Rigging':'Matrix, '+E(iniCall(I.m).replace(/ \(.*$/,'').toLowerCase()))+'</span>':''}${cmList().length?` · <b class="b2cmv">CM ${cmList().length}</b>`:''}</span><span aria-hidden="true">${B.vitOpen?'▴':'▾'}</span></button>
      ${ntabs}
      ${SHEETD.includes(B.drop)?`<button type="button" class="b2vscrim" data-b2a="drop" data-d="${B.drop}" tabindex="-1" aria-label="${B.drop==='wear'?'Close Wearing':'Close'}"></button>`:''}<div class="b2vpan b2vpan-${B.drop||'none'}">${vp('cond',`<section class="b2pan" id="b2cond"><div class="b2h"><h3>Condition</h3><span class="${w||S.phys>10?'b2warn':'b2ok'}">${E(cond)}</span></div>
      <span class="b2k">Physical</span><div class="b2boxes">${boxes('phys',10)}<span class="b2ovl">overflow</span>${boxes('phys',B10,true)}</div>
@@ -7058,7 +7081,7 @@ function whyReactRows(T){const qb=bioAug('quick'), q=attrEff('quick')+qb, ib=bio
   if(sum!==T.reaction) L.push(['Other','',SIGN(T.reaction-sum)]);
   return L;}
 function whyIniRows(T,w){const I=iniNow(T), L=[];
-  if(I.m&&I.m.rig) L.push(['Rigging · core p. 104, 249','','','h'],['(Quickness + Intelligence) ÷ 2','',String(I.m.base)],['Vehicle control rig '+I.m.vcr,'+2 Reaction, +1D6 a level','+'+2*I.m.vcr],...(I.m.dm?[['Worst vehicle damage','one total for every vehicle · core p. 106, 109','−'+I.m.dm]]:[]),['Rigging Initiative','',`${I.m.r} + ${I.m.d}D6`,'t']);
+  if(I.m&&I.m.rig) L.push(['Rigging · core p. 104, 249','','','h'],['(Quickness + Intelligence) ÷ 2','',String(I.m.base)],['Vehicle control rig '+I.m.vcr0,'+2 Reaction, +1D6 a level','+'+2*I.m.vcr0],...(I.m.mbw?[['Move-by-Wire '+I.m.mbw,'each level cancels one level of the rig · R2 p. 18','−'+2*(I.m.vcr0-I.m.vcr)]]:[]),...(I.m.dm?[['Worst vehicle damage','one total for every vehicle · core p. 106, 109','−'+I.m.dm]]:[]),['Rigging Initiative','',`${I.m.r} + ${I.m.d}D6`,'t']);
   else if(I.m) L.push(['Matrix · core p. 178','','','h'],[I.m.l,'',`${I.m.r} + ${I.m.d}D6`]);
   else {L.push(['Reaction · core p. 45','','','h'],...whyReactRows(T),['Reaction','',String(T.reaction),'t'],['Dice · core p. 78','','','h'],['Base die','','1D6']);
     let d=1; const add=(k,s,n)=>{if(n){L.push([k,s,'+'+n+'D6']); d+=n;}};
@@ -7155,7 +7178,9 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn=''; if(a!=='munl'&&a!=='mload')
   if(a==='cmto'){const d=B._actD||'tn', i=d.indexOf(':'); return cmFormGo(i>0?d.slice(0,i):d,i>0?d.slice(i+1):'');}
   if(a==='anyway'){B.anyway=true; return redraw();}
   if(a==='ini'){const T=sheetStats(), I=iniNow(T); B.ini=I.r+Array.from({length:I.d},d6p).reduce((x,y)=>x+y,0);}
-  else if(a==='cini'){const T=sheetStats(), I=iniNow(T); copyOut(`&{template:default} {{name=${who()}: ${I.m?(I.m.rig?'Rigging ':'Matrix '):''}Initiative}} {{Initiative=[[${I.r-T.wmod.m}+${I.d}d6${trkOn()?' &{tracker}':''}]]}}`+(I.m?'':cmR20([['ini'],['react'],['attr','quick'],['attr','int']])),'Initiative'+(trkOn()?' (select your token in Roll20 first)':''),'ini');}
+  else if(a==='iw'){const d=B._actD||'', T=sheetStats(), MX=iniModes(T).filter(m=>!m.rig), cur=iniNow(T).m; if(d==='mx'){if(cur&&!cur.rig){B.mxl=MX.length>1&&!B.mxl;} else {iniSet((MX.find(m=>m.id===S.inimMx)||MX[0]||{}).id); B.mxl=MX.length>1;}} else {iniSet(d); B.mxl=false;}}
+  else if(a==='imx'){iniSet(B._actD); B.mxl=false;}
+  else if(a==='cini'){const T=sheetStats(), I=iniNow(T); copyOut(`&{template:default} {{name=${who()}: ${I.m?(I.m.rig?'Rigging ':'Matrix '):''}Initiative}}${I.m&&!I.m.rig?' {{Interface='+iniCall(I.m)+'}}':''} {{Initiative=[[${I.r-T.wmod.m}+${I.d}d6${trkOn()?' &{tracker}':''}]]}}`+(I.m?'':cmR20([['ini'],['react'],['attr','quick'],['attr','int']])),'Initiative'+(trkOn()?' (select your token in Roll20 first)':''),'ini');}
   else if(a.slice(0,3)==='dn:'){if(dnAct(a.slice(3),B._actD)) render(); else redraw(); return;}
   else if(a==='copy'&&B.roll&&B.roll.c20){const c=B.roll.c20, r=B.roll.r||[], k=r.filter(x=>x>=B.roll.tn).length+(B.roll.ks||0);
     copyOut(`&{template:default} {{name=${c.name}}} {{Dice=${c.dice} (${c.dSrc})}} {{Target number=${c.tn} (${c.why})}} {{Rolled in the Builder=${r.join(', ')}}} {{Successes=${k}}} {{Damage=${c.dmg}}}`+(c.extra||''),'Attack'); redraw(); return;}
@@ -7482,7 +7507,7 @@ function setB2(k,v){const t={value:v};
     if(k==='wid'){B.firedBy=B.firedBy||{}; B.firedBy[B.wid]=B.fired||0; B.fired=B.firedBy[t.value]||0; /* recoil is each weapon's own (core p. 89) */ B.wid=t.value; B.widBy=B.widBy||{}; B.widBy[S.id]=t.value;B.mode='s1';B.rng=0;B.roll=null;B.spend=0;B.aim=0;B.force=0;B.mount=null;}
     else if(k==='mode') B.mode=t.value==='fa'?'f'+(B.faN||3):t.value; else if(k==='dmode'){B.dmode=t.value; B.spend=0;} else if(k==='mount') B.mount=t.value; else if(k==='urb') B.urb=t.value; else if(k==='los') B.los=t.value; else if(k==='spt') B.spt=t.value; else if(k==='susp') B.susp=t.value; else if(k==='hwl'){B.hWl=t.value; B.drainHit=null; B.drainRes=null;} else if(k==='v2sc'){B.v2sc=+t.value; B.roll=null;} else if(k==='v2st'){B.v2st=t.value; B.roll=null;} else if(k==='vsub'){B.vsub=t.value; B.roll=null;} else if(k==='vut'){B.vut=t.value; B.roll=null;} else if(k==='mdl'){B.mdl=t.value; B.roll=null;} else if(k==='rng') B.rng=+t.value; else if(k==='dmglv') B.dmgLv=t.value; else if(k==='amsel') B.amSel=t.value;
     else if(k&&k.startsWith('sit:')) B.sit[k.slice(4)]=t.value; else if(k&&k.startsWith('msit:')) B.msit[k.slice(5)]=t.value;
-    else if(k==='gh:kind'){B.gh.kind=t.value;B.gh.roll=null;} else if(k==='gh:lvl'){B.gh.lvl=t.value;B.gh.roll=null;} else if(k==='gh:dt'){B.gh.stun=t.value==='s';B.gh.roll=null;} else if(k==='dtgt'){B.dtgt=t.value;B.rng=0;} else if(k==='dft'){B.dft=t.value;} else if(k==='sec'){B.sec=Math.max(0,Math.min(4,+t.value||0)); B.roll=null;} else if(k==='ctc'){B.ctc=+t.value;} else if(k==='dneach'){DN().each=t.value==='robot'?'robot':'rig'; B.copy=null;} else if(k==='inim'){B.inim=t.value; B.ini=null;} else if(k==='ctb'||k==='cte'){const L=(S.contacts||[]).filter(c=>c&&c.name), C=L[Math.min(L.length-1,+B.ctc||0)]; if(C){if(k==='ctb') {C.cb=t.value; delete C.cei;} else C.cei=+t.value; if(typeof save==='function') save();}} else if(k==='vveh'){B.vveh=+t.value;B.vRes='';B.vhRes=null;B.vLast=null;B.vh=null;B.vsk=0;} else if(k==='lrk'){B.lrk=t.value;} else if(k==='lrs'){B.lrs=t.value;} else if(k==='lto'){B.lto=t.value;} else if(k==='vint'){B.vint=t.value;} else if(k==='vocs'){B.vocs=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vdist'){B.vdist=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vhl'||k==='vhk'){const H=B.vh||(B.vh={pow:6,lvl:'M',att:1,av:false}); if(k==='vhl') H.lvl=t.value; else H.av=t.value==='av'; B.vhRes=null;} else if(k==='vsk'){B.vsk=+t.value;} else if(k==='vtest'){B.vtest=t.value;B.vRes='';} else if(k==='vter'){B.vter=t.value;}
+    else if(k==='gh:kind'){B.gh.kind=t.value;B.gh.roll=null;} else if(k==='gh:lvl'){B.gh.lvl=t.value;B.gh.roll=null;} else if(k==='gh:dt'){B.gh.stun=t.value==='s';B.gh.roll=null;} else if(k==='dtgt'){B.dtgt=t.value;B.rng=0;} else if(k==='dft'){B.dft=t.value;} else if(k==='sec'){B.sec=Math.max(0,Math.min(4,+t.value||0)); B.roll=null;} else if(k==='ctc'){B.ctc=+t.value;} else if(k==='dneach'){DN().each=t.value==='robot'?'robot':'rig'; B.copy=null;} else if(k==='inim'){iniSet(t.value); B.mxl=false;} else if(k==='ctb'||k==='cte'){const L=(S.contacts||[]).filter(c=>c&&c.name), C=L[Math.min(L.length-1,+B.ctc||0)]; if(C){if(k==='ctb') {C.cb=t.value; delete C.cei;} else C.cei=+t.value; if(typeof save==='function') save();}} else if(k==='vveh'){B.vveh=+t.value;B.vRes='';B.vhRes=null;B.vLast=null;B.vh=null;B.vsk=0;} else if(k==='lrk'){B.lrk=t.value;} else if(k==='lrs'){B.lrs=t.value;} else if(k==='lto'){B.lto=t.value;} else if(k==='vint'){B.vint=t.value;} else if(k==='vocs'){B.vocs=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vdist'){B.vdist=t.value===''?'':Math.max(0,Math.round(+t.value||0));} else if(k==='vhl'||k==='vhk'){const H=B.vh||(B.vh={pow:6,lvl:'M',att:1,av:false}); if(k==='vhl') H.lvl=t.value; else H.av=t.value==='av'; B.vhRes=null;} else if(k==='vsk'){B.vsk=+t.value;} else if(k==='vtest'){B.vtest=t.value;B.vRes='';} else if(k==='vter'){B.vter=t.value;}
     else return false;
     return true;}
   // the custom modifier form: typing keeps focus; a new kind redraws the form
