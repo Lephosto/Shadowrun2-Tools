@@ -6,7 +6,7 @@ It is for two readers. Players can see where the books contradict each other and
 
 No book text is copied here. Each entry names the book and the printed page so you can read the rule yourself.
 
-Last updated 2026-12-14.
+Last updated 2026-12-16.
 
 ## How a choice is made
 

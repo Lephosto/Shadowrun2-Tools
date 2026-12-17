@@ -2,7 +2,7 @@
 
 This folder builds `builder.html`, `gear-locker.html` and `gm-screen.html` in the site root. It contains no book text.
 
-Where the books disagree or leave a gap, the choice the tools make is listed with book and page in [`RULES_DECISIONS.md`](../RULES_DECISIONS.md).
+Where the books disagree or leave a gap, the choice the tools make is listed with book and page in [`RULES_DECISIONS.md`](../RULES_DECISIONS.md), which `dev/mkdecisions.py` turns into the site page `rules-decisions.html`.
 
 ## Build
 
