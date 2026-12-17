@@ -1788,7 +1788,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1797472270534","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmxqwkw9i","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1797472270445}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1797482841905","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmxr2vh71","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1797482841828}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1920,7 +1920,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='32903f2'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='8d68718'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -4092,7 +4092,7 @@ function rFor(it,r){if(!it||!it.r) return undefined; const lo=it.r[0],hi=it.r[1]
 function calc(key,st,E){const k=kind(key), host=E.item(key), bad=[], notes=[]; const S=Object.assign(defaults(key),st||{}); const ids=new Set();
   const rows=(S.opts||[]).map(o=>{const it=E.item(o.id); const r=rFor(it,o.r); if(!it){bad.push('Unknown option'); return null;} if(ids.has(o.id)) bad.push(it.n+' is listed twice'); ids.add(o.id);
     if(!pool(key,E).includes(o.id)) bad.push(it.n+' doesn’t fit a '+host.n);
-    return {id:o.id,it,r,n:it.n.replace(/^Helmet option: /,'')+(it.r?' '+r:''),cost:cost(it,r),ess:ess(it,r),pg:it.pg||'',d:it.desc||it.s||''};}).filter(Boolean);
+    return {id:o.id,it,r,n:it.n.replace(/^Helmet option: /,'')+(it.r?' '+r:''),cost:cost(it,r),ess:ess(it,r),pg:it.pg||'',d:it.desc||it.s||'',own:!!o.own};}).filter(Boolean);
   const rc=k==='rcdeck'||k==='crd', hr=rc?(rFor(host,S.rating)||1):undefined;
   let hostCost=cost(host,hr), hostEss=ess(host,hr), free=0, cap=null, accEss=0, disc=0, sub=0, total=0, essTotal=0, flux=null, wt=null, extras=[];
   if(k==='eyes'){ if(S.single){hostCost=Math.round(hostCost*.6); hostEss=.1;} free=S.single?.25:.5; cap=S.ct?(S.single?.6:1.2):null;
@@ -4106,8 +4106,9 @@ function calc(key,st,E){const k=kind(key), host=E.item(key), bad=[], notes=[]; c
   } else if(k==='secarmor'||k==='helmet'){ const helmet=k==='helmet'||!!S.helmet; const hel=E.item('armor:Security Helmet');
     rows.forEach(x=>{if(HELMET_ONLY.has(x.id)&&!helmet) bad.push(x.it.n+' needs the security helmet');});
     if(k==='secarmor'&&helmet) rows.unshift({id:'armor:Security Helmet',it:hel,n:'Security Helmet',cost:cost(hel),ess:0,pg:hel.pg,d:hel.desc||'',fixed:true});
-    const nopt=rows.filter(x=>!x.fixed).length; sub=hostCost+rows.reduce((a,x)=>a+x.cost,0);
-    if(k==='secarmor'){const pct=nopt>=4?30:nopt>=2?15:0; disc=Math.round(sub*pct/100); if(pct) notes.push(`${pct}% package discount for ${nopt} options (SSC p. 70)`);}
+    const nopt=rows.filter(x=>!x.fixed&&!x.own).length, ownSum=rows.reduce((a,x)=>a+(x.own?x.cost:0),0); sub=hostCost+rows.reduce((a,x)=>a+x.cost,0);
+    // an option fitted from the runner's own gear was not ordered with the armor: it neither counts toward the package discount nor takes it
+    if(k==='secarmor'){const pct=nopt>=4?30:nopt>=2?15:0; disc=Math.round((sub-ownSum)*pct/100); if(pct) notes.push(`${pct}% package discount for ${nopt} options (SSC p. 70)`);}
   }
   if(rc){ // R2 p. 95–99
     RC_ONE.forEach(g=>{const h=rows.filter(x=>g.includes(x.id)); if(h.length>1) bad.push(`Does the same job as the ${h[0].it.n}; pick one`);});
@@ -4142,7 +4143,7 @@ function levels(key,st,E,ix){const S=Object.assign(defaults(key),st||{}); const 
 function clamp(key,st,E){const S=Object.assign(defaults(key),st||{}); const out={...S,opts:[]}, dropped=[];
   const k=kind(key); if(k==='rcdeck'||k==='crd'){const host=E.item(key); out.rating=rFor(host,S.rating)||1;
     if(k==='rcdeck'){out.hitch=Math.min(out.rating,Math.max(0,Math.floor(+S.hitch||0))); out.screens=Math.min(out.rating,Math.max(0,Math.floor(+S.screens||0))); out.mem=Math.min(100000,Math.max(0,Math.floor(+S.mem||0)));}}
-  (S.opts||[]).forEach(o=>{const it=E.item(o.id); if(!it||out.opts.some(q=>q.id===o.id)) return; const r=rFor(it,o.r); out.opts.push({id:o.id,r}); if(!calc(key,out,E).ok){out.opts.pop(); dropped.push(it.n);}});
+  (S.opts||[]).forEach(o=>{const it=E.item(o.id); if(!it||out.opts.some(q=>q.id===o.id)) return; const r=rFor(it,o.r); out.opts.push(o.own?{id:o.id,r,own:true}:{id:o.id,r}); if(!calc(key,out,E).ok){out.opts.pop(); dropped.push(it.n);}});
   return {st:out,dropped};}
 const PAGES={eyes:'core p. 247, 260; CT p. 45',ears:'core p. 247, 260',secarmor:'SSC p. 70–71',helmet:'SSC p. 70–71',rcdeck:'core p. 253, 265; R2 p. 97–99',crd:'R2 p. 95–96'};
 const INTRO={eyes:'Cybereye accessories: the first .5 Essence of them is free (.25 for a single eye). With Cybertechnology limits on, a pair holds 1.2 Essence of accessories (a single eye .6) and each eye one weapon, tool laser or camera.',
@@ -4158,7 +4159,7 @@ const nm=it=>it.n.replace(/^Helmet option: /,'');
 function headHTML(key,S,E,K){const k=kind(key), host=E.item(key), sel=(f,lab,vals,cur,fmt)=>`<label class="vck-s">${lab} <select data-hbf="${K}" data-hbfield="${f}" aria-label="${X(lab)}">${vals.map(v=>`<option value="${v}"${v===cur?' selected':''}>${fmt?fmt(v):v}</option>`).join('')}</select></label>`;
   const chk=(f,lab)=>`<label class="vck-t"><input type="checkbox" data-hbf="${K}" data-hbfield="${f}"${S[f]?' checked':''}> ${X(lab)}</label>`;
   if(k==='eyes') return `<div class="vck-bar">${chk('single','Single eye (60% price, .1 Essence, .25 free)')}${chk('ct','Cybertechnology limits (CT p. 45)')}</div>`;
-  if(k==='secarmor') return `<div class="vck-bar">${chk('helmet','Security helmet (+1/+2, 250¥)')}</div>`;
+  if(k==='secarmor') return `<div class="vck-bar">${chk('helmet','Security helmet (+1/+2, 250¥)')}</div>`+(E.sepHelmet&&E.sepHelmet(K)?`<p class="vck-w">${S.helmet?'You also own a separate Security Helmet, so this makes two. Untick this one unless you want both. ':'This suit uses your separate Security Helmet. '}Options for the head go on that helmet’s own list.</p>`:'');
   if(k==='rcdeck'||k==='crd'){const lo=host.r[0],hi=host.r[1], R=rFor(host,S.rating)||lo, rs=[]; for(let r=lo;r<=hi;r++) rs.push(r);
     let h=sel('rating','Deck rating',rs,R,r=>`${r} · ${fmtN(cost(host,r))}¥${k==='crd'?' · '+ess(host,r)+' Essence':''}`);
     if(k==='rcdeck'){const n=[...Array(R+1).keys()];
@@ -4169,12 +4170,17 @@ function headHTML(key,S,E,K){const k=kind(key), host=E.item(key), sel=(f,lab,val
 function checklist(key,S,E,K){const C=calc(key,S,E), A=addable(key,S,E), have=new Map(C.rows.filter(x=>!x.fixed).map(x=>[x.id,x])), yes=new Map(A.yes.map(x=>[x.id,x])), no=new Map(A.no.map(x=>[x.id,x]));
   const k=kind(key), money=n=>fmtN(n)+'¥', es=e=>e?` · ${e} Essence`:'';
   const items=pool(key,E).map(id=>{const it=E.item(id), h=have.get(id), y=yes.get(id), nx=no.get(id), ix=(S.opts||[]).findIndex(o=>o.id===id); let ctl='';
+    // the Builder's extras (the Gear Locker has none): the same option on the runner's other security piece, a separate helmet, a loose one in the gear
+    const sec=k==='secarmor'||k==='helmet', elsewhere=!h&&sec&&E.other?E.other(K,id):'', onHelm=!h&&!elsewhere&&k==='secarmor'&&HELMET_ONLY.has(id)&&!!(E.sepHelmet&&E.sepHelmet(K)), mine=!h&&sec&&E.loose?E.loose(id):0, blocked=!!(elsewhere||onHelm);
     if(h){ if(it.r){const lv=levels(key,S,E,ix); ctl+=`<label class="vck-s">${X(it.r[2])} <select data-hbrt="${K}" data-hbid="${X(id)}" aria-label="${X(it.n)} ${X(it.r[2])}">${lv.map(r=>`<option value="${r}"${r===h.r?' selected':''}>${r} · ${money(cost(it,r))}${it.ess?' · '+ess(it,r)+' E':''}</option>`).join('')}</select></label>`;}
-      ctl+=`<span class="vck-n">${money(h.cost)}${es(h.ess)}</span>`;}
+      ctl+=`<span class="vck-n">${h.own?'From your gear · ':''}${money(h.cost)}${es(h.ess)}</span>`;}
+    else if(elsewhere) ctl=`<span class="vck-w">Already on your ${X(elsewhere)}</span>`;
+    else if(onHelm) ctl=`<span class="vck-w">Goes on your Security Helmet’s list</span>`;
+    else if(y&&mine) ctl=`<span class="vck-n">In your gear · fits at no cost</span>`;
     else if(y) ctl=`<span class="vck-n">${it.r?'from ':''}${money(y.row.cost)}${es(y.row.ess)}${it.r?` at ${X(it.r[2].toLowerCase())} ${y.r}`:''}</span>`;
     else ctl=`<span class="vck-w">${X((nx&&nx.why||'Doesn’t fit').replace(it.n+' ',''))}</span>`;
     const d=it.desc||it.s||'';
-    return `<li class="vck ${h?'on':y?'off':'no'}"><div class="vck-h"><label><input type="checkbox" data-hbck="${K}" data-hbid="${X(id)}"${h?' checked':''}${!h&&!y?' disabled':''}> <b>${X(nm(it))}</b></label><span class="vck-p">${X(it.pg||'')}</span></div><div class="vck-c">${ctl}</div>${d?`<details class="vck-d"><summary>What it does</summary><p>${X(d)}</p></details>`:''}</li>`;}).join('');
+    return `<li class="vck ${h?'on':y&&!blocked?'off':'no'}"><div class="vck-h"><label><input type="checkbox" data-hbck="${K}" data-hbid="${X(id)}"${h?' checked':''}${!h&&(!y||blocked)?' disabled':''}> <b>${X(nm(it))}</b></label><span class="vck-p">${X(it.pg||'')}</span></div><div class="vck-c">${ctl}</div>${d?`<details class="vck-d"><summary>What it does</summary><p>${X(d)}</p></details>`:''}</li>`;}).join('');
   return `${headHTML(key,S,E,K)}${items?`<ul class="vcl hcl">${items}</ul>`:'<p class="vck-w">No options from the books you have switched on.</p>'}`;}
 // apply a control to state S (mutates); true when it was one of ours
 function act(key,S,el,E){const ds=el.dataset||{};
@@ -4185,7 +4191,7 @@ function act(key,S,el,E){const ds=el.dataset||{};
 const keyOf=el=>{const ds=el&&el.dataset||{}; for(const a of ['hbck','hbrt','hbf']) if(ds[a]!==undefined) return {a,k:ds[a],id:ds.hbid,f:ds.hbfield}; return null;};
 function refocus(info){ if(!info||typeof document==='undefined') return; const at=a=>a.replace(/[A-Z]/g,x=>'-'+x.toLowerCase());
   const sel=`[data-${at(info.a)}="${CSS.escape(info.k)}"]`+(info.id?`[data-hbid="${CSS.escape(info.id)}"]`:'')+(info.f?`[data-hbfield="${CSS.escape(info.f)}"]`:''); const el=document.querySelector(sel); if(el) el.focus({preventScroll:true});}
-return {kind,isHost,defaults,pool,calc,addable,levels,clamp,PAGES,INTRO,SEC_ARMOR,checklist,headHTML,act,keyOf,refocus};
+return {kind,isHost,defaults,pool,calc,addable,levels,clamp,PAGES,INTRO,SEC_ARMOR,HELMET_ONLY,checklist,headHTML,act,keyOf,refocus};
 })();
 /*@end:hosts*/
 // ---------- Option build-outs in the builder: cybereyes, cyberears, security armor and helmet ----------
@@ -4195,6 +4201,23 @@ function hbItem(k){ if(HBCACHE[k]!==undefined) return HBCACHE[k]; const it=GEARD
   if(it.r){o.r=it.r.slice(0,3); o.costs={}; o.ess={}; for(let x=it.r[0];x<=it.r[1];x++){o.costs[x]=gv(it.c,x); o.ess[x]=+gv(it.e,x)||0;}} else {o.cost=gv(it.c,0); o.e=+gv(it.e,0)||0;}
   return HBCACHE[k]=o;}
 const HBENV={item:hbItem,all:()=>Object.keys(GEARDB).map(hbItem).filter(Boolean),bookOn:s=>bookOn(s)};
+// Security armor and helmet options the runner already has (2026-12-16, the player): a loose option in the gear fits at no cost; one helmet
+// carries the head options; the same option is not sold twice. A loose line is a plain gear row of the option, with no checklist of its own.
+const hbSecKind=g=>g&&HB.kind(g.key), hbLooseOf=id=>S.gear.map((x,i)=>[x,i]).filter(([x])=>x.key===id&&!x.hb&&!x.build&&!x.vb);
+HBENV.loose=id=>hbLooseOf(id).reduce((a,[x])=>a+(+x.qty||1),0);
+HBENV.sepHelmet=K=>S.gear.some(g=>hbSecKind(g)==='helmet');
+HBENV.other=(K,id)=>{if(!HB.HELMET_ONLY.has(id)) return ''; const me=S.gear[+K], mk=hbSecKind(me); const o=S.gear.find(g=>g!==me&&g.hb&&(g.hb.opts||[]).some(q=>q.id===id)&&(mk==='helmet'?hbSecKind(g)==='secarmor':hbSecKind(g)==='helmet')); return o?(GEARDB[o.key]||{}).n||'other piece':'';};
+// after a tick or untick on a security piece: take the option from the gear, or hand it back. Returns the host's index (a removed row above it moves it up).
+function hbOwnSync(g,ix,id,wasOwn,wasR){const k=hbSecKind(g); if(k!=='secarmor'&&k!=='helmet') return ix; const o=(g.hb.opts||[]).find(q=>q.id===id);
+  if(o&&!o.own){const L=hbLooseOf(id).sort((a,b)=>(!!a[0].at)-(!!b[0].at)); if(!L.length) return ix; const [x,i]=L[0]; o.own=true;
+    if(x.r!=null&&o.r!=null&&+x.r!==+o.r){const keep=o.r; o.r=+x.r; if(!HB.calc(g.key,g.hb,HBENV).ok) o.r=keep;}
+    if((+x.qty||1)>1){x.qty=(+x.qty||1)-1; return ix;}
+    gearRemoveAt(i); if(typeof GOPEN!=='undefined') GOPEN.clear();
+    const W=window.SR2WK&&SR2WK.state, P=window.SR2IP&&SR2IP.state;
+    if(W&&W.snap){try{const a=JSON.parse(W.snap); a.splice(i,1); W.snap=JSON.stringify(a);}catch(e){}} if(W&&W.gi!=null&&W.gi>i) W.gi--; if(P&&P.gi>i) P.gi--;
+    return i<ix?ix-1:ix;}
+  if(!o&&wasOwn){const it=GEARDB[id], row={key:id,qty:1}; if(it&&it.r&&wasR!=null) row.r=wasR; const same=hbLooseOf(id).find(([x])=>!x.at&&!x.note&&(x.r==null||+x.r===+wasR)); if(same) same[0].qty=(+same[0].qty||1)+1; else S.gear.push(row);}
+  return ix;}
 const HB_OPEN=new Set(), HB_GUIDE=new Set(), NOTE_OPEN=new Set();
 // remove gear row i and shift the remembered open panels (build-outs, notes) of the rows after it
 function gearRemoveAt(i){S.gear.splice(i,1); [VB_OPEN,HB_OPEN,NOTE_OPEN].forEach(set=>{const a=[...set]; set.clear(); a.forEach(x=>{if(x<i) set.add(x); else if(x>i) set.add(x-1);});});} const HB_DROP=new WeakMap();
@@ -5640,7 +5663,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.v2){S.vr2deck=Object.assign(vr2Default(),S.vr2deck||{});const f=t.dataset.v2;S.vr2deck[f]=t.type==='checkbox'?t.checked:(t.tagName==='SELECT'&&['asist'].includes(f)?t.value:+t.value);render();return;}
   if(t.dataset.cb&&cbOn()){CBUI.apply(S.cbody,t.dataset.cb,t.type==='checkbox'?t.checked:t.value); CB_OPEN=true; render(); return;}
   if(t.dataset.cbadd!==undefined&&t.value&&cbOn()){S.cbody.limbs[t.dataset.cbadd].acc.push(t.value); CB_OPEN=true; render(); return;}
-  {const hk=HB.keyOf(t); if(hk){const ix=+hk.k,g=S.gear[ix]; if(g){ if(!g.hb) g.hb=HB.defaults(g.key); HB.act(g.key,g.hb,t,HBENV); if(hk.f==='rating') g.r=g.hb.rating; HB_OPEN.add(ix);} render(); HB.refocus(hk); return;}}
+  {const hk=HB.keyOf(t); if(hk){let ix=+hk.k; const g=S.gear[ix]; if(g){ if(!g.hb) g.hb=HB.defaults(g.key); const o0=hk.a==='hbck'?(g.hb.opts||[]).find(q=>q.id===hk.id):null, wasOwn=!!(o0&&o0.own), wasR=o0?o0.r:null; HB.act(g.key,g.hb,t,HBENV); if(hk.a==='hbck'){ix=hbOwnSync(g,ix,hk.id,wasOwn,wasR); hk.k=String(ix);} if(hk.f==='rating') g.r=g.hb.rating; HB_OPEN.add(ix);} render(); HB.refocus(hk); return;}}
   if(t.dataset.hbr!==undefined){const ix=+t.dataset.hbr,g=S.gear[ix]; const o=g.hb&&g.hb.opts[+t.dataset.j]; if(o) o.r=+t.value; hbFixG(g); HB_OPEN.add(ix); render(); return;}
   {const vk=VB.keyOf(t); if(vk&&vk.a!=='vbhide'){const ix=+vk.k,g=S.gear[ix]; const v=vbFixG(g); if(v){VB.act(v,g.vb,t); vbFixG(g);} VB_OPEN.add(ix); render(); VB.refocus(vk); return;} if(vk){VB.act(null,{mods:[]},t); render(); VB.refocus(vk); return;}}
   if(t.dataset.vbf!==undefined){const ix=+t.dataset.vbf,g=S.gear[ix]; vbVeh(g); g.vb[t.dataset.f]=t.type==='checkbox'?t.checked:t.value; vbFixG(g); VB_OPEN.add(ix); render(); return;}
@@ -9196,7 +9219,7 @@ function panelOut(){const P=$('b2item'); document.body.classList.remove('b2wkwor
 function snapOf(){return JSON.stringify(S.gear);}
 // a runner in play: what was picked here and isn't on hand goes on the Marketplace list; the host goes back to how it was for that part
 function settle(){const gi=WK.gi, snap=WK.snap; WK.snap=null; if(gi==null||!snap||!inPlay()||!window.SR2MK) return 0; const before=JSON.parse(snap), g=S.gear[gi], b=before[gi]; if(!g||!b||g.key!==b.key) return 0;
-  const add=[], host=nm(g); let n=0;
+  const add=[], host=nm(g); let n=0; const val0=(+g.cost||0)*(+g.qty||1), paid0=+b.paid||0;
   // guns: parts from the shop (not from your gear) become wanted lines; the mount goes back to what it held
   if(g.build&&typeof GB!=='undefined'){const own=g.buildOwn||{}, ob=b.build||{}, oo=b.buildOwn||{};
     Object.keys(Object.assign({},ob,g.build)).forEach(s=>{if(s==='ammo') return; const k=g.build[s]; if(!k||k===ob[s]||own[s]||!GB.ACC[k]) return;
@@ -9204,15 +9227,23 @@ function settle(){const gi=WK.gi, snap=WK.snap; WK.snap=null; if(gi==null||!snap
       g.plan=g.plan||{}; g.plan[s]=k; add.push({key:k,qty:1,want:{gi,slot:s,host}}); n++;});}
   // vehicles (Rigger 2 design), options checklists and gel packs: one job line priced at the difference; the host goes back until it's bought
   const field=['vb','hb'].find(f=>JSON.stringify(g[f]||null)!==JSON.stringify(b[f]||null)), gelUp=!!g.gel&&!b.gel;
-  if(field||gelUp){const was=(+b.cost||0)*(+b.qty||1), now=(+g.cost||0)*(+g.qty||1);
+  if(field||gelUp){let was=(+b.cost||0)*(+b.qty||1); const now=(+g.cost||0)*(+g.qty||1);
+    // options fitted here from the runner's own gear are already paid for: they stay on, and only the rest is a job to buy
+    let keepHb=null; if(field==='hb'&&typeof HB!=='undefined'&&typeof HBENV!=='undefined'){const had=new Set(((b.hb&&b.hb.opts)||[]).map(o=>o.id)), mine=((g.hb&&g.hb.opts)||[]).filter(o=>o.own&&!had.has(o.id));
+      if(mine.length){keepHb=JSON.parse(JSON.stringify(b.hb||HB.defaults(g.key))); keepHb.opts=(keepHb.opts||[]).concat(JSON.parse(JSON.stringify(mine))); was=HB.calc(g.key,keepHb,HBENV).total*(+g.qty||1);}}
     if(now>was){const x={key:g.key,up:{gi,who:S.name||''},want:{gi,host}}; if(field) x[field]=JSON.parse(JSON.stringify(g[field])); if(gelUp) x.gel=true;
-      if(field) g[field]=b[field]?JSON.parse(JSON.stringify(b[field])):undefined; if(gelUp) delete g.gel; if(g[field]===undefined) delete g[field];
+      if(field) g[field]=keepHb?keepHb:b[field]?JSON.parse(JSON.stringify(b[field])):undefined; if(gelUp) delete g.gel; if(g[field]===undefined) delete g[field];
       cart().filter(c=>c.it&&c.it.up&&+c.it.up.gi===gi).forEach(c=>{c.skipMe=true;}); SR2MK.mk().cart=cart().filter(c=>!c.skipMe); add.push(x); n++;}}
   // cyberdeck memory and add-ons are their own gear lines: new ones go to the list too
   const cnt=L=>{const m={}; L.forEach(x=>{if(x&&/^deck:/.test(x.key||'')) m[x.key]=(m[x.key]||0)+(+x.qty||1);}); return m;}, c0=cnt(before), c1=cnt(S.gear);
   Object.keys(c1).forEach(k=>{const d=c1[k]-(c0[k]||0); if(d<=0||GEARDB[k]&&GEARDB[k].cat==='deck'&&!/Extra|Response|Hitcher|Vidscreen/.test(k)) return;
     let left=d; for(let i=S.gear.length-1;i>=0&&left>0;i--){const x=S.gear[i]; if(x.key!==k) continue; const q=+x.qty||1; if(q<=left){S.gear.splice(i,1); left-=q;} else {x.qty=q-left; left=0;}}
     add.push({key:k,qty:d,want:{gi,host}}); n++;});
+  // Pay as you go may have charged for a pick as it was made. What went back to wait for the Marketplace is not bought yet, so that charge is returned.
+  if(add.length&&typeof syncGear==='function'){syncGear(); const back=Math.min(val0-(+g.cost||0)*(+g.qty||1),(+g.paid||0)-paid0);
+    if(back>0&&S.nuyenNow!==''&&S.nuyenNow!=null){const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      S.nuyenNow=(+S.nuyenNow||0)+back; g.paid=(+g.paid||0)-back; if(!g.paid) delete g.paid; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:back,note:'Workshop: charge for '+host+' returned; the work waits on the Marketplace list'});}
+    if(typeof PAYARM!=='undefined') PAYARM=false;}
   if(add.length){SR2MK.addItems(add,'Workshop: '+host); WK.msg=`${host}: ${n===1?'one change goes':n+' changes go'} on the Marketplace list. Buy ${n===1?'it':'them'} there; parts you buy come to you on hand, work on a vehicle or implant goes on when bought.`; render();}
   return n;}
 function open(gi){if(WK.gi!=null&&WK.gi!==gi) settle(); WK.gi=gi; WK.snap=snapOf(); WK.msg=''; applyView(); draw(); if(window.SR2IP){SR2IP.open(gi,'build');} panelIn(); const t=document.querySelector('#wkWork [data-ipsec][aria-selected="true"]')||document.querySelector('#b2work [data-wk="back"]'); if(t) t.focus({preventScroll:true});}

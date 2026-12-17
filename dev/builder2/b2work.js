@@ -42,7 +42,7 @@ function panelOut(){const P=$('b2item'); document.body.classList.remove('b2wkwor
 function snapOf(){return JSON.stringify(S.gear);}
 // a runner in play: what was picked here and isn't on hand goes on the Marketplace list; the host goes back to how it was for that part
 function settle(){const gi=WK.gi, snap=WK.snap; WK.snap=null; if(gi==null||!snap||!inPlay()||!window.SR2MK) return 0; const before=JSON.parse(snap), g=S.gear[gi], b=before[gi]; if(!g||!b||g.key!==b.key) return 0;
-  const add=[], host=nm(g); let n=0;
+  const add=[], host=nm(g); let n=0; const val0=(+g.cost||0)*(+g.qty||1), paid0=+b.paid||0;
   // guns: parts from the shop (not from your gear) become wanted lines; the mount goes back to what it held
   if(g.build&&typeof GB!=='undefined'){const own=g.buildOwn||{}, ob=b.build||{}, oo=b.buildOwn||{};
     Object.keys(Object.assign({},ob,g.build)).forEach(s=>{if(s==='ammo') return; const k=g.build[s]; if(!k||k===ob[s]||own[s]||!GB.ACC[k]) return;
@@ -50,15 +50,23 @@ function settle(){const gi=WK.gi, snap=WK.snap; WK.snap=null; if(gi==null||!snap
       g.plan=g.plan||{}; g.plan[s]=k; add.push({key:k,qty:1,want:{gi,slot:s,host}}); n++;});}
   // vehicles (Rigger 2 design), options checklists and gel packs: one job line priced at the difference; the host goes back until it's bought
   const field=['vb','hb'].find(f=>JSON.stringify(g[f]||null)!==JSON.stringify(b[f]||null)), gelUp=!!g.gel&&!b.gel;
-  if(field||gelUp){const was=(+b.cost||0)*(+b.qty||1), now=(+g.cost||0)*(+g.qty||1);
+  if(field||gelUp){let was=(+b.cost||0)*(+b.qty||1); const now=(+g.cost||0)*(+g.qty||1);
+    // options fitted here from the runner's own gear are already paid for: they stay on, and only the rest is a job to buy
+    let keepHb=null; if(field==='hb'&&typeof HB!=='undefined'&&typeof HBENV!=='undefined'){const had=new Set(((b.hb&&b.hb.opts)||[]).map(o=>o.id)), mine=((g.hb&&g.hb.opts)||[]).filter(o=>o.own&&!had.has(o.id));
+      if(mine.length){keepHb=JSON.parse(JSON.stringify(b.hb||HB.defaults(g.key))); keepHb.opts=(keepHb.opts||[]).concat(JSON.parse(JSON.stringify(mine))); was=HB.calc(g.key,keepHb,HBENV).total*(+g.qty||1);}}
     if(now>was){const x={key:g.key,up:{gi,who:S.name||''},want:{gi,host}}; if(field) x[field]=JSON.parse(JSON.stringify(g[field])); if(gelUp) x.gel=true;
-      if(field) g[field]=b[field]?JSON.parse(JSON.stringify(b[field])):undefined; if(gelUp) delete g.gel; if(g[field]===undefined) delete g[field];
+      if(field) g[field]=keepHb?keepHb:b[field]?JSON.parse(JSON.stringify(b[field])):undefined; if(gelUp) delete g.gel; if(g[field]===undefined) delete g[field];
       cart().filter(c=>c.it&&c.it.up&&+c.it.up.gi===gi).forEach(c=>{c.skipMe=true;}); SR2MK.mk().cart=cart().filter(c=>!c.skipMe); add.push(x); n++;}}
   // cyberdeck memory and add-ons are their own gear lines: new ones go to the list too
   const cnt=L=>{const m={}; L.forEach(x=>{if(x&&/^deck:/.test(x.key||'')) m[x.key]=(m[x.key]||0)+(+x.qty||1);}); return m;}, c0=cnt(before), c1=cnt(S.gear);
   Object.keys(c1).forEach(k=>{const d=c1[k]-(c0[k]||0); if(d<=0||GEARDB[k]&&GEARDB[k].cat==='deck'&&!/Extra|Response|Hitcher|Vidscreen/.test(k)) return;
     let left=d; for(let i=S.gear.length-1;i>=0&&left>0;i--){const x=S.gear[i]; if(x.key!==k) continue; const q=+x.qty||1; if(q<=left){S.gear.splice(i,1); left-=q;} else {x.qty=q-left; left=0;}}
     add.push({key:k,qty:d,want:{gi,host}}); n++;});
+  // Pay as you go may have charged for a pick as it was made. What went back to wait for the Marketplace is not bought yet, so that charge is returned.
+  if(add.length&&typeof syncGear==='function'){syncGear(); const back=Math.min(val0-(+g.cost||0)*(+g.qty||1),(+g.paid||0)-paid0);
+    if(back>0&&S.nuyenNow!==''&&S.nuyenNow!=null){const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      S.nuyenNow=(+S.nuyenNow||0)+back; g.paid=(+g.paid||0)-back; if(!g.paid) delete g.paid; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:back,note:'Workshop: charge for '+host+' returned; the work waits on the Marketplace list'});}
+    if(typeof PAYARM!=='undefined') PAYARM=false;}
   if(add.length){SR2MK.addItems(add,'Workshop: '+host); WK.msg=`${host}: ${n===1?'one change goes':n+' changes go'} on the Marketplace list. Buy ${n===1?'it':'them'} there; parts you buy come to you on hand, work on a vehicle or implant goes on when bought.`; render();}
   return n;}
 function open(gi){if(WK.gi!=null&&WK.gi!==gi) settle(); WK.gi=gi; WK.snap=snapOf(); WK.msg=''; applyView(); draw(); if(window.SR2IP){SR2IP.open(gi,'build');} panelIn(); const t=document.querySelector('#wkWork [data-ipsec][aria-selected="true"]')||document.querySelector('#b2work [data-wk="back"]'); if(t) t.focus({preventScroll:true});}

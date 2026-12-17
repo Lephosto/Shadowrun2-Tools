@@ -6,7 +6,7 @@ It is for two readers. Players can see where the books contradict each other and
 
 No book text is copied here. Each entry names the book and the printed page so you can read the rule yourself.
 
-Last updated 2026-12-16.
+Last updated 2026-12-17.
 
 ## How a choice is made
 
@@ -148,6 +148,7 @@ Book names: core is the Second Edition rulebook; SSC Street Samurai Catalog; FoF
 | M-43 | **Knockdown: what "overcome the Threshold" means.** After a hit that wounds, Body is rolled against half the Power (a shot) or the attacker's Strength (melee), with a Threshold of 1, 2 or 3 for a Light, Moderate or Serious wound (core p. 91, 103). The rule says "overcome" without saying whether equal is enough. | The runner holds their ground only with more successes than the Threshold. With 1 up to the Threshold they stagger or step back a metre; with none they fall. A Deadly wound always knocks down. | The melee text spells it out for a Moderate wound: more than 2 successes to stay put, 1 or 2 to step back (core p. 103), and p. 92 repeats "1 or 2 successes" for a stagger. |
 | M-44 | **Which Body a plain Body test uses.** The books call for "a Body Test" in many places without saying whether implants count. | Body as it stands, with implants and magic, for any Body test that does not say otherwise. Natural Body only where the book says so: healing without a doctor and stabilising (core p. 113, 115). The troll's dermal armor die counts only when resisting damage (core p. 45). | The healing rules single out natural Body, which only makes sense if other Body tests use the full value. |
 | M-45 | **A melee hit on Got hit.** The defender rolls too, and the winner's extra successes raise the damage (core p. 100). | After the runner's own roll the Builder puts the attacker's margin into "Attacker's successes" and the runner then resists as for any hit. Counterstrike adds its dice to this roll only (AW p. 115). | The margin is what stages the damage in step 4 of the melee procedure. |
+| M-46 | **Security armor options with a separate helmet.** The catalogue sells one list of options for the suit and its helmet, marks the Respirator and Chemical Seal "requires helmet", and prints one price each (SSC p. 70–71). It does not say what happens when the helmet is owned apart from the suit, or with two suits. | The nine head options (vision, helmet transceiver, data display, respirator, seal) belong to the helmet and are bought once per helmet; they go with it to whichever suit is worn. The wrist transceiver, tracking signal and signal locator belong to each suit. The package discount applies only to options bought on a suit. | One price is printed for each option, and a helmet is one piece of gear. A GM who wants each suit sealed on its own can ask for a second Chemical Seal. |
 
 ## Not on this page
 
