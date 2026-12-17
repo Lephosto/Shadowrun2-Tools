@@ -603,6 +603,8 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) retur
     const c=t.closest('[data-ipchild]'); if(c){IP.child=+c.dataset.ipchild; IP.cg=S.gear[IP.child]; draw(); const b=P.querySelector('.ipback'); if(b) b.focus({preventScroll:true}); return;}
     if(t.closest('[data-ipback]')){const k=IP.child; IP.child=null; IP.cg=null; draw(); const n=P.querySelector(`[data-ipchild="${k}"]`)||P.querySelector('[data-ipsec][aria-selected="true"]'); if(n) n.focus({preventScroll:true});}
     return;}
+  // in the Workshop the panel sits in the page: the Workshop's own buttons close it, a click elsewhere does not
+  if(P&&P.classList.contains('ip-inline')) return;
   close();},true);
 // a control inside the panel keeps focus after the redraw its change causes. Found again by its data attributes (the page's own
 // refocus helpers look in the whole page). Capture phase, because the page's change handler redraws the panel before a

@@ -62,12 +62,12 @@ function settle(){const gi=WK.gi, snap=WK.snap; WK.snap=null; if(gi==null||!snap
   if(add.length){SR2MK.addItems(add,'Workshop: '+host); WK.msg=`${host}: ${n===1?'one change goes':n+' changes go'} on the Marketplace list. Buy ${n===1?'it':'them'} there; parts you buy come to you on hand, work on a vehicle or implant goes on when bought.`; render();}
   return n;}
 function open(gi){if(WK.gi!=null&&WK.gi!==gi) settle(); WK.gi=gi; WK.snap=snapOf(); WK.msg=''; applyView(); draw(); if(window.SR2IP){SR2IP.open(gi,'build');} panelIn(); const t=document.querySelector('#wkWork [data-ipsec][aria-selected="true"]')||document.querySelector('#b2work [data-wk="back"]'); if(t) t.focus({preventScroll:true});}
-function back(){settle(); panelOut(); const gi=WK.gi; WK.gi=null; draw(); const b=document.querySelector(`#b2work [data-wkopen="${gi}"]`); if(b) b.focus({preventScroll:true});}
+function back(){settle(); const gi=WK.gi; WK.gi=null; panelOut(); draw(); const b=document.querySelector(`#b2work [data-wkopen="${gi}"]`); if(b) b.focus({preventScroll:true});}
 function draw(){const R=$('b2work'); if(!R||!document.body.classList.contains('b2wk')) return; if(WK.gi!=null&&!S.gear[WK.gi]){WK.gi=null; WK.snap=null;}
   const P=$('b2item'), keepP=P&&P.parentElement&&P.parentElement.id==='wkWork'; if(keepP) document.body.appendChild(P);
   R.innerHTML=html(); if(WK.gi!=null){panelIn(); if(window.SR2IP&&!(SR2IP.state&&SR2IP.state.open&&SR2IP.state.gi===WK.gi)) SR2IP.open(WK.gi,'build'); panelIn();} else if(keepP) panelOut();}
 // leaving the tab settles the open item first
-function leave(){if(WK.gi!=null){settle(); panelOut(); WK.gi=null;}}
+function leave(){if(WK.gi!=null){settle(); WK.gi=null; panelOut();}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#b2work [data-wkf],#b2work [data-wkopen],#b2work [data-wk]'); if(!t) return;
   if(t.dataset.wkf){WK.f=t.dataset.wkf==='all'?'all':'hand'; try{localStorage.setItem('sr2-wk-f',WK.f);}catch(x){} applyView(); draw(); const f=document.querySelector(`#b2work [data-wkf="${WK.f}"]`); if(f) f.focus({preventScroll:true}); return;}
   if(t.dataset.wkopen!=null) return open(+t.dataset.wkopen);
