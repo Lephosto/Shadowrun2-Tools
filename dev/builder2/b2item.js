@@ -622,7 +622,7 @@ document.addEventListener('change',e=>{const t=e.target, P=$i('b2item'); if(!P||
   const sel=sig(t); if(sel) setTimeout(()=>refocus(sel),0);},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&IP.open){e.preventDefault(); close();}});
 // redraw: the wrapped render (window.__sr2.render is the page's own, from before the modules wrapped it); checks use it
-window.SR2IP={open:(gi,sec)=>open(gi==null?deckGi():gi,sec||'built'),close,setView:v=>{GBMODE=v==='mine'?'mine':'all'; CB_VIEW=GBMODE; if(IP.open) draw();},state:IP,deckGi,kindOf,redraw:()=>render(),gloss:glossApply};
+window.SR2IP={open:(gi,sec)=>open(gi==null?deckGi():gi,sec||'built'),close,setView:v=>{GBMODE=v==='mine'?'mine':'all'; CB_VIEW=GBMODE; if(IP.open) draw();},state:IP,deckGi,kindOf,redraw:()=>render(),gloss:glossApply,gbSet};
 // a saved runner is drawn once before this module wraps render (page load): draw again now, so the deck row is added and Rigging
 // switches to its summary table (it checks for window.SR2IP)
 try{render();}catch(err){console.error(err);}

@@ -1,0 +1,33 @@
+/* Sheet check (2026-12-20): a chip beside Nuyen and Karma; a side panel on laptops, a bottom sheet on phones */
+#b2chk{margin-left:8px;display:inline-flex;align-items:center;gap:4px;min-height:2rem;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);font-size:var(--t-sm)}
+#b2chk.hot{border:2px solid var(--warn);background:var(--warn-soft);color:var(--warn);font-weight:600}
+#b2chk[aria-expanded="true"]{border-color:var(--brand)}
+#b2chkScrim{position:fixed;inset:0;z-index:60;background:var(--scrim)}
+#b2chkp{position:fixed;z-index:61;top:0;right:0;bottom:0;width:min(30rem,100vw);overflow:auto;padding:16px;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.18)}
+#b2chkp .b2h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#b2chkp .b2h h3,#b2chkp h4{margin:0}
+#b2chkp .chkin>h4{margin-top:16px}
+#b2chkp .chkmsg:empty{display:none}
+#b2chkp .chkc{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel-2)}
+#b2chkp .chkc p{margin:0}
+#b2chkp .chkt{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#b2chkp .chktag{padding:4px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:var(--t-xs);font-weight:600}
+#b2chkp .chkc.bad .chktag{background:var(--bad-soft);color:var(--bad)}
+#b2chkp .chkb{display:flex;flex-wrap:wrap;gap:8px}
+#b2chkp .chkparts,#b2chkp .chklog{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+#b2chkp .chkparts li{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--t-sm)}
+#b2chkp .chklog li{font-size:var(--t-sm);padding:4px 0;border-top:1px solid var(--line)}
+#b2chkp .chkok{margin:12px 0 0;padding:12px;border:1px solid var(--ok);border-radius:var(--radius);background:var(--ok-soft);color:var(--ok)}
+#b2chkp .chkdh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
+#b2chkp .chkask{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:12px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-soft)}
+#b2chkp .chkask p{margin:0}
+#b2chkp .chkd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--t-sm)}
+@media (prefers-reduced-motion:no-preference){#b2chkp:not([hidden]){animation:walIn .18s ease-out}}
+@media (max-width:40em){
+  #b2chk{min-height:44px;margin:4px 0 0 8px}
+  #b2chkp{top:auto;left:0;width:auto;max-height:85vh;border-left:0;border-top:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  #b2chkp button{min-height:44px}
+  @media (prefers-reduced-motion:no-preference){#b2chkp:not([hidden]){animation:walUp .2s ease-out}}
+}
+/* on Game night the tab row is full on narrower laptops: the chip keeps its triangle and count and drops its name */
+@media (min-width:40.0625em) and (max-width:93.75em){body.b2gn #b2chk.hot .chkl{display:none}body.b2gn #b2chk{padding:0 8px}}
