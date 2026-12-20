@@ -30,7 +30,9 @@ function looseOptions(){const out=[]; if(typeof HB==='undefined'||typeof HBENV==
   S.gear.forEach((g,i)=>{const k=kindOf(g); if(k==='helmet') helmets.push(i); else if(k==='secarmor') suits.push(i);});
   if(!helmets.length&&!suits.length) return out;
   const fitted=id=>S.gear.some(g=>g.hb&&(g.hb.opts||[]).some(o=>o.id===id));
-  S.gear.forEach(x=>{if(!isLoose(x)||fitted(x.key)||out.some(p=>p.key===x.key)) return;
+  // several of the same option are spares to hand out (four tracking signals for the team), not something left unfitted by mistake
+  const count=k=>S.gear.reduce((a,x)=>a+(x.key===k&&isLoose(x)?(+x.qty||1):0),0);
+  S.gear.forEach(x=>{if(!isLoose(x)||fitted(x.key)||out.some(p=>p.key===x.key)||count(x.key)>1) return;
     const head=HB.HELMET_ONLY.has(x.key);
     const hosts=head?(helmets.length?helmets:suits.filter(i=>(S.gear[i].hb||{}).helmet!==false)):suits;
     const ix=hosts.find(i=>{const g=S.gear[i]; return HB.addable(g.key,g.hb,HBENV).yes.some(y=>y.it.id===x.key);});
