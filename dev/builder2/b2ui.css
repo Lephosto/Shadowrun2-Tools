@@ -299,7 +299,7 @@ a.glink{display:inline-flex;align-items:center;min-height:24px}
 .b2whyt:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .b2whyt.b2warn{color:var(--warn)}
 .b2vrow .b2whyk{display:inline-flex;align-items:center;min-height:1.5rem;padding:0 4px;justify-self:start}
-.b2whym{display:block;width:100%;min-height:0;padding:4px 0;border:0;font-size:var(--t-sm);color:var(--muted);text-decoration:underline dotted var(--brand);text-underline-offset:4px}
+.b2whym{display:block;width:100%;min-height:0;margin:0;padding:4px 0;border:0;font-size:var(--t-sm);color:var(--muted)}
 .b2whyw{position:relative}
 .b2whyc{position:absolute;left:0;top:100%;z-index:16;width:min(44rem,100%)}
 .b2whyc.up{top:auto;bottom:100%;margin:0 0 4px}
@@ -310,7 +310,7 @@ a.glink{display:inline-flex;align-items:center;min-height:24px}
 .b2r.b2rh{background:var(--panel2);padding:2px 12px;font-size:var(--t-xs);font-weight:600;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
 .b2whys{margin:4px 0 0}
 @media (max-width:40em){
-  .b2whyt,.b2vrow .b2whyk,.b2whym{min-height:44px}
+  .b2whyt,.b2vrow .b2whyk{min-height:44px}
   .b2vp.b2whysh{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:61;width:auto;margin:0;max-height:85vh;border-radius:var(--radius) var(--radius) 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
   .b2vp.b2whysh>.b2pan{border-radius:var(--radius) var(--radius) 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .b2vpan{z-index:61}
@@ -450,3 +450,10 @@ body.b2af #b2afBooks{display:block}
 .b2dfr{background:var(--panel-2)}.b2dfr .note{margin:0;display:inline}
 @media (max-width:40em){.b2def .b2row>button{min-height:44px;flex:1 1 100%}.b2dfr .b2row>button{min-height:44px}}
 @media (min-width:60em){.b2atbar.hw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,24rem);column-gap:24px;align-items:start}.b2atbar.hw>*{grid-column:1}.b2atbar.hw>.b2atwhy{grid-column:2;grid-row:1 / span 8;margin-top:0}}
+
+/* One gesture everywhere (2026-12-20): result numbers open their own breakdown */
+.b2numt{align-self:flex-start;display:inline-flex;align-items:center;margin:0;padding:0 4px;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:inherit;cursor:pointer}
+.b2numt b{text-decoration:underline dotted var(--brand);text-decoration-thickness:1px;text-underline-offset:4px}
+.b2numt[aria-expanded="true"]{background:var(--brand-soft);border-color:var(--brand)}
+.b2numt:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (max-width:40em){.b2numt{min-height:44px;min-width:44px}}
