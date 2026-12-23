@@ -24,7 +24,7 @@ body.b2mk .layout,body.b2mk .sesnote,body.b2mk .mbar,body.b2mk #b2strip,body.b2m
 .mkdesc{font-size:var(--t-sm);color:var(--muted);line-height:1.4}
 .mkline:last-child{border-bottom:0}
 .mkline.ok{background:var(--ok-soft)}.mkline.no{background:var(--bad-soft)}
-.mkname{display:flex;flex-direction:column;gap:4px;min-width:0}.mkname b{font-weight:600}.mkname small,.mkstat small{color:var(--muted);font-size:var(--t-xs)}
+.mkname{display:flex;flex-direction:column;gap:4px;min-width:0}.mkname b{font-weight:600}.mkname small,.mkstat small{color:var(--muted);font-size:var(--t-xs)}.mkname .b2tag{align-self:flex-start}
 .mkctl{display:flex;gap:8px}.mkq{display:flex;flex-direction:column;gap:4px}.mkq input{width:4.5rem;min-height:var(--tap);font-family:var(--f-mono)}
 .mknums{display:flex;flex-wrap:wrap;gap:4px 12px}.mknums span{display:flex;flex-direction:column}.mknums small{font-size:var(--t-xs);color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}.mknums b{font-family:var(--f-mono);font-weight:500}
 .mkprice{color:var(--price)}
