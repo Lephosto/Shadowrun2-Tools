@@ -85,16 +85,30 @@ function srcKey(s){return s?(s.ci!=null?'c:'+(s.c.name||s.ci):s.id):'';}
 // the open availability roll for this item from this source (rolled, not yet bought, not re-opened by the GM)
 function openRoll(key,sk){const M=mk(); for(let i=M.log.length-1;i>=0;i--){const e=M.log[i]; if(e.key!==key||e.src!==sk) continue; if(e.kind==='gmretry') return null; if(e.kind==='avail'||e.kind==='gmok') return e.used?null:e;} return null;}
 function lineInfo(L,P,s){const x=L.it, p=P.get(L.id)||{err:'not priced'}, it=x.key?GEARDB[x.key]:null; const o={L,x,it,p,name:p.name||(it?it.n:x.name)||'?',list:p.list||0,ess:p.ess||0};
-  o.rec=x.key&&!p.up?avRec(x.key,p.r):null; o.si=o.rec&&o.rec.si?o.rec.si:1; o.street=p.up||!it?o.list:Math.round(o.list*o.si);
+  o.rec=x.key&&!p.up?avRec(x.key,p.r):null; o.si=o.rec&&o.rec.si?o.rec.si:1; o.street=p.up||!it?o.list:Math.round(o.list*o.si); o.afterSi=o.street; o.steps={};
   const sk=L.src||srcKey(s); o.sk=sk; o.roll=x.key?openRoll(x.key,sk):null; const kind=p.err?'err':p.up?'up':!it?'own':o.rec?o.rec.k:'none'; o.kind=kind;
   if(s&&s.book&&kind!=='err'){o.book=true; o.roll=null; o.street=o.list; o.ready=true; o.gmcall=!['always','pay','up','own'].includes(kind); o.status=kind==='up'?'Workshop job on something you own: no availability roll':o.gmcall?'Over the counter at list price. GM’s call: '+(kind==='ok'?'the book gives it Availability '+avText(o.rec)+', so it normally comes through a source':'the book doesn’t list it as generally available')+' (core p. 184)':'Over the counter at list price: no roll, no Street Index'; return o;}
   if(kind==='always'||kind==='pay'||kind==='up'||kind==='own'){o.ready=true; o.status=kind==='up'?'Workshop job on something you own: no availability roll':kind==='own'?'Your own line: no availability roll':avText(o.rec);}
   else if(o.roll){o.ready=o.roll.k>0||o.roll.kind==='gmok'; o.status=o.roll.kind==='gmok'?'The GM says it’s available ('+o.roll.d+')':o.roll.k>0?`Found by ${o.roll.who}: about ${o.roll.time}, rolled ${o.roll.d}`:`Not available from ${o.roll.who} right now (rolled ${o.roll.d})`;
-    if(o.roll.neg){o.street=Math.max(0,Math.round(o.street*(1-0.05*o.roll.neg.net)));}}
+    if(o.roll.neg){const b4=o.street; o.street=Math.max(0,Math.round(o.street*(1-0.05*o.roll.neg.net))); o.steps.neg={net:o.roll.neg.net,d:o.street-b4};}}
   else if(kind==='ok'&&o.rec.tn!=null){const S2=srcSkill(s); o.tn=o.rec.tn+(S2?S2.tn:0)+(mk().rate&&it&&it.r&&!o.rec.rated?Math.floor((+p.r||0)/2):0); o.dice=S2?S2.r:0; o.odds=S2?odds(o.tn,o.dice):0; o.status=`Needs a roll: ${avText(o.rec)}`;}
   else {o.status=kind==='err'?'Can’t price it: '+p.err:avText(o.rec)+': the GM decides'; o.gmonly=kind!=='err';}
-  const mark=+mk().mark||0; if(mark) o.street=Math.round(o.street*(1+mark/100));
+  const mark=+mk().mark||0; if(mark){const b4=o.street; o.street=Math.round(o.street*(1+mark/100)); o.steps.mark={pc:mark,d:o.street-b4};}
   return o;}
+
+// One gesture everywhere (2026-12-24): tap a line's Price to see how it adds up.
+let PW=null;
+function priceWhy(o,s){const sg=n=>(n>0?'+':n<0?'−':'±')+fmt(Math.abs(n))+'¥', qty=+o.x.qty||1, L=[['How it adds up','','','h']];
+  const tp=o.x.key&&typeof tpOf==='function'&&tpOf(o.x.key,o.x.r!=null?o.x.r:(o.it&&o.it.r?o.it.r[0]:''));
+  L.push([tp?'Table price':'List price',[qty>1?'for '+qty:'',o.it&&o.it.pg?o.it.pg:''].filter(Boolean).join(' · '),fmt(o.list)+'¥']);
+  if(o.book) L.push(['No Street Index','over the counter · core p. 184','±0¥']);
+  else if(o.p.up||!o.it) L.push(['No Street Index',o.p.up?'work on something you own':'your own line','±0¥']);
+  else L.push(['Street Index ×'+String(o.si).replace(/^0\./,'.'),'buying through a source · core p. 184',sg((o.afterSi||0)-o.list)]);
+  const st=o.steps||{}; if(st.neg) L.push([st.neg.net>0?'Haggled down':st.neg.net<0?'Haggled up':'Haggling came out even',`net ${st.neg.net>0?'+':''}${st.neg.net} success${Math.abs(st.neg.net)===1?'':'es'}, 5% each · core p. 185`,sg(st.neg.d),st.neg.net<0?'bad':'']);
+  if(st.mark) L.push(['GM markup '+(st.mark.pc>0?'+':'')+st.mark.pc+'%','',sg(st.mark.d)]);
+  L.push(['Price','',fmt(o.street)+'¥','t']);
+  const wait=!o.book&&!o.roll&&o.kind==='ok'&&mk().hag&&!(s&&s.self); const WB=window.SR2B2&&window.SR2B2.whyBox; if(!WB) return '';
+  return `<div class="b2inw mkpw" data-mkpw="${o.L.id}">${WB(o.name,fmt(o.street)+'¥',L,{sub:wait?'Not rolled yet: haggling can still move this 5% for each net success (core p. 185).':''})}<div class="b2inx"><button type="button" class="ghost" data-mka="pw" data-id="${o.L.id}">Close</button></div></div>`;}
 
 // ---------- drawing ----------
 const step=(k,lab,v,suf)=>`<div class="mkf"><span class="b2k">${esc(lab)}</span><div class="b2step"><button type="button" class="ghost" data-mks="${k}" data-d="-1" aria-label="Lower ${esc(lab)}">−</button><b>${esc(v)}${suf||''}</b><button type="button" class="ghost" data-mks="${k}" data-d="1" aria-label="Raise ${esc(lab)}">+</button></div></div>`;
@@ -113,9 +127,9 @@ function html(){const M=mk(), s=curSrc(), L=sources(), P=priceAll(M.cart); const
     const tick=o.ready?`<label class="mksel"><input type="checkbox" data-mksel="${c.id}" ${c.skip?'':'checked'} aria-label="Buy ${esc(o.name)}"></label>`:'<span class="mksel"></span>';
     return `<div class="mkline${o.ready?' ok':o.roll?' no':''}${c.skip?' off':''}" data-mkline="${c.id}">${tick}<div class="mkname"><b>${esc(o.name)}</b>${o.gmcall?'<span class="b2tag mkwant mkgm">GM’s call</span>':''}${o.x.want?`<span class="b2tag mkwant">${o.x.up?'Workshop job':'Wanted'} for ${esc(o.x.want.host||'')}</span>`:''}${o.x.key&&typeof tpOf==='function'&&tpOf(o.x.key,o.x.r!=null?o.x.r:(o.it&&o.it.r?o.it.r[0]:''))?`<span class="b2tag mktp">Table price</span>`:''}${o.x.key&&typeof DESC!=='undefined'&&DESC[o.x.key]?`<span class="mkdesc">${esc(DESC[o.x.key][0])}</span>`:''}<small>${esc([o.it?o.it.pg||'':'',c.from||''].filter(Boolean).join(' · '))}</small>${own?`<small class="mkown">Already on the sheet: ${own}</small>`:''}${addon?'<small class="mkown">Gun add-on: it arrives loose; fit it with Fit to on its Gear row (no extra cost).</small>':''}${o.x.key&&typeof spareOK==='function'&&spareOK(o.x.key)?`<label class="mkspare"><input type="checkbox" data-mkspare="${c.id}" ${c.spare?'checked':''}> Not installed: kept as a spare, with no Essence or effects</label>`:''}</div>
       <div class="mkrest"><div class="mkctl">${r}${q}</div>
-      <div class="mknums"><span><small>List</small><b>${fmt(o.list)}¥</b></span><span><small>Street ×</small><b>${o.book||o.p.up||!o.it?'—':String(o.si).replace(/^0\./,'.')}</b></span><span><small>Price</small><b class="mkprice">${fmt(o.street)}¥</b></span>${o.tn!=null&&!o.roll?`<span><small>TN · odds</small><b>${o.tn} · ${pct(o.odds)}</b></span>`:''}</div>
+      <div class="mknums"><span><small>List</small><b>${fmt(o.list)}¥</b></span><span><small>Street ×</small><b>${o.book||o.p.up||!o.it?'—':String(o.si).replace(/^0\./,'.')}</b></span><span><small>Price</small><button type="button" class="b2numt mkpt" data-mka="pw" data-id="${c.id}" aria-expanded="${PW===c.id}" aria-label="Price of ${esc(o.name)}, ${fmt(o.street)}¥: show the breakdown"><b class="mkprice">${fmt(o.street)}¥</b></button></span>${o.tn!=null&&!o.roll?`<span><small>TN · odds</small><b>${o.tn} · ${pct(o.odds)}</b></span>`:''}</div>
       <div class="mkstat"><span>${esc(o.status)}</span>${o.roll&&o.roll.neg?`<small>Haggled: ${o.roll.neg.net>0?'you won by '+o.roll.neg.net+', −'+5*o.roll.neg.net+'%':o.roll.neg.net<0?'they won by '+(-o.roll.neg.net)+', +'+(-5*o.roll.neg.net)+'%':'even, no change'}</small>`:''}${act}</div></div>
-      <button type="button" class="ghost mkx" data-mka="rm" data-id="${c.id}" aria-label="Remove ${esc(o.name)}">×</button></div>`;};
+      <button type="button" class="ghost mkx" data-mka="rm" data-id="${c.id}" aria-label="Remove ${esc(o.name)}">×</button>${PW===c.id?priceWhy(o,s):''}</div>`;};
   const who=`<label class="b2f"><span class="b2k">Who is buying</span><select data-mkw="who">${L.map(x=>`<option value="${x.id}" ${s&&x.id===s.id?'selected':''} ${x.ok||x.id==='other'?'':''}>${esc(x.label)}${x.ok&&x.sk.length?' · '+esc(x.sk[0].l)+' '+x.sk[0].r:x.ci!=null&&!x.T?' · numbers not set':''}</option>`).join('')}</select></label>`;
   const ctEdit=s&&s.ci!=null?ctEditHTML(s):'';
   const oth=s&&s.id==='other'?`<div class="mkrow">${step('o.dice','Their dice',M.o.dice)}${step('o.wil','Their Willpower',M.o.wil)}${step('o.neg','Their Negotiation',M.o.neg)}</div>`:'';
@@ -232,6 +246,7 @@ function act(a,id){const M=mk(); M.msg=''; const s=curSrc();
   if(a==='tpdel'){if(S.tprice&&id) delete S.tprice[id]; M.tpAsk=false; render(); return;}
   if(a==='tpall'){M.tpAsk=!M.tpAsk; M_FOCUS=M.tpAsk?'[data-mka="tpallyes"]':'[data-mka="tpall"]'; render(); const f=document.querySelector('#b2market '+M_FOCUS); if(f) f.focus(); return;}
   if(a==='tpallyes'){S.tprice={}; M.tpAsk=false; M.msg='Back to book prices: every table price on this runner is cleared.'; render(); return;}
+  if(a==='pw'){PW=PW===id?null:id; M_FOCUS='[data-mka="pw"][data-id="'+id+'"].mkpt'; render(); const f=document.querySelector('#b2market '+M_FOCUS); if(f) f.focus({preventScroll:true}); return;}
   if(a==='rm'){M.cart=M.cart.filter(c=>c.id!==id);}
   else if(a==='addname'){const t=String(M.addName||'').trim().toLowerCase(); const k=Object.keys(GEARDB).find(k=>GEARDB[k]&&GEARDB[k].n.toLowerCase()===t&&itemVisible(GEARDB[k])&&!GEARDB[k].legacy)||Object.keys(GEARDB).find(k=>GEARDB[k]&&GEARDB[k].n.toLowerCase().startsWith(t)&&t.length>2&&itemVisible(GEARDB[k])&&!GEARDB[k].legacy);
     if(!k) M.msg='No item by that name in the books in play.'; else {addItems([{key:k,qty:1}],'added by name'); M.addName='';}}

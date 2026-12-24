@@ -1056,7 +1056,7 @@ function whyReactRows(T){const qb=bioAug('quick'), q=attrEff('quick')+qb, ib=bio
 function whyIniRows(T,w){const I=iniNow(T), L=[];
   if(I.m&&I.m.rig) L.push(['Rigging · core p. 104, 249','','','h'],['(Quickness + Intelligence) ÷ 2','',String(I.m.base)],['Vehicle control rig '+I.m.vcr0,'+2 Reaction, +1D6 a level','+'+2*I.m.vcr0],...(I.m.mbw?[['Move-by-Wire '+I.m.mbw,'each level cancels one level of the rig · R2 p. 18','−'+2*(I.m.vcr0-I.m.vcr)]]:[]),...(I.m.dm?[['Worst vehicle damage','one total for every vehicle · core p. 106, 109','−'+I.m.dm]]:[]),['Rigging Initiative','',`${I.m.r} + ${I.m.d}D6`,'t']);
   else if(I.m) L.push(['Matrix · core p. 178','','','h'],[I.m.l,'',`${I.m.r} + ${I.m.d}D6`]);
-  else {L.push(['Reaction · core p. 45','','','h'],...whyReactRows(T),['Reaction','',String(T.reaction),'t'],['Dice · core p. 78','','','h'],['Base die','','1D6']);
+  else {L.push(['Reaction · core p. 42','','','h'],...whyReactRows(T),['Reaction','',String(T.reaction),'t'],['Dice · core p. 78','','','h'],['Base die','','1D6']);
     let d=1; const add=(k,s,n)=>{if(n){L.push([k,s,'+'+n+'D6']); d+=n;}};
     const wr=whyWired(), bo=gearLevel('body:Boosted Reflexes'), sa=gearLevel('bio:Synaptic Accelerator');
     add('Synaptic Accelerator '+sa,gpg('bio:Synaptic Accelerator'),sa); add('Boosted Reflexes '+bo,gpg('body:Boosted Reflexes'),[0,1,1,2][bo]||0); add('Wired Reflexes '+wr,gpg('body:Wired Reflexes'),wr); add('Move-by-Wire '+mbwLv(),gpg('body:Move-by-Wire System'),mbwLv());
@@ -1092,7 +1092,7 @@ function whyBody(){const n=attrNow('body'), rm=(R().mod||{}).body||0, inj=Math.m
   L.push(['Body','',String(ab),'t']);
   if(hasDerm()) L.push(['When you resist damage','','','h'],['Troll dermal armor','core p. 45','+1'],['Body to resist','',String(ab+1),'t']);
   return whyBox('Body',String(ab),L,{sub:'What you roll to resist damage, before Combat Pool.',cm:'attr:body'});}
-function whyReact(T){return whyBox('Reaction',String(T.reaction),[['How it adds up · core p. 45','','','h'],...whyReactRows(T),['Reaction','',String(T.reaction),'t']],{sub:'Also the base of your Initiative.',cm:'react'});}
+function whyReact(T){return whyBox('Reaction',String(T.reaction),[['How it adds up · core p. 42','','','h'],...whyReactRows(T),['Reaction','',String(T.reaction),'t']],{sub:'Also the base of your Initiative.',cm:'react'});}
 function whyMagic(){const ess=6-essenceUsed(), f=x=>String(+x.toFixed(2)), L=[['Essence','','','h'],['Starting Essence','','6']];
   const im=S.gear.filter(g=>(+g.ess||0)>0&&GEARDB[g.key]).map(g=>[GEARDB[g.key].n+(g.r?' '+g.r:''),gpg(g.key),(+g.ess||0)*(+g.qty||1)]);
   im.slice(0,8).forEach(x=>L.push([x[0],x[1],'−'+f(x[2])])); if(im.length>8) L.push([`${im.length-8} more`,'','−'+f(im.slice(8).reduce((a,x)=>a+x[2],0))]);
@@ -1578,6 +1578,6 @@ function setB2(k,v){const t={value:v};
   setTab(B.tab);
 }
 // VDM/VDMT go out for the item panel, which shows a vehicle's damage
-window.SR2B2={B,attacks,nightHTML,afterHTML,setTab,setGv,navSync,practicing,hitParse,hitCodeOf,VDM,VDMT}; window.SR2CT={CTBOOK,ctStats,ctGuess,skillDiceNow}; window.chipHaveMap=chipHaveMap; // the Skill Web (swHave) counts slotted chips
+window.SR2B2={B,attacks,nightHTML,afterHTML,setTab,setGv,navSync,practicing,hitParse,hitCodeOf,VDM,VDMT,whyBox}; window.SR2CT={CTBOOK,ctStats,ctGuess,skillDiceNow}; window.chipHaveMap=chipHaveMap; // the Skill Web (swHave) counts slotted chips
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount); else mount();
 })();
