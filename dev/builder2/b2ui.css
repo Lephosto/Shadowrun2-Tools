@@ -457,3 +457,10 @@ body.b2af #b2afBooks{display:block}
 .b2numt[aria-expanded="true"]{background:var(--brand-soft);border-color:var(--brand)}
 .b2numt:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:40em){.b2numt{min-height:44px;min-width:44px}}
+
+/* in-place breakdowns: Sheet numbers and Skill checks dice (2026-12-24) */
+.b2numi{align-self:center;min-height:32px;min-width:32px;justify-content:center}
+.b2inw{grid-column:1/-1;margin:0 8px 8px;display:flex;flex-direction:column;gap:8px}
+.b2inw .b2why{margin:0;border-color:var(--brand)}
+.b2inx{display:flex;justify-content:flex-end}
+@media (max-width:40em){.b2numi{min-height:44px;min-width:44px}}
