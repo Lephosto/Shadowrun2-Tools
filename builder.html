@@ -1840,7 +1840,7 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
     </aside>
   </div>
 </div>
-<script>window.__SR2_EMBED={"stamp":"1798148547810","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmy237v53","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1798148547720}}};</script>
+<script>window.__SR2_EMBED={"stamp":"1798277906758","char":{"mode":"standard","prio":{"race":"","magic":"","attr":"","skills":"","res":""},"name":"","handle":"","race":"Human","magic":"none","tradition":"","concept":"","attrs":{"body":1,"quick":1,"str":1,"cha":1,"int":1,"wil":1},"skills":[],"powers":[],"gear":[],"contacts":[{"name":"","role":"","level":"Contact"},{"name":"","role":"","level":"Contact"}],"phys":0,"stun":0,"kEarned":0,"kSpent":0,"kPoolBonus":0,"nuyenNow":"","nyLog":[],"ammoT":{},"places":["Stash"],"cashRoll":null,"lifestyleOff":true,"irErrata":false,"notes":"","langs":[],"adv":[],"totem":"","books":{"ssc":true,"r2":true,"vr2":false,"fof":true},"vr2deck":null,"optRecoil":false,"clipT":{},"id":"cmy488h56","_calc":{"ess":6,"bi":0,"biMax":1,"awake":false,"adept":false,"init":0,"magic":0,"nuyen":null,"resLeft":null,"est":false,"at":1798277906659}}};</script>
 <script id="appJs">
 const SKINENV={sel:'skinSel',mono:'var(--f-mono)',map:{bg:'--bg',panel:'--panel',panel2:'--panel-2',ink:'--ink',muted:'--muted',line:'--line',accent:'--brand',accentInk:'--brand-ink',accentSoft:'--brand-soft',price:'--action',ok:'--ok',okSoft:'--ok-soft',warn:'--warn',warnSoft:'--warn-soft',bad:'--bad',badSoft:'--bad-soft',font:'--f-body'}};
 /*@shared:skillweb*/
@@ -1972,7 +1972,7 @@ return {P,LIST,get,now,apply,init,restorePrev};
 // tools on the site carry ?v=CODE so browsers fetch a fresh copy, and on the site the page checks version.txt and offers
 // a refresh when a newer build is out. Saved characters live in browser storage for the whole site, so a refresh keeps them.
 const SRHEAD=(()=>{
-const BUILD='3f4e4cf'; const built=/^[0-9a-f]{7}$/.test(BUILD);
+const BUILD='47f3cb9'; const built=/^[0-9a-f]{7}$/.test(BUILD);
 const SITE={builder:'builder.html',locker:'gear-locker.html',gm:'gm-screen.html'};
 const FILE={builder:'SR2_Runner_Builder.html',locker:'SR2_Gear_Locker.html',gm:'SR2_GM_Screen.html'};
 function hrefs(){const f=(location.pathname.split('/').pop()||'').toLowerCase();
@@ -5881,7 +5881,10 @@ $('rollCash').onclick=()=>{const old=S.cashRoll?+S.cashRoll.total||0:0; const d=
   // already established: the roll is money on hand now (core p. 47), so it goes into the nuyen log
   if(S.established&&S.nuyenNow!==''&&S.nuyenNow!=null){const delta=S.cashRoll.total-old; const dt=new Date(); const ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); S.nuyenNow=(+S.nuyenNow||0)+delta; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:delta,note:old?'Starting cash re-rolled (3D6 × 1,000¥, core p. 47)':'Starting cash roll, 3D6 × 1,000¥ (core p. 47)'});}
   render();};
-function ask(msg,action){const box=$('confirmBox');box.hidden=false;box.innerHTML=`<div class="confirm"><span>${msg}</span><button class="primary" id="cfYes">Yes, replace it</button><button id="cfNo">Cancel</button></div>`;$('cfYes').onclick=()=>{box.hidden=true;action();};$('cfNo').onclick=()=>{box.hidden=true;};}
+function ask(msg,action){const box=$('confirmBox');box.hidden=false;box.innerHTML=`<div class="confirm"><span>${msg}</span><button class="primary" id="cfYes">Yes, replace it</button><button id="cfNo">Cancel</button></div>`;
+  // 2026-12-26 (test study): on a phone the question opened behind the open menu, so a tap on Load example seemed to do nothing. Close the menu and show the question.
+  {const h=$('srh'); if(h&&h.classList.contains('open')){h.classList.remove('open'); const mb=h.querySelector('.srh-menu'); if(mb) mb.setAttribute('aria-expanded','false'); box.scrollIntoView({block:'center'}); const no=$('cfNo'); if(no) no.focus({preventScroll:true});}}
+  $('cfYes').onclick=()=>{box.hidden=true;action();};$('cfNo').onclick=()=>{box.hidden=true;};}
 // New opens a small menu: build a runner step by step, or enter one that already exists (walkthrough item 4)
 function newMenu(open){const m=$('newMenu'),b=$('btnNew'); if(!m||!b) return; m.hidden=!open; b.setAttribute('aria-expanded',String(!!open)); if(open){const f=m.querySelector('button'); if(f) f.focus();}}
 $('btnNew').onclick=()=>newMenu($('newMenu').hidden);
@@ -7988,8 +7991,10 @@ function swpDraw(){let p=$('b2swpop'); if(!SWP.open){if(p) p.hidden=true; const 
   p.innerHTML=swpHTML(); p.hidden=false; const phone=!wide(); p.classList.toggle('sheet',phone); $('b2swscrim').hidden=!phone;
   if(!phone&&SWP.btn&&SWP.btn.isConnected){const r=SWP.btn.getBoundingClientRect(), w=Math.min(448,window.innerWidth-32);
     p.style.width=w+'px'; p.style.left=Math.max(16,Math.min(r.right-w,window.innerWidth-w-16))+'px';
-    const h=p.offsetHeight, below=r.bottom+8; p.style.top=(below+h>window.innerHeight-8&&r.top-8-h>8?r.top-8-h:below)+'px';}
-  else{p.style.width=''; p.style.left=''; p.style.top='';}}
+    p.style.maxHeight=(window.innerHeight-16)+'px'; p.style.overflow='auto'; const h=p.offsetHeight, below=r.bottom+8;
+    // 2026-12-26: when it fits neither below nor above the button it used to hang off the bottom of the window; now it is kept inside
+    p.style.top=(below+h<=window.innerHeight-8?below:r.top-8-h>8?r.top-8-h:Math.max(8,window.innerHeight-8-h))+'px';}
+  else{p.style.width=''; p.style.left=''; p.style.top=''; p.style.maxHeight=''; p.style.overflow='';}}
 function swpOpen(on,btn){SWP.open=on; if(btn) SWP.btn=btn; if(on) SWP.pick=0; $$('[data-swmap]').forEach(b=>b.setAttribute('aria-expanded',String(on))); swpDraw();
   if(on){const x=document.querySelector('#b2swpop .swp-x'); if(x) x.focus();} else if(SWP.btn&&SWP.btn.isConnected) SWP.btn.focus();}
 document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;

@@ -196,8 +196,10 @@ function swpDraw(){let p=$('b2swpop'); if(!SWP.open){if(p) p.hidden=true; const 
   p.innerHTML=swpHTML(); p.hidden=false; const phone=!wide(); p.classList.toggle('sheet',phone); $('b2swscrim').hidden=!phone;
   if(!phone&&SWP.btn&&SWP.btn.isConnected){const r=SWP.btn.getBoundingClientRect(), w=Math.min(448,window.innerWidth-32);
     p.style.width=w+'px'; p.style.left=Math.max(16,Math.min(r.right-w,window.innerWidth-w-16))+'px';
-    const h=p.offsetHeight, below=r.bottom+8; p.style.top=(below+h>window.innerHeight-8&&r.top-8-h>8?r.top-8-h:below)+'px';}
-  else{p.style.width=''; p.style.left=''; p.style.top='';}}
+    p.style.maxHeight=(window.innerHeight-16)+'px'; p.style.overflow='auto'; const h=p.offsetHeight, below=r.bottom+8;
+    // 2026-12-26: when it fits neither below nor above the button it used to hang off the bottom of the window; now it is kept inside
+    p.style.top=(below+h<=window.innerHeight-8?below:r.top-8-h>8?r.top-8-h:Math.max(8,window.innerHeight-8-h))+'px';}
+  else{p.style.width=''; p.style.left=''; p.style.top=''; p.style.maxHeight=''; p.style.overflow='';}}
 function swpOpen(on,btn){SWP.open=on; if(btn) SWP.btn=btn; if(on) SWP.pick=0; $$('[data-swmap]').forEach(b=>b.setAttribute('aria-expanded',String(on))); swpDraw();
   if(on){const x=document.querySelector('#b2swpop .swp-x'); if(x) x.focus();} else if(SWP.btn&&SWP.btn.isConnected) SWP.btn.focus();}
 document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest) return;

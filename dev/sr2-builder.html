@@ -4668,7 +4668,10 @@ $('rollCash').onclick=()=>{const old=S.cashRoll?+S.cashRoll.total||0:0; const d=
   // already established: the roll is money on hand now (core p. 47), so it goes into the nuyen log
   if(S.established&&S.nuyenNow!==''&&S.nuyenNow!=null){const delta=S.cashRoll.total-old; const dt=new Date(); const ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); S.nuyenNow=(+S.nuyenNow||0)+delta; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:delta,note:old?'Starting cash re-rolled (3D6 × 1,000¥, core p. 47)':'Starting cash roll, 3D6 × 1,000¥ (core p. 47)'});}
   render();};
-function ask(msg,action){const box=$('confirmBox');box.hidden=false;box.innerHTML=`<div class="confirm"><span>${msg}</span><button class="primary" id="cfYes">Yes, replace it</button><button id="cfNo">Cancel</button></div>`;$('cfYes').onclick=()=>{box.hidden=true;action();};$('cfNo').onclick=()=>{box.hidden=true;};}
+function ask(msg,action){const box=$('confirmBox');box.hidden=false;box.innerHTML=`<div class="confirm"><span>${msg}</span><button class="primary" id="cfYes">Yes, replace it</button><button id="cfNo">Cancel</button></div>`;
+  // 2026-12-26 (test study): on a phone the question opened behind the open menu, so a tap on Load example seemed to do nothing. Close the menu and show the question.
+  {const h=$('srh'); if(h&&h.classList.contains('open')){h.classList.remove('open'); const mb=h.querySelector('.srh-menu'); if(mb) mb.setAttribute('aria-expanded','false'); box.scrollIntoView({block:'center'}); const no=$('cfNo'); if(no) no.focus({preventScroll:true});}}
+  $('cfYes').onclick=()=>{box.hidden=true;action();};$('cfNo').onclick=()=>{box.hidden=true;};}
 // New opens a small menu: build a runner step by step, or enter one that already exists (walkthrough item 4)
 function newMenu(open){const m=$('newMenu'),b=$('btnNew'); if(!m||!b) return; m.hidden=!open; b.setAttribute('aria-expanded',String(!!open)); if(open){const f=m.querySelector('button'); if(f) f.focus();}}
 $('btnNew').onclick=()=>newMenu($('newMenu').hidden);
