@@ -94,7 +94,7 @@ function fxPanel(){const p=$('fxPanel'); if(!p) return; fxBtn(); p.hidden=!FXS.o
       ${fxStep('dice','Fixer’s dice',FXS.dice,1,20,'',FXS.etiq?'Etiquette skill':'Equipment Acquisition skill')}
       ${fxStep('neg','Negotiation',FXS.neg,-10,10,'','Net successes; each one moves the price 5% ('+(FXS.neg>0?'you win':FXS.neg<0?'fixer wins':'even')+')')}
       ${fxStep('mark','Markup',FXS.mark,-50,200,'%','House rule: the fixer’s cut or a rush, on every price')}
-      <div class="fxf"><span class="fxk">Extra fee on the order</span><span class="fxs"><input type="number" id="fxFee" min="0" step="500" value="${+FXS.fee||0}" inputmode="numeric"> ¥</span><span class="note">House rule: a flat rush or finder’s fee, added to the shopping list total</span></div>
+      <div class="fxf"><span class="fxk">Extra fee on the order</span><span class="fxs"><input type="number" id="fxFee" min="0" step="500" value="${+FXS.fee||0}" inputmode="numeric" aria-label="Extra fee on the order, in nuyen"> ¥</span><span class="note">House rule: a flat rush or finder’s fee, added to the shopping list total</span></div>
       <div class="fxf"><label class="fxc"><input type="checkbox" id="fxEtiq" ${FXS.etiq?'checked':''}> Fixer uses Etiquette, not Equipment Acquisition</label><span class="note">Read as +2 to the target number (core p. 184 says “adding +2”; your GM may read it as dice)</span></div>
       <div class="fxf"><label class="fxc"><input type="checkbox" id="fxRate" ${FXS.rate?'checked':''}> +1 target number per 2 rating points</label><span class="note">Optional rule for rated gear (core p. 184)</span></div>
     </div>
