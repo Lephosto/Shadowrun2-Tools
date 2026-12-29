@@ -265,7 +265,7 @@ function tkGet(){if(!S.tk||typeof S.tk!=='object') S.tk={tot:0,left:0}; S.tk.tot
 // From your own Karma Pool or from Team Karma, which needs a majority vote of the players at the table (the GM breaks a tie).
 function karmaTuck(R,ctx,kdMax){const T=sheetStats(), tk=tkGet(), team=B.kfrom==='team', vote=!!B.kvote, st=ctx==='gh'?B.gh:B, kd=(st.kdSrc||[]).length;
   const have=team?(vote?tk.left:0):B.karma, nat=R?R.r.filter(x=>x>=R.tn).length:0, fail=R?R.r.filter(x=>x<R.tn).length:0, ones=!!R&&R.r.length>0&&R.r.every(x=>x===1), done=!!(R&&R.oops), next=R?(R.kc||0)+1:1, open=B.kOpen===ctx;
-  const line=`Spend Karma · yours ${B.karma}/${T.kpool}${tk.tot||tk.left?` · team ${tk.left}/${tk.tot}`:''}${kd?` · ${kd} Karma ${kd>1?'dice':'die'} ready`:''}${R&&(R.kc||R.ks||R.oops)?' · used on this roll':''}`;
+  const line=`Spend Karma · yours ${B.karma}/${kMax(T)}${tk.tot||tk.left?` · team ${tk.left}/${tk.tot}`:''}${kd?` · ${kd} Karma ${kd>1?'dice':'die'} ready`:''}${R&&(R.kc||R.ks||R.oops)?' · used on this roll':''}`;
   if(!open) return `<div class="b2kt"><button class="b2tuck" data-b2a="ktuck:${ctx}" aria-expanded="false"><span aria-hidden="true">▸</span> ${E(line)}</button></div>`;
   const kstep=(id,lab,val,canUp)=>`<div class="b2step"><button class="ghost" data-b2s="${id}" data-d="-1" aria-label="Fewer ${E(lab)}" ${val>0?'':'disabled'}>−</button><b>${val}</b><button class="ghost" data-b2s="${id}" data-d="1" aria-label="More ${E(lab)}" ${canUp?'':'disabled'}>+</button></div>`;
   const opt=(t,help,ctl)=>`<div class="b2kopt"><div><b>${t}</b><small>${help}</small></div>${ctl}</div>`;
@@ -283,6 +283,10 @@ function karmaTuck(R,ctx,kdMax){const T=sheetStats(), tk=tkGet(), team=B.kfrom==
    ${B.tkOpen?`<div class="b2ctl"><div class="b2f"><span class="b2k">Team Karma left</span>${kstep('tkleft','Team Karma left',tk.left,tk.left<tk.tot)}</div><div class="b2f"><span class="b2k">Team Karma pool</span>${kstep('tktot','Team Karma pool',tk.tot,true)}</div></div><p class="note">Sheets don’t share this: whoever keeps it for the team sets it here. It refills every scene, and points spent buying successes are gone for good (core p. 191).</p>`:''}
   </div></div>`;}
 function kNote(R){return [R.kd?R.kd+' Karma '+(R.kd>1?'dice':'die'):'',R.kc?'re-rolled '+(R.kc>1?R.kc+' times':'once'):'',R.ks?R.ks+' success'+(R.ks>1?'es':'')+' bought':'',R.oops?'disaster avoided':''].filter(Boolean).join(', ');}
+// Karma Pool points spent buying successes are gone for good and do not come back with the next scene (core p. 191). They are counted in
+// B.af.kbuy until After the session takes them off the sheet; S.kbuyPend keeps that count through a reload, and kMax is what a refill gives.
+const kMax=T=>Math.max(0,T.kpool-(+B.af.kbuy||0));
+function kbSync(){S.kbuyPend=+B.af.kbuy||0; if(!S.kbuyPend) delete S.kbuyPend; if(B.karma!=null) B.karma=Math.min(B.karma,kMax(sheetStats())); sv();}
 function kPay(n){const tk=tkGet(); if(B.kfrom==='team'){if(!B.kvote||tk.left<n) return false; tk.left-=n; sv(); return true;} if(B.karma<n) return false; B.karma-=n; return true;}
 function kdTake(st,mx){const L=st.kdSrc||[]; while(L.length>mx){const x=L.pop(); if(x==='team'){tkGet().left++; sv();} else B.karma++;} const n=L.length; st.kdSrc=[]; return n;}
 function visCol(){const r=baseRace(); return r==='Troll'||r==='Dwarf'?4:r==='Elf'||r==='Ork'?3:2;}
@@ -506,8 +510,8 @@ function nightHTML(){
   // steppers can still move it.
   const DFO=(()=>{if(W.dice!=null||!(W.kind==='gun'||W.kind==='melee')||typeof swOptions!=='function'||typeof SKILLWEB==='undefined') return null; const tg=swWebName(W.skn||(W.id==='unarmed'?'Unarmed Combat':W.kind==='melee'?'Armed Combat':'Firearms')); return SKILLWEB.SKILLS.includes(tg)?(swOptions(tg,4)[0]||null):null;})();
   const dfDice=B.dfd||(DFO?DFO.dice:4);
-  if(B._for!==S.id){B._for=S.id; B.fired=0; B.firedBy={}; B.inim=S.inim||''; B.mxl=false; B.at=null; B.pool=T.cpool; B.poolMax=T.cpool; B.karma=T.kpool; B.mpool=null; B.hpool=null; B.hpMax=null; B.roll=null; B.gh.roll=null; B.ini=null; B.conjRes=''; B.spNote=''; B.drainHit=null; B.warn=''; B.anyway=false; B.vRes=''; B.vhRes=null; B.vLast=null; B.vEsc=null; B.drop=null; B.vitOpen=false; B.hitMsg=null; B.hitTxt='';} // each runner has their own pools
-  if(B.poolMax!==T.cpool){B.poolMax=T.cpool; B.pool=T.cpool;} if(B.karma==null) B.karma=T.kpool;
+  if(B._for!==S.id){B._for=S.id; B.fired=0; B.firedBy={}; B.inim=S.inim||''; B.mxl=false; B.at=null; B.pool=T.cpool; B.poolMax=T.cpool; B.af.kbuy=+S.kbuyPend||0; B.karma=kMax(T); B.mpool=null; B.hpool=null; B.hpMax=null; B.roll=null; B.gh.roll=null; B.ini=null; B.conjRes=''; B.spNote=''; B.drainHit=null; B.warn=''; B.anyway=false; B.vRes=''; B.vhRes=null; B.vLast=null; B.vEsc=null; B.drop=null; B.vitOpen=false; B.hitMsg=null; B.hitTxt='';} // each runner has their own pools
+  if(B.poolMax!==T.cpool){B.poolMax=T.cpool; B.pool=T.cpool;} if(B.karma==null) B.karma=kMax(T);
   const mpMax=isMag?Math.max(0,bestRating(/^sorcery/i)+powerFoci()+cmSum('mp')):0; if(B.mpool==null||B.mpMax!==mpMax){B.mpMax=mpMax;B.mpool=mpMax;}
   // fix8 (2026-11-23): the big stat tiles moved into the vitals line; Condition, Wearing and Initiative open from it as drop-downs
   if(!['cond'].concat(SHEETD).includes(B.drop)) B.drop=null;
@@ -755,7 +759,7 @@ function nightHTML(){
       <span class="b2vg"><button type="button" class="b2vi b2whyt${cmAny([['ini'],['react'],['attr','quick'],['attr','int']])?' b2cmv':''}" ${dd('ini')} aria-label="Initiative${IM.length?', '+(I.m?(I.m.rig?'rigging':'Matrix, '+E(iniCall(I.m))):'body'):''}, ${I.r}${w?' minus '+w:''} plus ${I.d}D6: how it adds up, where you are and Copy for Roll20"><span class="b2k">Initiative${IM.length?' · '+iniShort(I.m):''} ${I.r}${w?' − '+w:''} + ${I.d}D6</span><b>${ini}</b>${passes?`<small>${passes}</small>`:''}</button><button type="button" class="primary b2vb" data-b2a="ini">Roll</button><button type="button" class="ghost b2vb b2sur" data-b2a="at" data-d="sur" aria-pressed="${!!(B.at&&B.at.k==='sur')}" aria-controls="b2atbar">Surprise</button>${IM.length?`<span class="b2iw"><span class="b2iseg" role="group" aria-label="Where you are, for Initiative"><button type="button" data-b2a="iw" data-d="" aria-pressed="${!I.m}">Body</button>${IM.some(m=>m.rig)?`<button type="button" data-b2a="iw" data-d="rig" aria-pressed="${!!(I.m&&I.m.rig)}">Rigging</button>`:''}${IMX.length?`<button type="button" data-b2a="iw" data-d="mx" aria-pressed="${!!(I.m&&!I.m.rig)}"${IMX.length>1?` aria-haspopup="true" aria-expanded="${!!B.mxl}" aria-controls="b2imx"`:''}>Matrix${IMX.length>1?' <span aria-hidden="true">'+(B.mxl?'▴':'▾')+'</span>':''}</button>`:''}</span>${I.m&&!I.m.rig?`<span class="b2icall">${E(iniCall(I.m))}</span>`:''}${B.mxl&&IMX.length>1?`<span class="b2imx" id="b2imx" role="group" aria-label="Matrix interface">${IMX.map(m=>`<button type="button" data-b2a="imx" data-d="${m.id}" aria-pressed="${!!(I.m&&I.m.id===m.id)}"><span>${E(m.l)}</span><b>${m.r} + ${m.d}D6</b></button>`).join('')}</span>`:''}</span>`:''}</span>
       <span class="b2vi${cmAny([['cp'],['attr','quick'],['attr','int'],['attr','wil']])?' b2cmv':''}"><button type="button" class="b2k b2whyt b2whyk" ${dd('cp')} aria-label="Combat Pool ${B.pool} of ${T.cpool}: how it adds up">Combat Pool</button><span class="b2vs"><button class="ghost" data-b2s="vpool" data-d="-1" aria-label="Combat Pool down one">−</button><b>${B.pool}/${T.cpool}</b><button class="ghost" data-b2s="vpool" data-d="1" aria-label="Combat Pool up one">+</button></span></span>
       ${isMag?`<button type="button" class="b2vi b2whyt${cmAny([['mp']])?' b2cmv':''}" ${dd('mp')} aria-label="Magic Pool ${B.mpool} of ${mpMax}: how it adds up"><span class="b2k">Magic Pool</span><b>${B.mpool}/${mpMax}</b></button>`:''}
-      <button type="button" class="b2vi b2whyt${cmAny([['kp']])?' b2cmv':''}" ${dd('karma')} aria-label="Karma Pool ${B.karma} of ${T.kpool}: how it adds up"><span class="b2k">Karma</span><b>${B.karma}/${T.kpool}</b>${tk.tot?`<small>team ${tk.left}/${tk.tot}</small>`:''}</button>${rd}
+      <button type="button" class="b2vi b2whyt${cmAny([['kp']])?' b2cmv':''}" ${dd('karma')} aria-label="Karma Pool ${B.karma} of ${kMax(T)}: how it adds up"><span class="b2k">Karma</span><b>${B.karma}/${kMax(T)}</b>${tk.tot?`<small>team ${tk.left}/${tk.tot}</small>`:''}</button>${rd}
       <button type="button" class="b2vchip" ${dd('wear')} aria-label="Armor ${ar.b} Ballistic, ${ar.i} Impact${wornN?', '+E(wornN):''}. Open Wearing"><span class="b2k">Armor <span aria-hidden="true">▾</span></span><b>${ar.b} / ${ar.i}</b>${wornN?`<small>${E(wornN)}</small>`:''}</button>
       ${S.magic!=='none'?`<button type="button" class="b2vi b2whyt" ${dd('magic')} aria-label="Magic ${magicNow()}, Essence ${ess}: how it adds up"><span class="b2k">Magic</span><b>${magicNow()}</b><small>Essence ${ess}</small></button>`:''}
       ${isMag&&susN()?`<button type="button" class="b2vi b2whyt b2warn" ${dd('sus')} aria-label="Sustaining ${susN()} spells, plus ${susOnly()} to every target number: which ones"><span class="b2k">Sustaining</span><b>${susN()}</b><small>+${susOnly()} to every TN</small></button>`:''}
@@ -1077,8 +1081,9 @@ function whyKarma(T){const human=baseRace()==='Human', st=human||S.mode!=='stand
   const why=human?'human · core p. 47':S.mode==='standard'?'metahuman · core p. 47':S.mode==='more'?'More Metahumans rule · core p. 47':'house rule: metahumans start at 1 · core p. 47';
   const L=[['How it adds up','','','h'],['Starting pool',why,String(st)]]; if(add) L.push(['Added in play','recorded in After the session · core p. 191','+'+add]);
   const kcm=cmPush(L,'kp'); if(Math.max(0,st+add+kcm)!==T.kpool) L.push(['Other','',SIGN(T.kpool-Math.max(0,st+add+kcm))]);
-  L.push(['Karma Pool','',String(T.kpool),'t']); if(tk.tot) L.push(['Team Karma','shared with the team · core p. 191',tk.left+'/'+tk.tot]);
-  return whyBox('Karma Pool',B.karma+'/'+T.kpool,L,{sub:'Refills at each new scene (core p. 191).',note:'Spend it in Spend Karma under Attack and Got hit; nothing in here spends it.',cm:'kp'});}
+  const kb=+B.af.kbuy||0; if(kb) L.push(['Spent buying successes','gone for good; After the session takes '+(kb>1?'them':'it')+' off the sheet · core p. 191','−'+kb]);
+  L.push(['Karma Pool','',String(kMax(T)),'t']); if(tk.tot) L.push(['Team Karma','shared with the team · core p. 191',tk.left+'/'+tk.tot]);
+  return whyBox('Karma Pool',B.karma+'/'+kMax(T),L,{sub:'Refills at each new scene (core p. 191).',note:'Spend it in Spend Karma under Attack and Got hit; nothing in here spends it.',cm:'kp'});}
 function whyBody(){const n=attrNow('body'), rm=(R().mod||{}).body||0, inj=Math.max(0,Math.floor(+((S.inj||{}).body)||0))+ascLoss('body'), L=[['How it adds up','','','h']];
   L.push(['Natural Body',[rm?`${baseRace().toLowerCase()} ${SIGN(rm)} included · core p. 45`:'',inj?`lasting loss −${inj} included`:'',cmSum('attr','body')?'CM '+cmSg(cmSum('attr','body'))+' included':''].filter(Boolean).join('; '),String(n)]);
   let sum=n; const add=(k,s,v)=>{if(v){L.push([k,s,SIGN(v)]); sum+=v;}};
@@ -1238,7 +1243,7 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn=''; if(a!=='munl'&&a!=='mload')
   else if(a==='tkopen'){B.tkOpen=!B.tkOpen;}
   else if(/^(atk|gh):(re|buy|oops)$/.test(a)){const [c,op]=a.split(':'), R=c==='gh'?B.gh.roll:B.roll; if(R&&!R.oops){
     if(op==='re'){const n=(R.kc||0)+1, P=R.parts||R.r.parts; if(R.r.some(x=>x<R.tn)&&kPay(n)){R.kc=n; R.r.forEach((v,j)=>{if(v<R.tn){const t=[]; R.r[j]=d6x(R.tn,t); if(P) P[j]=t[0];}});}}
-    else if(op==='buy'){if(R.r.some(x=>x>=R.tn)&&kPay(1)){R.ks=(R.ks||0)+1; if(B.kfrom==='team'){const tk=tkGet(); tk.tot=Math.max(0,tk.tot-1); sv();} else B.af.kbuy=(B.af.kbuy||0)+1;}}
+    else if(op==='buy'){if(R.r.some(x=>x>=R.tn)&&kPay(1)){R.ks=(R.ks||0)+1; if(B.kfrom==='team'){const tk=tkGet(); tk.tot=Math.max(0,tk.tot-1); sv();} else {B.af.kbuy=(B.af.kbuy||0)+1; kbSync();}}}
     else if(op==='oops'){if(R.r.length&&R.r.every(x=>x===1)&&kPay(1)) R.oops=true;}}}
   else if(a==='vref'){const o=vehCalc(); const L=B.vLast; if(o&&o.kind==='pos'&&L){const C=B.chase||(B.chase={turn:1,log:[]}); const it=B.vint||'f', J=Math.max(0,B.vopp||0), mine=it==='x'?Math.floor(L.k/2)*L.cruise:L.k*L.cruise, oc=+B.vocs||0;
       if(B.vopp!=null&&B.vdist!=null&&B.vdist!==''&&oc&&it!=='x'){const d=+B.vdist; B.vdist=Math.max(0,it==='f'?d+mine-J*oc:d-mine+J*oc);}
@@ -1265,7 +1270,7 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn=''; if(a!=='munl'&&a!=='mload')
     const tn=B.sk.tn+woundMods().m+susPen(), r=rollN(dice,tn), k=r.filter(x=>x>=tn).length; const st=ctStats(C), et=ctEtq(st,C||{}); B.sk.res=RR(r,tn,{head:`Asking ${C?C.name:'a contact'} (${how})`,mods:`TN ${tn}: base ${B.sk.tn}${wsMods(woundMods().m,susPen())} · ${dice} dice`,tail:`${k&&st&&et&&et.r?`Baseline fee: ${et.r} × ${k} × (${st.cha} + ${st.int}) × 10 = ${(et.r*k*(st.cha+st.int)*10).toLocaleString()}¥, before Negotiation (core p. 202). `:''}The GM decides what they know and what it costs.`});}
   else if(a==='ctchk'){const L=(S.contacts||[]).filter(c=>c&&c.name), C=L[Math.min(L.length-1,+B.ctc||0)], st=ctStats(C), et=ctEtq(st,C||{}); if(!st) return; const tn=B.sk.tn+2+(et.def?4:0), r=rollN(et.r,tn), k=r.filter(x=>x>=tn).length, h=d6p()+d6p();
     B.sk.res=`${C.name} checks around (${et.l} ${et.r}): ${r.join(' ')||'no dice'} → ${k} success${k===1?'':'es'} vs TN ${tn} (your TN ${B.sk.tn} + 2${et.def?' + 4 for defaulting':''}). ${k?`They get word back in ${h} hours (2D6), or when the GM says.`:'Nothing turns up this time.'} The cost is worked out as if they’d known it already (core p. 202).`;}
-  else if(a==='kref'){B.karma=sheetStats().kpool;}
+  else if(a==='kref'){B.karma=kMax(sheetStats());}
   else if(a==='mload'){const g=S.gear[W.gi]; const dk=g&&typeof deckInfo==='function'?deckInfo():null, sz=g&&GEARDB[g.key]&&GEARDB[g.key].sz?GEARDB[g.key].sz(+g.r||1):0; if(dk&&sz>dk.am){B.warn=`${GEARDB[g.key].n} ${+g.r||1} is ${sz} Mp and the deck has ${dk.am} Mp of active memory in all: it can never be loaded (${dk.vr2?'VR2 p. 85':'core p. 172'}).`; return redraw();} if(g){const was=S.gear.map(x=>!!x.loaded); g.loaded=true; render(); const bumped=S.gear.some((x,j)=>x!==g&&was[j]&&!x.loaded);
     if(!g.loaded||bumped){S.gear.forEach((x,j)=>{x.loaded=was[j]||undefined;}); g.loaded=false; render(); B.memAsk=W.gi; B.warn='Not enough free active memory to load it ('+sz+' Mp). Unload one of the programs listed under the Load button first (core p. 173).'; redraw();} else B.memAsk=null; return;}}
   else if(a==='munl'){const x=S.gear[+B._actD]; if(x&&x.loaded){x.loaded=false; B.memAsk=W?W.gi:null; render();} return;}
@@ -1278,7 +1283,7 @@ function act(a){const C=B._cur, W=C&&C.W; B.warn=''; if(a!=='munl'&&a!=='mload')
       RR(dr,F,{head:`Drain: ${lv0} ${phys?'Physical':'Stun'}`,mods:`TN ${F} (the Force) · Charisma ${cha} dice`,tail:(dl?`Take ${dl} ${phys?'Physical':'Stun'}: Mark the Drain below.`:'No Drain.')+(dl==='D'?' Drain that knocks you out frees the spirit (core p. 139–140).':'')})];
     render(); return;}
   else if(a==='newact'||a==='newturn'||a==='newscene'){const T=sheetStats(); B.pool=T.cpool; B.mpool=B.mpMax; B.hpool=B.hpMax; B.roll=null; B.fired=0; B.firedBy={}; B.kvote=false; B.fu={}; B.fsp=0; B.cfd=0; // pools refresh each action (core p. 78, 84)
-    if(a!=='newact') B.ini=null; if(a==='newscene'){B.karma=T.kpool; const tk=tkGet(); tk.left=tk.tot; sv();}} // Karma Pool and Team Karma refill each scene (core p. 191)
+    if(a!=='newact') B.ini=null; if(a==='newscene'){B.karma=kMax(T); const tk=tkGet(); tk.left=tk.tot; sv();}} // Karma Pool and Team Karma refill each scene, less what bought successes (core p. 191)
   else if(a==='newphase'){B.fired=0; B.firedBy={};}
   else if(a==='clear'){const sg=B.sit.sight, rc=B.msit.reach; B.sit=sg?{sight:sg}:{}; B.msit=rc?{reach:rc}:{}; B.gm=0;B.aim=0;B.urb=null;B.los=null;B.mount=null;}
   else if(a==='sit'){B.sitOpen=!B.sitOpen;} else if(a==='sitdone'){B.sitOpen=false;}
@@ -1324,7 +1329,7 @@ function stepper(id,d){
   else if(id==='vpool'){const T=sheetStats(); B.pool=Math.max(0,Math.min(T.cpool,B.pool+d));}
   else if(id==='beltn'){const W=B._cur&&B._cur.W; const at=W&&W.gid?(S.ammoT||{})[W.gid]:null; if(at){at.belt=Math.max(10,Math.min(5000,beltLen(W.gid)+d*10)); if(at.in.n>at.belt){amGive(W.gid,at.in.t,at.in.n-at.belt); at.in.n=at.belt;} render(); return;}}
   else if(id==='fan'){const lo=B.faLo||3, hi=B.faHi||10; B.faN=Math.max(lo,Math.min(hi,(+B.mode.slice(1)||B.faN||lo)+d)); B.mode='f'+B.faN;}
-  else if(id.startsWith('af:')){const k=id.slice(3), stepv={nin:1000,nout:1000}[k]||1; if(k.startsWith('u:')){const u=k.slice(2); B.af.use[u]=Math.max(0,(B.af.use[u]||0)+d);} else B.af[k]=Math.max(0,(B.af[k]==null?(k==='phys'?S.phys:k==='stun'?S.stun:0):B.af[k])+d*stepv); B.af.saved=''; return redrawAfter();}
+  else if(id.startsWith('af:')){const k=id.slice(3), stepv={nin:1000,nout:1000}[k]||1; if(k.startsWith('u:')){const u=k.slice(2); B.af.use[u]=Math.max(0,(B.af.use[u]||0)+d);} else B.af[k]=Math.max(0,(B.af[k]==null?(k==='phys'?S.phys:k==='stun'?S.stun:0):B.af[k])+d*stepv); B.af.saved=''; if(k==='kbuy') kbSync(); return redrawAfter();}
   redraw();}
 // ---------- After the session ----------
 function snaps(){try{return JSON.parse(localStorage.getItem('sr2-b2-snaps-'+(S.id||'x'))||'[]');}catch(e){return [];}}
@@ -1371,6 +1376,7 @@ function afSave(){const a=B.af; const sn=snaps(); const d=new Date(), ds=d.getFu
   if(!a.keepSus&&isMagician()) S.sus=[];
   if(a.cmEnd!==false&&cmList().length) S.cm=[];
   S.gear=S.gear.filter(g=>!(GEARDB[g.key]&&(g.cat==='med'||g.cat==='boom')&&(+g.qty)<=0));
+  delete S.kbuyPend; if(B.karma!=null) B.karma=Math.min(B.karma,sheetStats().kpool);
   B.af={gk:0,kp:0,kbuy:0,nin:0,nout:0,note:'',snote:'',phys:null,stun:null,use:{},keepSus:false,saved:'Saved. The sheet is updated and the old version is kept as a snapshot.'}; S.lastAfter=Date.now(); render();} // raises bought before this need the GM's OK to take back (Progression)
 
 // ---------- healing: a suggestion only, the player still sets the boxes (core p. 112–113) ----------
@@ -1526,7 +1532,7 @@ function mount(){
     if(t.dataset.b2snap!=null){const sn=snaps()[+t.dataset.b2snap]; if(sn&&confirm('Put the sheet back to “'+sn.t+'”? The current sheet becomes a snapshot first.')){const cur=JSON.stringify(S); const L=snaps(); L.unshift({t:'Before restoring '+sn.t,s:cur}); try{localStorage.setItem('sr2-b2-snaps-'+(S.id||'x'),JSON.stringify(L.slice(0,10)));}catch(e){} S=Object.assign(blank(),JSON.parse(sn.s)); render();}}});
   // After the session inputs: handled here first, so the page-wide change handler doesn't re-render and swallow the next click
   document.addEventListener('change',e=>{const t=e.target; if(!t||!t.closest||!t.closest('#b2after')) return; const n=t.dataset.b2n, c=t.dataset.b2c, tx=t.dataset.b2t; if(!n&&!c&&!tx) return; e.stopPropagation();
-    if(n){const f=n.slice(3), v=Math.max(0,Math.round(+t.value||0)); if(f.startsWith('u:')) B.af.use[f.slice(2)]=v; else B.af[f]=v; B.af.saved=''; keep(); return afTotals();}
+    if(n){const f=n.slice(3), v=Math.max(0,Math.round(+t.value||0)); if(f.startsWith('u:')) B.af.use[f.slice(2)]=v; else B.af[f]=v; B.af.saved=''; if(f==='kbuy') kbSync(); keep(); return afTotals();}
     if(c==='af:keepSus'){B.af.keepSus=t.checked; return afTotals();}
     if(c==='af:cmEnd'){B.af.cmEnd=t.checked; return;}
     if(c==='af:lives'){B.af.lives=t.checked; if(!t.checked) B.af.phys=null; return redrawAfter();}
@@ -1539,7 +1545,7 @@ function mount(){
     else if(c==='kvote'){B.kvote=t.checked;}
     else if(c==='trk'){B.trk=t.checked; try{localStorage.setItem('sr2-r20trk',t.checked?'1':'0');}catch(e){} B.copy=null;}
     else if(c==='keepnat'){S.keepNatEyes=t.checked; sv();}
-    else if(n){const f=n.slice(3), v=Math.max(0,Math.round(+t.value||0)); if(f.startsWith('u:')) B.af.use[f.slice(2)]=v; else B.af[f]=v; B.af.saved=''; return afTotals();}
+    else if(n){const f=n.slice(3), v=Math.max(0,Math.round(+t.value||0)); if(f.startsWith('u:')) B.af.use[f.slice(2)]=v; else B.af[f]=v; B.af.saved=''; if(f==='kbuy') kbSync(); return afTotals();}
     else if(c==='af:keepSus'){B.af.keepSus=t.checked; return afTotals();}
     else if(tx){B.af[tx.slice(3)]=t.value; return;}
     else return;
