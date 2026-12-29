@@ -4952,6 +4952,7 @@ function gearImport(p){const added=[],skipped=[],byIx={},links=[],upd=[]; const 
       if(x.gel) row.gel=true;
       if(x.grade&&x.grade!=='std'&&typeof CYBER_GRADES!=='undefined'&&CYBER_GRADES[x.grade]) row.grade=x.grade;
       if(x.cultured) row.cultured=true;
+      if(x.sk&&GEARDB[x.key].soft&&GEARDB[x.key].soft!=='DataSoft'){row.sk=String(x.sk).slice(0,60); row.cc=String(x.cc||'').slice(0,60); row.cs=String(x.cs||'').slice(0,60); if(x.oth) row.oth=true;}   // the skill on a chip bought through the Marketplace
       if(x.loaded) row.loaded=true;
       if(x.camo&&typeof camoKind==='function'&&camoKind(x.key)&&CAMO_PATTERNS.includes(x.camo)) row.camo=x.camo;
       if(x.sf&&typeof x.sf==='object'&&it.soft){row.sk=String(x.sf.sk||'').slice(0,80); row.cc=String(x.sf.cc||'').slice(0,80); row.cs=String(x.sf.cs||'').slice(0,80);}

@@ -64,7 +64,7 @@ function srcNeg(s){if(s.neg) return {dice:s.neg,tn:0,how:'Negotiation '+s.neg}; 
 
 // ---------- the list ----------
 function rowFrom(x){const it=GEARDB[x.key]; const row={key:x.key,qty:Math.max(1,Math.min(9999,Math.floor(+x.qty||1)))}; if(x.r!=null&&isFinite(+x.r)) row.r=+x.r;
-  ['build','vb','hb'].forEach(k=>{if(x[k]&&typeof x[k]==='object') row[k]=clone(x[k]);}); if(x.gel) row.gel=true; if(x.grade&&x.grade!=='std') row.grade=x.grade; if(x.cultured) row.cultured=true; if(it&&it.r&&row.r==null) row.r=it.r[0]; return row;}
+  ['build','vb','hb'].forEach(k=>{if(x[k]&&typeof x[k]==='object') row[k]=clone(x[k]);}); if(x.gel) row.gel=true; if(x.grade&&x.grade!=='std') row.grade=x.grade; if(x.cultured) row.cultured=true; if(x.sk){row.sk=x.sk; row.cc=x.cc||''; row.cs=x.cs||''; if(x.oth) row.oth=true;} if(it&&it.r&&row.r==null) row.r=it.r[0]; return row;}
 function upIndex(x){let i=+(x.up&&x.up.gi); if(!(S.gear[i]&&S.gear[i].key===x.key)) i=S.gear.findIndex(g=>g.key===x.key); return i;}
 // list prices: the Builder's own pricing on a copy of the sheet, so build-outs and deck options priced by the runner's own deck come out the same as in Gear
 function priceAll(lines){const res=new Map(), keep=S; try{S=clone(keep); syncGear(); const base=new Map();

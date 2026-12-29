@@ -194,3 +194,6 @@ body.b2shopon.b2shop-B.b2ip{padding-right:0}
 #b2shop .shp-tpf summary{cursor:pointer;color:var(--muted);font-size:var(--t-sm)}
 #b2shop .shp-tpg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:8px}
 @media (max-width:40em){#b2shop .shp-tpf summary,#b2shop .shp-tpg button{min-height:44px}}
+
+/* the chip's skill menus in the Shop detail (2026-12-28) */
+.shp-soft{display:flex;flex-wrap:wrap;gap:8px;width:100%}.shp-soft .sfp{display:flex;flex-direction:column;gap:4px;flex:1 1 9rem;min-width:0}.shp-soft .sfp .sfpk{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:0.04em;color:var(--muted)}.shp-soft .sfp select,.shp-soft .sfp input{min-height:2.75rem;width:100%}

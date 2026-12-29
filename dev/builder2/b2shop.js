@@ -22,16 +22,24 @@ function sects(){const m=SH.to==='market'; return SECT.concat(!m&&canCast()?[['s
 // the same sections, filters and write-ups, with Put it on the shopping list instead of Add, and each item's Availability and Street Index
 const mkMode=()=>SH.to==='market'&&!!window.SR2MK;
 const mkCbNote=()=>`<div class="shp-buy"><span class="note">Cyberlimbs and their parts go into the cyber body: on the Build tab, Gear › Body Augment Shop, paid at list price.</span></div>`;
+// a skillsoft chip names its skill before it is bought (core p. 248). The old gear form had the menus; the Shop hides that form, so it draws its own.
+const softIs=it=>!!(it&&it.soft&&it.soft!=='DataSoft'&&typeof softPickHTML==='function');
+function softHTML(k,it){if(!softIs(it)) return ''; SH.soft=SH.soft||{}; return `<div class="sfps shp-soft" role="group" aria-label="What is on the chip">${softPickHTML(it.n,SH.soft[k]||{sk:'',cc:'',cs:''},'shop',{langs:(S.langs||[]).map(L=>L.name).filter(Boolean)})}</div>`;}
+function softMissing(k,it){if(!softIs(it)) return ''; const st=softSpec(it.n), v=(SH.soft||{})[k]||{}; if(v.sk&&(st.k==='gen'||v.cc)&&(st.k!=='spec'||v.cs)) return '';
+  return (st.t==='LinguaSoft'?'Name the language on the chip first':'Pick the skill on the chip first'+(st.k==='conc'?', down to the concentration':st.k==='spec'?', down to the specialization':''))+' (core p. 248).';}
+function softStop(k,it){const m=softMissing(k,it); if(!m) return false; SH.msg=m; draw(); const f=document.querySelector('#b2shop .shp-soft select,#b2shop .shp-soft input'); if(f) f.focus({preventScroll:true}); return true;}
 function mkBuyHTML(k,it,r,c,e,lo,hi){if(cbPlanned(k)) return mkCbNote();
   return `<div class="shp-buy">`+(it.r?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
-    gradeHTML(it)+cultHTML(it)+(k==='ammo:Spare Clip'&&typeof forOptsHTML==='function'?`<label for="shopFor">For<select id="shopFor" data-shopfor="${H(k)}">${forOptsHTML(k,shopForDef(k)).replace('>Not set<','>Pick a gun…<')}</select></label>`:'')+`<span class="shp-pr">List ${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
+    gradeHTML(it)+cultHTML(it)+softHTML(k,it)+(k==='ammo:Spare Clip'&&typeof forOptsHTML==='function'?`<label for="shopFor">For<select id="shopFor" data-shopfor="${H(k)}">${forOptsHTML(k,shopForDef(k)).replace('>Not set<','>Pick a gun…<')}</select></label>`:'')+`<span class="shp-pr">List ${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
     `<span class="note shp-mk">${H(SR2MK.avLine(k,r))}</span>`+
     `<button type="button" class="primary" data-shopmk="${H(k)}">Put it on the shopping list</button>`+(SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`;}
 function mkPut(k){const it=GEARDB[k]; if(!it||!window.SR2MK) return; const rs=$('shopRate'), x={key:k,qty:1};
   if(k==='ammo:Spare Clip'&&!shopForDef(k)){SH.msg='Pick the gun this clip is for first (For): a clip only fits its own model (core p. 241). You can change it later on the Gear row.'; draw(); const f=$('shopFor'); if(f) f.focus({preventScroll:true}); return;}
+  if(softStop(k,it)) return; if(softIs(it)){const v=SH.soft[k]; x.sk=v.sk; x.cc=v.cc||''; x.cs=v.cs||''; if(v.oth) x.oth=true;}
   if(k==='ammo:Spare Clip') x.forKey=shopForDef(k);
   if(it.r) x.r=rs?+rs.value:it.r[0]; if(gradeOK(it)&&SH.grade&&SH.grade!=='std') x.grade=SH.grade; if(cultOK(it)&&SH.cult) x.cultured=true;
   const n=SR2MK.addItems([x],'from the shop'); const L=SR2MK.mk().cart.length;
+  if(n&&softIs(it)) delete SH.soft[k];
   SH.msg=n?`${it.n} is on the Marketplace list (${L} line${L===1?'':'s'}).${mkMode()?' Close the shop to roll for it.':' Roll for it on the Marketplace tab.'}`:'Not added.';
   if(typeof save==='function') save(); draw();}
 const MDB={};
@@ -587,7 +595,7 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     // buying comes first, right under the stat line; the write-up follows, so a long description never pushes Add out of reach
     (mkMode()?mkBuyHTML(k,it,r,c,e,lo,hi):augBlock(k)||(cbPlanned(k)?cbBuyHTML(k):(`<div class="shp-buy">`+
     (it.r&&!bad?`<label for="shopRate">${H(it.r[2]||'Rating')}<select id="shopRate">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<option${v===r?' selected':''}>${v}</option>`).join('')}</select></label>`:'')+
-    gradeHTML(it)+cultHTML(it)+
+    gradeHTML(it)+cultHTML(it)+softHTML(k,it)+
     // ammo and spare clips say what they're for before Add (2026-11-30): a class of gun for rounds, a gun model for clips (core p. 241)
     (typeof FOCUS_TO!=='undefined'&&FOCUS_TO[k]?`<label for="shopBond">Bonded to<select id="shopBond" data-shopbond="${H(k)}"><option value="">Name it later</option>${focusToOptsHTML(k,(SH.bondv||{})[k]||'')}</select></label>`:'')+
     (typeof forGunItem==='function'&&forGunItem(k)&&typeof forOptsHTML==='function'?`<label for="shopFor">For<select id="shopFor" data-shopfor="${H(k)}">${k==='ammo:Spare Clip'?forOptsHTML(k,shopForDef(k)).replace('>Not set<','>Pick a gun…<'):forOptsHTML(k,shopForDef(k))}</select></label>`:'')+
@@ -669,12 +677,14 @@ function add(k,o){o=o||{}; const it=GEARDB[k]; if(!it) return; const cat=k.split
   if(k==='ammo:Spare Clip'&&!shopForDef(k)){SH.msg='Pick the gun this clip is for first (For): a clip only fits its own model (core p. 241). You can change it later on the Gear row.'; draw(); const f=$('shopFor'); if(f) f.focus({preventScroll:true}); return;}
   if(typeof forGunItem==='function'&&forGunItem(k)){const v=shopForDef(k); window.ADDLINK=v?{[k==='ammo:Spare Clip'?'forKey':'forCls']:v}:null;}
   if(typeof FOCUS_TO!=='undefined'&&FOCUS_TO[k]&&(SH.bondv||{})[k]) window.ADDLINK={bondTo:SH.bondv[k]};
+  if(softStop(k,it)) return;
   $('gCat').value=cat; fillGearItems(); $('gItem').value=k; gearRateReset(); gearWarn(''); gearPreview();
+  if(softIs(it)){const st=softSpec(it.n); GSOFT=Object.assign({sk:'',cc:'',cs:''},SH.soft[k],{t:st.t,k:st.k});}   // hand the Shop's pick to the Builder's own Add
   const r=$('shopRate'); if(r&&$('gRate')) $('gRate').value=r.value;
   // the shop presses the Builder's own Add; that click must not count as a click outside the shop
   const before=JSON.stringify(S.gear||[]); SH.adding=true; try{$('gAdd').click();}finally{SH.adding=false; window.ADDLINK=null;}
   if(JSON.stringify(S.gear||[])===before){SH.msg=($('gWarn')&&$('gWarn').textContent)||($('saveState')&&$('saveState').textContent)||'Not added.'; draw(); return;}
-  let gi=-1; (S.gear||[]).forEach((g,i)=>{if(g.key===k) gi=i;});
+  let gi=-1; (S.gear||[]).forEach((g,i)=>{if(g.key===k) gi=i;}); if(softIs(it)) delete SH.soft[k];
   // a spare (rulings T-15): the same purchase under its spare key, so it has no Essence or effects
   if(gi>=0&&o.spare&&typeof spareKey==='function'){S.gear[gi].key=spareKey(k); render(); const lf2=left(); SH.msg=`Added a spare ${it.n}, not installed: no Essence or effects until it is.`+(lf2!=null&&lf2<0?` You're now ${fmtY(-lf2)} over your Resources.`:''); draw(); return;}
   if(gi>=0&&SH.sect==='ware'){const a=augCtx(k), W=augWhere(k); if(a&&isLimb(a)&&W.length>1&&W.includes(a)){S.gear[gi].loc=a; render();}}
@@ -733,10 +743,13 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||SH.ad
 // the panel's own close (×) or a click outside it ends the build-out view
 document.addEventListener('click',()=>{if(SH.open&&SH.work!=null&&!IPS().open) draw();});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='shopQ'){SH.q=e.target.value; SH.sel=null; SH.msg=''; SH.sugg=''; draw();}});
+// a typed chip field (a language, an unlisted Knowledge skill) is kept as it is typed, with no redraw, so the Add press that follows is never lost
+document.addEventListener('input',e=>{const t=e.target; if(!t||!t.dataset||t.dataset.sfp!=='shop'||t.tagName!=='INPUT'||!SH.sel) return; SH.soft=SH.soft||{}; SH.soft[SH.sel]=softSet(SH.soft[SH.sel],t.dataset.sff,t.value);});
 document.addEventListener('change',e=>{const t=e.target; if(!t) return;
   if(t.dataset&&t.dataset.shopfor){SH.forv=SH.forv||{}; SH.forv[t.dataset.shopfor]=t.value; return;}
   if(t.dataset&&t.dataset.shopbond){SH.bondv=SH.bondv||{}; SH.bondv[t.dataset.shopbond]=t.value; return;}
   if(t.id==='shopRate'){SH.rate=+t.value; draw(); return;}
+  if(t.dataset&&t.dataset.sfp==='shop'&&SH.sel&&t.tagName==='SELECT'){SH.soft=SH.soft||{}; SH.soft[SH.sel]=softSet(SH.soft[SH.sel],t.dataset.sff,t.value); SH.msg=''; const f=t.dataset.sff; draw(); const n=document.querySelector(`#b2shop .shp-soft [data-sff="${f}"]`); if(n) n.focus({preventScroll:true}); return;}
   if(t.id==='shopGrade'){SH.grade=t.value; draw(); return;}
   if(t.id==='shopForce'){SH.force=+t.value; draw(); return;}
   if(t.id==='shopCult'){SH.cult=t.checked; draw(); return;}
@@ -779,3 +792,4 @@ window.SR2SHOP={open,close,SH,vkind,openMarket:()=>{SH.to='market'; SH.from='mkS
 mount(); render();
 window.SR2IP_GUNS=true;
 })();
+
