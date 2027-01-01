@@ -263,6 +263,8 @@ function act(a,id){const M=mk(); M.msg=''; const s=curSrc();
     const lowWas=new Set(S.gear.filter(g=>g.lowered)); const before=snapshot(); const r=gearImport({items:take.map(o=>o.L.spare&&o.x.key&&typeof spareKey==='function'?Object.assign({},o.x,{key:spareKey(o.x.key)}):o.x)}); syncGear();
     const lowNow=S.gear.filter(g=>g.lowered&&!lowWas.has(g)&&GEARDB[g.key]&&+g.lowered>+g.r).map(g=>GEARDB[g.key].n+' '+g.lowered+' → '+g.r);
     take.forEach(o=>{if(o.roll) o.roll.used=true;}); M.cart=M.cart.filter(c=>!take.some(o=>o.L===c));
+    // lines left for later are ticked again, so the next visit doesn't open on "Buy 0 lines" (the player, 2027-01-01)
+    if(a==='buy') M.cart.forEach(c=>{delete c.skip;});
     const note=a==='free'?`Added free: ${take.map(o=>o.name).join(', ')}${M.freeNote?' (from '+M.freeNote+')':''}`:`Bought ${take.map(o=>o.name).join(', ')}${s&&s.book?' over the counter at list price':s?' through '+s.label:''}`;
     const h=histPush(note,-cost,before); h.head=a==='free'?`Added free${M.freeNote?' (from '+M.freeNote+')':''}`:`Bought${s&&s.book?' over the counter at list price':s?' through '+s.label:''} for ${fmt(cost)}¥`; h.items=take.map(o=>o.name+(o.x.qty>1?' ×'+o.x.qty:'')+(a==='free'?'':' · '+fmt(o.street)+'¥')); h.lines=take.map(o=>clone(o.L)); h.rolls=take.filter(o=>o.roll).map(o=>o.roll.id); if(cost){S.nuyenNow=(+S.nuyenNow||0)-cost; nyPush(-cost,'Marketplace: '+note.replace(/^Bought /,''),h.id);} if(a==='free') M.freeNote='';
     const nAdd=take.filter(o=>o.x.key&&typeof GB!=='undefined'&&GB.ACC&&GB.ACC[o.x.key]).length;
