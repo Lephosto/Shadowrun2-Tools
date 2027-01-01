@@ -41,7 +41,7 @@ function panelIn(){const P=$('b2item'), w=$('wkWork'); if(P&&w&&P.parentElement!
 function panelOut(){const P=$('b2item'); document.body.classList.remove('b2wkwork'); if(P&&P.parentElement&&P.parentElement.id==='wkWork'){document.body.appendChild(P); P.classList.remove('ip-inline');} if(window.SR2IP&&SR2IP.state&&SR2IP.state.open) SR2IP.close();}
 function snapOf(){return JSON.stringify(S.gear);}
 // a runner in play: what was picked here and isn't on hand goes on the Marketplace list; the host goes back to how it was for that part
-function settle(){const gi=WK.gi, snap=WK.snap; WK.snap=null; if(gi==null||!snap||!inPlay()||!window.SR2MK) return 0; const before=JSON.parse(snap), g=S.gear[gi], b=before[gi]; if(!g||!b||g.key!==b.key) return 0;
+function settle(){const gi=WK.gi, snap=WK.snap; WK.snap=null; delete S.wkVisit; if(gi==null||!snap||!inPlay()||!window.SR2MK) return 0; const before=JSON.parse(snap), g=S.gear[gi], b=before[gi]; if(!g||!b||g.key!==b.key) return 0;
   const add=[], host=nm(g); let n=0; const val0=(+g.cost||0)*(+g.qty||1), paid0=+b.paid||0;
   // guns: parts from the shop (not from your gear) become wanted lines; the mount goes back to what it held
   if(g.build&&typeof GB!=='undefined'){const own=g.buildOwn||{}, ob=b.build||{}, oo=b.buildOwn||{};
@@ -69,7 +69,7 @@ function settle(){const gi=WK.gi, snap=WK.snap; WK.snap=null; if(gi==null||!snap
     if(typeof PAYARM!=='undefined') PAYARM=false;}
   if(add.length){SR2MK.addItems(add,'Workshop: '+host); WK.msg=`${host}: ${n===1?'one change goes':n+' changes go'} on the Marketplace list. Buy ${n===1?'it':'them'} there; parts you buy come to you on hand, work on a vehicle or implant goes on when bought.`; render();}
   return n;}
-function open(gi){if(WK.gi!=null&&WK.gi!==gi) settle(); WK.gi=gi; WK.snap=snapOf(); WK.msg=''; applyView(); draw(); if(window.SR2IP){SR2IP.open(gi,'build');} panelIn(); const t=document.querySelector('#wkWork [data-ipsec][aria-selected="true"]')||document.querySelector('#b2work [data-wk="back"]'); if(t) t.focus({preventScroll:true});}
+function open(gi){if(WK.gi!=null&&WK.gi!==gi) settle(); WK.gi=gi; WK.snap=snapOf(); WK.sid=S.id; if(inPlay()) S.wkVisit={gi,snap:WK.snap}; WK.msg=''; applyView(); draw(); if(window.SR2IP){SR2IP.open(gi,'build');} panelIn(); const t=document.querySelector('#wkWork [data-ipsec][aria-selected="true"]')||document.querySelector('#b2work [data-wk="back"]'); if(t) t.focus({preventScroll:true});}
 function back(){settle(); const gi=WK.gi; WK.gi=null; panelOut(); draw(); const b=document.querySelector(`#b2work [data-wkopen="${gi}"]`); if(b) b.focus({preventScroll:true});}
 function draw(){const R=$('b2work'); if(!R||!document.body.classList.contains('b2wk')) return; if(WK.gi!=null&&!S.gear[WK.gi]){WK.gi=null; WK.snap=null;}
   const P=$('b2item'), keepP=P&&P.parentElement&&P.parentElement.id==='wkWork'; if(keepP) document.body.appendChild(P);
@@ -82,7 +82,14 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.wk==='back') return back();});
 // the panel's own Close and Escape go back to the list here
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('b2wk')&&WK.gi!=null&&!e.defaultPrevented){const a=document.activeElement; if(a&&a.closest&&a.closest('details[open], [role=alertdialog]')) return; back();}});
-{const _r=render; render=function(){_r.apply(this,arguments); try{draw();}catch(err){console.error(err);}};}
+// A visit is remembered on the runner (S.wkVisit) while an item is open. If the page was reloaded, or another runner shown, before the
+// item was closed, the visit is settled the next time this runner is drawn: what was picked goes to the Marketplace list and its charge
+// comes back, exactly as Everything you own would have done. Until 2027-01-01 such a pick stayed fitted and charged (T-33).
+let REC=false;
+function recover(){if(REC||!inPlay()||!window.SR2MK) return; if(WK.gi!=null&&WK.sid&&WK.sid!==S.id){WK.gi=null; WK.snap=null;}
+  const v=S.wkVisit; if(!v||WK.gi!=null) return; REC=true;
+  try{WK.gi=+v.gi; WK.snap=v.snap; WK.sid=S.id; settle();}catch(err){console.error(err);}finally{WK.gi=null; WK.snap=null; delete S.wkVisit; REC=false;}}
+{const _r=render; render=function(){try{recover();}catch(err){console.error(err);} _r.apply(this,arguments); try{draw();}catch(err){console.error(err);}};}
 // T-33: is every gear line in `risen` (lines whose list value just went up) a pick that settle() will move to the Marketplace list?
 // Those are charged for now and the charge returned when the item is closed, so they are not refused for lack of nuyen: a gun's shop
 // parts, a vehicle's design or an options checklist, gel packs, and new deck add-on lines. Anything else here is a real purchase.
@@ -93,5 +100,6 @@ function bound(risen){const gi=WK.gi, snap=WK.snap; if(gi==null||!snap||!inPlay(
     if(x===g) return (J(g.build)!==J(b.build)||J(g.vb)!==J(b.vb)||J(g.hb)!==J(b.hb)||(!!g.gel&&!b.gel))&&(+g.qty||1)===(+b.qty||1)&&J(g.r)===J(b.r)&&J(g.grade)===J(b.grade);
     const k=x.key||''; if(!/^deck:/.test(k)||(GEARDB[k]&&GEARDB[k].cat==='deck'&&!/Extra|Response|Hitcher|Vidscreen/.test(k))) return false;
     let now=0; S.gear.forEach(y=>{if(y.key===k) now+=(+y.qty||1);}); return now>(had[k]||0);});}
-window.SR2WK={draw,open,back,leave,settle,bound,state:WK};
+window.SR2WK={draw,open,back,leave,settle,bound,recover,state:WK};
+try{if(S&&S.wkVisit) render();}catch(err){console.error(err);}
 })();
