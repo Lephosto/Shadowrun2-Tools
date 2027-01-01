@@ -142,6 +142,9 @@ ul.issues li.info{border-left-color:var(--accent);background:var(--accent-soft)}
 .track button.mark{border-width:2px}
 .result{font-family:var(--f-mono);font-size:var(--t-sm);color:var(--muted)}
 .bad-text{color:var(--bad)} .ok-text{color:var(--ok)}
+/* a refused purchase (T-33): said at the foot of the screen, over whatever is open, until closed or the next gear change */
+#payNo{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:70;width:max-content;max-width:min(640px,calc(100vw - 32px));display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:var(--bad-soft);color:var(--ink);border:1px solid var(--bad);border-radius:var(--radius);font-size:var(--t-sm)}
+#payNo[hidden]{display:none}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;border:1px solid var(--bad);border-radius:4px;background:var(--bad-soft);font-size:var(--t-sm)}
 textarea{width:100%;font-family:var(--f-mono);font-size:var(--t-xs)}
 .note{font-size:var(--t-sm);color:var(--muted)}
@@ -4185,7 +4188,12 @@ function render(){
   $('bookRow').innerHTML=bookCardsHTML();
   $('optRecoilRow').hidden=!booksOn().fof; $('optRecoil').checked=!!S.optRecoil;
   const rBudget=S.prio.res?RES[S.prio.res]:0; let rSpent=0;
-  syncGear(); payCheck(); if(PAYMSG){const m=PAYMSG; PAYMSG=''; setTimeout(()=>{$('saveState').textContent=m;},0);}
+  syncGear();
+  // refused (T-33): the runner is back as it was before the change, so draw it again from the start
+  if(payCheck()){const no=PAYNO; render(); gearWarn(no); payNoShow(no); return;}
+  if(PAYNOSHOWN&&$('gWarn')&&$('gWarn').textContent===PAYNOSHOWN) gearWarn('');
+  PAYNOSHOWN=PAYNO; PAYNO='';
+  if(PAYMSG){const m=PAYMSG; PAYMSG=''; setTimeout(()=>{$('saveState').textContent=m;},0);}
   S.gear.forEach(g=>{rSpent+=(+g.cost||0)*(+g.qty||1);});
   const order=GCATS.map(c=>c[0]);
   const STK=gunStacks(); const groups=order.map(c=>[c,S.gear.map((g,i)=>[g,i]).filter(([g,i])=>(GCATNAME[g.cat]?g.cat:'other')===c&&STK.get(i)!==null)]).filter(x=>x[1].length);
@@ -4558,12 +4566,31 @@ function gearRateReset(){const it=GEARDB[$('gItem').value]; if(it&&it.r) $('gRat
 function gearWarn(m){const w=$('gWarn'); if(!w) return; w.textContent=m||''; w.hidden=!m; if(m) $('saveState').textContent=m;}
 // Pay as you go (established runner, Pay from nuyen on hand): any change made in the gear, deck, rigging, skillsoft or weapons
 // cards that raises the gear's list value is paid from nuyen on hand. Lowering a quantity never refunds (× on the log entry undoes a charge).
-let PAYSNAP=null, PAYARM=false, PAYMSG='';
+let PAYSNAP=null, PAYARM=false, PAYMSG='', PAYCOPY=null, PAYARMT=0, PAYNO='', PAYNOSHOWN='', PAYNOT=0;
+// Arming keeps a copy of a runner in play as it stood before the change, so a purchase it can't pay for can be put back whole (T-33).
+// The copy is taken at the first armed event; a later one replaces it only after 2 quiet seconds, by when any typed change has been drawn and settled.
+function payArm(){payNoHide(); const now=Date.now(); if(!PAYARM||now-PAYARMT>2000){try{PAYCOPY=S&&S.established&&!S.entering?JSON.stringify(S):null;}catch(e){PAYCOPY=null;}} PAYARMT=now; PAYARM=true;}
+function payNoShow(m){let b=$('payNo'); if(!b){b=document.createElement('div'); b.id='payNo'; b.setAttribute('role','alert'); b.innerHTML='<span></span><button type="button" class="ghost" aria-label="Close this message">Close</button>'; document.body.appendChild(b); b.querySelector('button').addEventListener('click',()=>{b.hidden=true;});}
+  b.querySelector('span').textContent=m; b.hidden=false; PAYNOT=Date.now();}
+function payNoHide(){const b=$('payNo'); if(b&&!b.hidden&&Date.now()-PAYNOT>600) b.hidden=true;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape') payNoHide();},true);
+function payOn(){return !!(S.established&&!S.entering&&$('gPay')&&$('gPay').checked&&S.nuyenNow!==''&&S.nuyenNow!=null);}
 const gearVal=g=>Math.round((+g.cost||0)*(+g.qty||1));
 function payCheck(){
   const snap=new Map(S.gear.map(g=>[g,[gearVal(g),+g.qty||1]]));
-  if(PAYARM&&PAYSNAP&&PAYSNAP._S===S&&S.established&&!S.entering&&$('gPay')&&$('gPay').checked&&S.nuyenNow!==''&&S.nuyenNow!=null){
+  if(PAYARM&&PAYSNAP&&PAYSNAP._S===S&&payOn()){
     let before=0,after=0; PAYSNAP.forEach(v=>before+=v[0]); snap.forEach(v=>after+=v[0]); const net=after-before;
+    // T-33 (the player, 2027-01-01): nothing here charges past nuyen on hand. The change is refused and the runner put back as it was;
+    // loot and gifts come in through the Marketplace's Add without paying.
+    // Not refused: a Workshop pick that goes on the Marketplace list when the item is closed (b2work.js bound()); its charge is returned there.
+    const risen=net>0?S.gear.filter(g=>{const v=snap.get(g), q=PAYSNAP.get(g); return q?v[0]>q[0]:v[0]>0;}):[];
+    if(net>0&&net>(+S.nuyenNow||0)&&PAYCOPY&&!(window.SR2WK&&SR2WK.bound&&SR2WK.bound(risen))){const have=+S.nuyenNow||0, what=[];
+      S.gear.forEach(g=>{const v=snap.get(g), q=PAYSNAP.get(g), nm=(GEARDB[g.key]||{}).n||g.name||'item'; if(!q){if(v[0]>0) what.push(nm+(v[1]>1?' ×'+v[1]:''));} else if(v[0]>q[0]) what.push(v[1]>q[1]?`${v[1]-q[1]} more ${nm}`:`${nm} (upgrade)`);});
+      let back=null; try{back=JSON.parse(PAYCOPY);}catch(e){}
+      if(back){S=Object.assign(blank(),back); PAYCOPY=null; PAYARM=false; PAYSNAP=null; PAYMSG=''; 
+        PAYNO=`Not bought: ${what.join(', ')||'that change'} costs ${fmt(net)}¥ at list price. That’s ${fmt(net-Math.max(0,have))}¥ more than you have on hand (${fmt(have)}¥), so nothing was changed. Put it on the Marketplace list, or for loot or a gift use Marketplace › Buy › Add without paying.`;
+        window.PAYREF={n:((window.PAYREF||{}).n||0)+1,msg:PAYNO};
+        return true;}}
     if(net>0){const parts=[], now=Date.now(); S.gear.forEach(g=>{const v=snap.get(g), p=PAYSNAP.get(g), nm=(GEARDB[g.key]||{}).n||g.name||'item'; if(!p){if(v[0]>0){parts.push(nm+(v[1]>1?' ×'+v[1]:'')); g.paid=(+g.paid||0)+v[0]; g.paidT=now;}} else if(v[0]>p[0]){parts.push(v[1]>p[1]?`${v[1]-p[1]} more ${nm}`:`${nm} (upgrade)`); g.paid=(+g.paid||0)+(v[0]-p[0]); g.paidT=now;}});
       const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       S.nuyenNow=(+S.nuyenNow||0)-net; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:-net,note:(parts.length?'Bought '+parts.join(', '):'Gear changes')+' (list price)'});
@@ -4577,8 +4604,8 @@ function payCheck(){
       if(back>0){const d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
         S.nuyenNow=(+S.nuyenNow||0)+back; S.nyLog=S.nyLog||[]; S.nyLog.push({d:ds,amt:back,note:'Took back '+parts.join(', ')+' (refund of what was paid in Build)'});}
       PAYMSG=back>0?`Gave back ${fmt(back)}¥ to nuyen on hand: ${parts.join(', ')}.`+(old.length?` ${old.join(', ')} was bought before the last After the session: sell it through the Marketplace instead.`:''):old.length?`${old.join(', ')} was bought before the last After the session, so nothing comes back here: sell it through the Marketplace instead.`:'';}}
-  PAYARM=false; snap._S=S; PAYSNAP=snap;}
-['input','change','click'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target; if(!t||!t.closest) return; if(t.closest('#sec-gear,#deckCard,#rigCard,#softCard,#sec-weap,#b2item')&&!(t.dataset&&(t.dataset.f==='note'||t.dataset.note!==undefined))&&!t.closest('[id^="xfer"]')) PAYARM=true;},true));
+  PAYARM=false; PAYCOPY=null; snap._S=S; PAYSNAP=snap; return false;}
+['input','change','click'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target; if(!t||!t.closest) return; if(t.closest('#sec-gear,#deckCard,#rigCard,#softCard,#sec-weap,#b2item')&&!(t.dataset&&(t.dataset.f==='note'||t.dataset.note!==undefined))&&!t.closest('[id^="xfer"]')) payArm();},true));
 let GCATKEYS='';
 fillGearCats();
 $('gAdd').onclick=()=>{const k=$('gItem').value,it=GEARDB[k]; if(!it) return;
@@ -4588,7 +4615,7 @@ $('gAdd').onclick=()=>{const k=$('gItem').value,it=GEARDB[k]; if(!it) return;
   if(/^prog:/.test(k)&&!/^prog:Persona/.test(k)&&!S.gear.some(g=>g.key===CUSTKEY)){const dk=deckInfo(); if(dk&&it.sz){const sz=r=>it.sz(r)||0, free=dk.sm-dk.stored; if(sz(rr)>free){let fit=0; for(let x=rr-1;x>=1;x--) if(sz(x)<=free){fit=x;break;}
     gearWarn(`${it.n} ${rr} takes ${sz(rr)} Mp, but the ${dk.name} has ${Math.max(0,free)} Mp of storage free. ${fit?`Rating ${fit} fits now, or buy`:'Buy'} Extra Storage Memory (Cyberdecks) first.`); return;}}}
   gearWarn('');
-  LASTADD=k; const row={key:k,qty:1,r:rr}; if(window.ADDLINK){Object.assign(row,window.ADDLINK); window.ADDLINK=null;} if(it.soft&&it.soft!=='DataSoft'){row.sk=GSOFT.sk; row.cc=GSOFT.cc||''; row.cs=GSOFT.cs||''; if(GSOFT.oth) row.oth=true; GSOFT={sk:'',cc:'',cs:'',t:''};} PAYARM=true; S.gear.push(row); render(); gearRateReset(); gearPreview();};
+  LASTADD=k; const row={key:k,qty:1,r:rr}; if(window.ADDLINK){Object.assign(row,window.ADDLINK); window.ADDLINK=null;} if(it.soft&&it.soft!=='DataSoft'){row.sk=GSOFT.sk; row.cc=GSOFT.cc||''; row.cs=GSOFT.cs||''; if(GSOFT.oth) row.oth=true; GSOFT={sk:'',cc:'',cs:'',t:''};} payArm(); S.gear.push(row); render(); gearRateReset(); gearPreview();};
   // an established runner buying here pays out of nuyen on hand at list price: payCheck() in render does it (the Gear Locker's Fixer panel has street prices)
 $('addGear').onclick=()=>{S.gear.push({name:'',qty:1,cost:0,ess:0,cat:'other'});render();$('g_n_'+(S.gear.length-1)).focus();};
 function efPreview(){const d=EFDB[$('efPick').value]; $('efPrev').textContent=d?`${d.n} (${d.dpg}): ${d.desc}`:'';}

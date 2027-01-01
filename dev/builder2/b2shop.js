@@ -351,6 +351,10 @@ function takePower(k){const it=IT(k); const n0=(S.powers||[]).length; SH.adding=
 function owned(k){return (S.gear||[]).some(g=>g.key===k);}
 // Resources left while building (null once established or before a Resources letter is picked)
 const left=()=>{const c=S._calc||{}; return creating()&&c.resLeft!=null?c.resLeft:null;};
+// a runner in play buying here at list price pays from nuyen on hand, and can't go past it (T-33); null when nothing is charged here
+const hand=()=>!creating()&&!mkMode()&&typeof payOn==='function'&&payOn()?(+S.nuyenNow||0):null;
+const handWarn=c=>{const h=hand(); return h!=null&&c>h?`<span class="sgwarn">That's ${fmtY(c-Math.max(0,h))} more than you have on hand (${fmtY(h)}). Put it on the Marketplace list, or for loot or a gift use Marketplace › Buy › Add without paying.</span>`:'';};
+const handShort=c=>{const h=hand(); return h!=null&&c>h;};
 // Cybertechnology limb parts are priced by the cyber body plan (pairs, averages, Essence), so with that book on they open it
 var CBSTART={full:[['ra.full','Right arm: cyberarm'],['la.full','Left arm: cyberarm'],['rl.full','Right leg: cyberleg'],['ll.full','Left leg: cyberleg']],
   hand:[['ra.hand','Right arm: cyberhand'],['la.hand','Left arm: cyberhand'],['rl.hand','Right leg: cyberfoot'],['ll.hand','Left leg: cyberfoot']],
@@ -365,8 +369,9 @@ function cbBuyHTML(k){const it=GEARDB[k], has=cbOn()&&cbGi()>=0;
   return `<div class="shp-buy"><span class="shp-pr">From ${fmtY(priceAt(it,it.r?it.r[0]:undefined))} <span class="pg">${H(it.pg||'')}</span></span>`+
     `<p class="note shp-cbn">${has?'This part is set inside your cyber body plan, which works out pairs, averages, Body bonuses and Essence together.':'Cyberlimb parts are planned together as a cyber body, which works out pairs, averages, Body bonuses and Essence for you. Pick where to start; you can change it and add more in the build-out.'}</p>`+
     (has?'':`<label for="shopCbStart">Start with<select id="shopCbStart">${CBSTART[CBPLAN[k]].map(([v,l])=>`<option value="${v}">${H(l)}</option>`).join('')}</select></label>`)+
-    `<button type="button" class="primary" data-shopcb="${H(k)}">${has?'Open your cyber body':'Start a cyber body and build it out'}</button>`+
-    `<button type="button" class="ghost" data-shopspare="${H(k)}">Buy a spare (not installed)</button>`+
+    handWarn(priceAt(it,it.r?it.r[0]:undefined))+
+    `<button type="button" class="primary" data-shopcb="${H(k)}"${!has&&handShort(priceAt(it,it.r?it.r[0]:undefined))?' disabled':''}>${has?'Open your cyber body':'Start a cyber body and build it out'}</button>`+
+    `<button type="button" class="ghost" data-shopspare="${H(k)}"${handShort(priceAt(it,it.r?it.r[0]:undefined))?' disabled':''}>Buy a spare (not installed)</button>`+
     (SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`;}
 function cbStartPlan(){if(cbOn()&&cbGi()>=0) return; const v=($('shopCbStart')||{}).value||'ra.full', [w,part]=v.split('.');
   if(!cbOn()) S.cbody=CB.defPlan(); if(w==='torso'||w==='skull') S.cbody[w].on=true; else CBUI.apply(S.cbody,'limbs.'+w+'.part',part);}
@@ -602,14 +607,15 @@ function detailHTML(k){if(isMag(k)) return magDetailHTML(k); const it=GEARDB[k];
     `<span class="shp-pr">${fmtY(c)}${e?` · Essence ${e}`:''} <span class="pg">${H(it.pg||'')}</span></span>`+
     (MODE==='B'&&build&&owned(k)?`<button type="button" class="ghost" data-shopwork="${H(k)}">Build out the one you own</button>`:'')+
     (creating()&&left()!=null&&c>left()?`<span class="sgwarn">That's ${fmtY(c-left())} more than you have left (${fmtY(Math.max(0,left()))}). You can still add it, but the Checklist will show Resources overspent until you free up the money.</span>`:'')+
-    (bad?`<span class="sgwarn">Over rating 6, so not while you're building (p. 46).</span>`:`<button type="button" class="primary" data-shopadd="${H(k)}">${build?'Add and build it out':'Add to runner'}</button>`)+
+    handWarn(c)+
+    (bad?`<span class="sgwarn">Over rating 6, so not while you're building (p. 46).</span>`:`<button type="button" class="primary" data-shopadd="${H(k)}"${handShort(c)?' disabled':''}>${build?'Add and build it out':'Add to runner'}</button>`)+
     // an established runner can also send it to the Marketplace, where availability and the street price are rolled
     (S.established&&!S.entering&&window.SR2MK&&!bad?`<button type="button" class="ghost" data-shopmk="${H(k)}">Put it on the Marketplace list</button>`:'')+
-    (typeof spareOK==='function'&&spareOK(k)&&!bad?`<button type="button" class="ghost" data-shopspare="${H(k)}">Buy a spare (not installed)</button>`:'')+
+    (typeof spareOK==='function'&&spareOK(k)&&!bad?`<button type="button" class="ghost" data-shopspare="${H(k)}"${handShort(c)?' disabled':''}>Buy a spare (not installed)</button>`:'')+
     (mpcpCheck(it)?`<span class="sgwarn">MPCP ${it.mpcp} is above 6. Check with your GM, since gear is capped at rating 6 at creation (p. 46).</span>`:'')+
     (SH.msg?`<span class="note" role="status">${H(SH.msg)}</span>`:'')+`</div>`)))+augNotes(k)+
     ((typeof itemDescHTML==='function'&&itemDescHTML(k))||(it.s&&!DSTAT[k]?`<span class="note">${H(it.s)}</span>`:''))+`</div>`;}
-function rowHTML(k,it){if(isMag(k)) return magRowHTML(k,it); return `<button type="button" class="shp-i${SH.sel===k?' on':''}${over6(it)?' dim':''}" data-shopsel="${H(k)}" aria-pressed="${SH.sel===k}"><span class="shp-n">${H(it.n)}${(t=>t?` <span class="vtag${t.dr?' dr':''}">${H(t.tag)}</span>`:'')(tagOf(k,it))}${owned(k)?' <span class="own">owned</span>':''}${lgTag(k)}${mpcpCheck(it)?' <span class="gmchk">GM check</span>':''}${left()!=null&&priceAt(it,it.r?it.r[0]:undefined)>left()?' <span class="gmchk">more than you have</span>':''}</span><span class="shp-s">${H(statLine(k,it))}</span><span class="shp-p">${fmtY(priceAt(it,it.r?it.r[0]:undefined))}</span></button>`;}
+function rowHTML(k,it){if(isMag(k)) return magRowHTML(k,it); return `<button type="button" class="shp-i${SH.sel===k?' on':''}${over6(it)?' dim':''}" data-shopsel="${H(k)}" aria-pressed="${SH.sel===k}"><span class="shp-n">${H(it.n)}${(t=>t?` <span class="vtag${t.dr?' dr':''}">${H(t.tag)}</span>`:'')(tagOf(k,it))}${owned(k)?' <span class="own">owned</span>':''}${lgTag(k)}${mpcpCheck(it)?' <span class="gmchk">GM check</span>':''}${(left()!=null&&priceAt(it,it.r?it.r[0]:undefined)>left())||handShort(priceAt(it,it.r?it.r[0]:undefined))?' <span class="gmchk">more than you have</span>':''}</span><span class="shp-s">${H(statLine(k,it))}</span><span class="shp-p">${fmtY(priceAt(it,it.r?it.r[0]:undefined))}</span></button>`;}
 // what a redraw keeps: the scroll of the list, the build-out and the sections, unless the view, section or search changed
 const SCROLLERS=['.shp-l','#shopWork','.shp-nav','.shp-d'];
 function viewKey(){return SH.work!=null?'work:'+SH.work:'list:'+(SH.q?'q:'+SH.q:SH.sect==='ware'?'ware:'+SH.area:SH.sect);}
@@ -627,6 +633,8 @@ function focusKey(p){const a=document.activeElement; if(!p||!a||!p.contains(a)||
 function drawLight(p){const c=S._calc||{}, pill=p.querySelector('.shp-h .pill'); if(pill&&c.resLeft!=null){pill.textContent=fmt(c.resLeft)+'¥ left'; pill.classList.toggle('bad',c.resLeft<0);}
   const b=p.querySelector('.shp-wh b'), g=S.gear[SH.work]; if(b&&g) b.textContent=nm(g);}
 function draw(){let p=$('b2shop');
+  // a purchase the Builder refused (T-33) replaces whatever the Shop was about to say
+  {const R=window.PAYREF; if(R&&R.n!==(SH.refN||0)){SH.refN=R.n; SH.refT=Date.now();} if(R&&SH.refT&&Date.now()-SH.refT<500) SH.msg=R.msg;}
   if(SH.open&&SH.work!=null&&p&&!p.hidden&&IPS().open&&IPS().gi===SH.work){const w=$('shopWork'), P=$('b2item'); if(w&&P&&w.contains(P)){drawLight(p); return;}}
   const restore=keepScroll(p&&!p.hidden?p:null), fk=focusKey(p);
   const P0=$('b2item'); if(P0&&p&&p.contains(P0)) document.body.appendChild(P0);
@@ -677,6 +685,9 @@ function add(k,o){o=o||{}; const it=GEARDB[k]; if(!it) return; const cat=k.split
   if(k==='ammo:Spare Clip'&&!shopForDef(k)){SH.msg='Pick the gun this clip is for first (For): a clip only fits its own model (core p. 241). You can change it later on the Gear row.'; draw(); const f=$('shopFor'); if(f) f.focus({preventScroll:true}); return;}
   if(typeof forGunItem==='function'&&forGunItem(k)){const v=shopForDef(k); window.ADDLINK=v?{[k==='ammo:Spare Clip'?'forKey':'forCls']:v}:null;}
   if(typeof FOCUS_TO!=='undefined'&&FOCUS_TO[k]&&(SH.bondv||{})[k]) window.ADDLINK={bondTo:SH.bondv[k]};
+  // grade and cultured go on with the purchase itself, so a runner in play pays for them in the one charge (until 2027-01-01 they were
+  // set after it, and only the standard price was paid)
+  {const L={}; if(gradeOK(it)&&SH.grade&&SH.grade!=='std') L.grade=SH.grade; if(cultOK(it)&&SH.cult) L.cultured=true; if(Object.keys(L).length) window.ADDLINK=Object.assign({},window.ADDLINK||{},L);}
   if(softStop(k,it)) return;
   $('gCat').value=cat; fillGearItems(); $('gItem').value=k; gearRateReset(); gearWarn(''); gearPreview();
   if(softIs(it)){const st=softSpec(it.n); GSOFT=Object.assign({sk:'',cc:'',cs:''},SH.soft[k],{t:st.t,k:st.k});}   // hand the Shop's pick to the Builder's own Add

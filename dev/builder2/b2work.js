@@ -83,5 +83,15 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 // the panel's own Close and Escape go back to the list here
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('b2wk')&&WK.gi!=null&&!e.defaultPrevented){const a=document.activeElement; if(a&&a.closest&&a.closest('details[open], [role=alertdialog]')) return; back();}});
 {const _r=render; render=function(){_r.apply(this,arguments); try{draw();}catch(err){console.error(err);}};}
-window.SR2WK={draw,open,back,leave,settle,state:WK};
+// T-33: is every gear line in `risen` (lines whose list value just went up) a pick that settle() will move to the Marketplace list?
+// Those are charged for now and the charge returned when the item is closed, so they are not refused for lack of nuyen: a gun's shop
+// parts, a vehicle's design or an options checklist, gel packs, and new deck add-on lines. Anything else here is a real purchase.
+function bound(risen){const gi=WK.gi, snap=WK.snap; if(gi==null||!snap||!inPlay()||!window.SR2MK||!risen||!risen.length) return false;
+  let before; try{before=JSON.parse(snap);}catch(e){return false;} const g=S.gear[gi], b=before[gi]; if(!g||!b||g.key!==b.key) return false;
+  const J=x=>JSON.stringify(x||null), had={}; before.forEach(x=>{if(x&&/^deck:/.test(x.key||'')) had[x.key]=(had[x.key]||0)+(+x.qty||1);});
+  return risen.every(x=>{
+    if(x===g) return (J(g.build)!==J(b.build)||J(g.vb)!==J(b.vb)||J(g.hb)!==J(b.hb)||(!!g.gel&&!b.gel))&&(+g.qty||1)===(+b.qty||1)&&J(g.r)===J(b.r)&&J(g.grade)===J(b.grade);
+    const k=x.key||''; if(!/^deck:/.test(k)||(GEARDB[k]&&GEARDB[k].cat==='deck'&&!/Extra|Response|Hitcher|Vidscreen/.test(k))) return false;
+    let now=0; S.gear.forEach(y=>{if(y.key===k) now+=(+y.qty||1);}); return now>(had[k]||0);});}
+window.SR2WK={draw,open,back,leave,settle,bound,state:WK};
 })();
